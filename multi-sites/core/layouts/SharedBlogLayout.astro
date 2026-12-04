@@ -15,6 +15,7 @@ import { siteConfig } from '../site-config.ts';
 
 import HeadBasics from '../components/HeadBasics.astro';
 import AnalyticsHead from '../components/AnalyticsHead.astro';
+import Stay22Head from '../components/Stay22Head.astro';
 import AnalyticsBody from '../components/AnalyticsBody.astro';
 import BlogPageHeader from '../components/BlogPageHeader.astro';
 import BlogPageFooter from '../components/BlogPageFooter.astro';
@@ -48,6 +49,9 @@ const {
     <head>
         <!-- Analytics Scripts -->
         <AnalyticsHead siteConfig={siteConfig} />
+
+        <!-- Stay22 (só artigos; ativo se analytics.stay22LmaId estiver no site-config) -->
+        <Stay22Head siteConfig={siteConfig} />
 
         <!-- Essential head elements (charset, viewport, etc.) -->
         <HeadBasics

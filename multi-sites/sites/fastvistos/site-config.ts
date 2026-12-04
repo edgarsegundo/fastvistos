@@ -237,6 +237,7 @@ export const siteConfig = {
 
     analytics: {
         gtmId: 'GTM-59SRNCQD',
+        stay22LmaId: '6b12a93460f16e81a8c380e7',
     },
 
     verification: {
