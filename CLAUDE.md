@@ -26,6 +26,7 @@ Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 - `scripts/emprego-*.sh`: rebuild semanal do emprego na VPS (+ IndexNow), pois `/candidatos/` e `/cidades/` dependem de dados do Django.
 - `docs/` e `specs/`: documentação; comece por `docs/⭐ README-multi-site.md` e `docs/⭐ README-multi-site-starting-a-new-site.md`.
 - Estilos/Tailwind: `docs/⭐ README-css-tailwind-no-projeto.md`.
+- `site-gratis/`: projeto de prospecção (empresas sem site, via Google Maps) e geração automática de sites com 7 dias grátis. `site-gratis/listas-blocos.md` define as listas de blocos (lista 1 grátis, lista 2 paga). Não é um dos sites do `multi-sites/`.
 
 ## Convenções
 - Prettier: 2 espaços, aspas simples, ponto e vírgula, `printWidth` 100.
