@@ -1,0 +1,17 @@
+---
+import Layout from '../../../comum/Layout.astro';
+import type { Dados } from '../../../comum/tipos';
+import TextoPrivacidade from '../../../comum/TextoPrivacidade.astro';
+import Navegacao from '../blocos/Navegacao.astro';
+import Rodape from '../blocos/Rodape.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+---
+
+<Layout dados={dados} slug={slug} titulo={`Privacidade | ${dados.negocio.nome}`} descricao="Política de privacidade desta prévia." imagem={dados.hero.imagem}>
+    <Navegacao dados={dados} slug={slug} />
+    <main>
+        <TextoPrivacidade />
+    </main>
+    <Rodape dados={dados} slug={slug} />
+</Layout>

@@ -1,0 +1,34 @@
+---
+// Moldura comum às páginas do template ea.
+import Layout from '../../../comum/Layout.astro';
+import Whatsapp from '../../../comum/Whatsapp.astro';
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import Cabecalho from '../blocos/Cabecalho.astro';
+import Rodape from '../blocos/Rodape.astro';
+import '../ea.css';
+
+interface Props {
+    dados: Dados;
+    slug: string;
+    titulo: string;
+    descricao: string;
+    imagem: string;
+    esquemas?: object[];
+}
+
+const props = Astro.props;
+const { dados, slug } = props;
+const { celular, link } = contato(dados);
+const fontes =
+    'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap';
+---
+
+<Layout {...props} fontes={fontes}>
+    <div class="ea">
+        <Cabecalho dados={dados} slug={slug} />
+        <main><slot /></main>
+        <Rodape dados={dados} slug={slug} />
+    </div>
+    {celular && <Whatsapp link={link} />}
+</Layout>

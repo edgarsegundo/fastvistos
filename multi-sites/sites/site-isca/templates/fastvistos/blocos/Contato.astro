@@ -1,0 +1,16 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import FormularioDemo from '../../../comum/FormularioDemo.astro';
+import Titulo from './Titulo.astro';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link, celular } = contato(dados);
+---
+
+<section class="bg-gray-50 py-12" id="contato">
+    <div class="container mx-auto max-w-xl px-4">
+        <Titulo texto="Fale com a gente" />
+        <FormularioDemo link={link} celular={celular} />
+    </div>
+</section>

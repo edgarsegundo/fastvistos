@@ -1,0 +1,17 @@
+---
+import { listarSlugs, lerDados, lerArtigos } from '../../../comum/empresas';
+import { templates } from '../../../templates';
+
+export function getStaticPaths() {
+    return listarSlugs()
+        .filter((slug) => lerDados(slug).blog)
+        .flatMap((empresa) => lerArtigos(empresa).map((a) => ({ params: { empresa, artigo: a.slug } })));
+}
+
+const slug = Astro.params.empresa!;
+const dados = lerDados(slug);
+const artigo = lerArtigos(slug).find((a) => a.slug === Astro.params.artigo)!;
+const { Artigo } = templates(dados.template);
+---
+
+<Artigo dados={dados} slug={slug} artigo={artigo} />

@@ -1,0 +1,63 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import { logoClaro } from '../../../comum/logo';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link, celular, formatado, tel } = contato(dados);
+const home = `/${slug}/`;
+const claro = dados.negocio.logo ? await logoClaro(slug, dados.negocio.logo) : false;
+const links = [
+    ['Serviços', `${home}#servicos`],
+    dados.comoFunciona && ['Como funciona', `${home}#como-funciona`],
+    ['Onde estamos', `${home}#onde-estamos`],
+    dados.faq?.length && ['Dúvidas', `${home}#faq`],
+    dados.blog && ['Blog', `${home}blog/`],
+].filter(Boolean) as [string, string][];
+---
+
+<header class="border-b border-gray-200 bg-white">
+    <div class="ea-wrap flex flex-wrap items-center justify-between gap-x-6 py-2">
+        <a href={home} class="flex min-h-12 min-w-0 flex-1 items-center gap-3">
+            {
+                dados.negocio.logo ? (
+                    <img
+                        src={`/${slug}/${dados.negocio.logo}`}
+                        alt={dados.negocio.nome}
+                        class:list={['h-12 max-w-48 object-contain', claro && 'bg-titulo p-1.5']}
+                    />
+                ) : (
+                    <>
+                        <span class="h-5 w-5 shrink-0 bg-destaque" aria-hidden="true" />
+                        <span class="text-lg font-bold leading-tight" style="font-family: var(--display)">
+                            {dados.negocio.nome}
+                        </span>
+                    </>
+                )
+            }
+        </a>
+        <button data-menu aria-label="Abrir menu" aria-expanded="false" class="cursor-pointer border border-current p-2 xl:hidden">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+        </button>
+        <ul data-menu-lista class="hidden w-full flex-col gap-1 py-2 xl:flex xl:w-auto xl:shrink-0 xl:flex-row xl:items-stretch xl:gap-5">
+            {links.map(([texto, href]) => <li><a href={href} class="block py-2 font-medium hover:underline xl:flex xl:h-full xl:items-center">{texto}</a></li>)}
+            <li><a href={tel} class="block py-2 font-semibold whitespace-nowrap xl:flex xl:h-full xl:items-center">{formatado}</a></li>
+            <li><a href={link} class="ea-btn ea-btn--dark whitespace-nowrap">{celular ? 'WhatsApp' : 'Ligar agora'}</a></li>
+        </ul>
+    </div>
+</header>
+
+<script>
+    const botao = document.querySelector<HTMLButtonElement>('[data-menu]');
+    const lista = document.querySelector<HTMLElement>('[data-menu-lista]');
+    botao?.addEventListener('click', () => {
+        const fechado = lista!.classList.toggle('hidden');
+        lista!.classList.toggle('flex', !fechado);
+        botao.setAttribute('aria-expanded', String(!fechado));
+    });
+    lista?.addEventListener('click', () => {
+        if (botao?.getAttribute('aria-expanded') === 'true') botao.click();
+    });
+</script>

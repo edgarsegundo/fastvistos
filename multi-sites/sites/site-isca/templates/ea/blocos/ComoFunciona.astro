@@ -1,0 +1,21 @@
+---
+import type { Dados } from '../../../comum/tipos';
+const { bloco } = Astro.props as { bloco: NonNullable<Dados['comoFunciona']> };
+---
+
+<section class="ea-section" id="como-funciona">
+    <div class="ea-wrap">
+        <h2 class="ea-title">{bloco.titulo}</h2>
+        <ol class="grid gap-8 md:grid-cols-3">
+            {
+                bloco.passos.map((passo, i) => (
+                    <li class="border-t-2 border-destaque pt-4">
+                        <p class="ea-eyebrow mb-2">{String(i + 1).padStart(2, '0')}</p>
+                        <h3 class="ea-h3 mb-2">{passo.titulo}</h3>
+                        <p style="color: var(--mute)">{passo.texto}</p>
+                    </li>
+                ))
+            }
+        </ol>
+    </div>
+</section>

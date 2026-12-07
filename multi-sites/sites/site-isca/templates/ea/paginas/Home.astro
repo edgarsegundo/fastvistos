@@ -1,0 +1,39 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { jsonLd } from '../../../comum/util';
+import Base from './Base.astro';
+import Hero from '../blocos/Hero.astro';
+import Problema from '../blocos/Problema.astro';
+import Servicos from '../blocos/Servicos.astro';
+import ComoFunciona from '../blocos/ComoFunciona.astro';
+import Sobre from '../blocos/Sobre.astro';
+import Avaliacao from '../blocos/Avaliacao.astro';
+import OndeEstamos from '../blocos/OndeEstamos.astro';
+import Faq from '../blocos/Faq.astro';
+import Contato from '../blocos/Contato.astro';
+import CtaFinal from '../blocos/CtaFinal.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const url = new URL(`/${slug}/`, Astro.site).href;
+const imagem = new URL(`/${slug}/${dados.hero.imagem}`, Astro.site).href;
+---
+
+<Base
+    dados={dados}
+    slug={slug}
+    titulo={dados.seo.titulo}
+    descricao={dados.seo.descricao}
+    imagem={dados.hero.imagem}
+    esquemas={jsonLd(dados, url, imagem)}
+>
+    <Hero dados={dados} slug={slug} />
+    {dados.problema && <Problema problema={dados.problema} />}
+    <Servicos dados={dados} slug={slug} />
+    {dados.comoFunciona && <ComoFunciona bloco={dados.comoFunciona} />}
+    {dados.sobre && <Sobre sobre={dados.sobre} slug={slug} />}
+    {dados.negocio.avaliacao && <Avaliacao negocio={dados.negocio} />}
+    <OndeEstamos dados={dados} />
+    {dados.faq?.length ? <Faq faq={dados.faq} /> : null}
+    <Contato dados={dados} />
+    <CtaFinal dados={dados} />
+</Base>

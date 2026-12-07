@@ -1,0 +1,32 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import type { Artigo } from '../../../comum/empresas';
+import Base from './Base.astro';
+
+const { dados, slug, artigos } = Astro.props as { dados: Dados; slug: string; artigos: Artigo[] };
+const blog = dados.blog!;
+---
+
+<Base dados={dados} slug={slug} titulo={`${blog.titulo} | ${dados.negocio.nome}`} descricao={blog.descricao} imagem={dados.hero.imagem}>
+    <header class="ea-sky py-14">
+        <div class="ea-wrap">
+            <h1 class="ea-title mb-3!">{blog.titulo}</h1>
+            <p class="text-lg">{blog.descricao}</p>
+        </div>
+    </header>
+    <div class="ea-section">
+        <ul class="ea-wrap grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {
+                artigos.map((artigo) => (
+                    <li>
+                        <a href={`/${slug}/blog/${artigo.slug}/`} class="ea-card group flex h-full flex-col gap-3 p-5">
+                            <img src={`/${slug}/${artigo.imagem}`} alt="" width="800" height="500" loading="lazy" class="aspect-8/5 w-full object-cover" />
+                            <h2 class="ea-h3 group-hover:underline">{artigo.titulo}</h2>
+                            <p style="color: var(--mute)">{artigo.resumo}</p>
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</Base>

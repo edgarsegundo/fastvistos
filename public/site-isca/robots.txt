@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# As páginas usam meta noindex; bloquear aqui impediria o Google de ver o noindex.

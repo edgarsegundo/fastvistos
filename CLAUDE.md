@@ -1,7 +1,7 @@
 # fastvistos
 
 ## Visão geral
-Monorepo Astro **multi-site**: um único repo gera vários sites estáticos (um build por `SITE_ID`), com SEO/JSON-LD como prioridade. Sites em `multi-sites/sites/`: fastvistos, centraldevistos, revistadoturismo, zenith, zapsim, flyfred, criacurriculo, emprego, contratar, ea.
+Monorepo Astro **multi-site**: um único repo gera vários sites estáticos (um build por `SITE_ID`), com SEO/JSON-LD como prioridade. Sites em `multi-sites/sites/`: fastvistos, centraldevistos, revistadoturismo, zenith, zapsim, flyfred, criacurriculo, emprego, contratar, ea, site-isca (especial, ver seção Site-isca).
 
 ## Stack
 - Node 22 (`.nvmrc`), Astro 5 + MDX, Tailwind 4 (via `@tailwindcss/vite`), Prettier (+ plugin astro).
@@ -26,7 +26,26 @@ Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 - `scripts/emprego-*.sh`: rebuild semanal do emprego na VPS (+ IndexNow), pois `/candidatos/` e `/cidades/` dependem de dados do Django.
 - `docs/` e `specs/`: documentação; comece por `docs/⭐ README-multi-site.md` e `docs/⭐ README-multi-site-starting-a-new-site.md`.
 - Estilos/Tailwind: `docs/⭐ README-css-tailwind-no-projeto.md`.
-- `site-gratis/`: projeto de prospecção (empresas sem site, via Google Maps) e geração automática de sites com 7 dias grátis. `site-gratis/listas-blocos.md` define as listas de blocos (lista 1 grátis, lista 2 paga). Não é um dos sites do `multi-sites/`.
+- `site-isca/`: documentos da linha de sites-isca (`plano.md`, `listas-blocos.md`).
+
+## Site-isca
+Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_ID` (`site-isca`) para todas as empresas. Plano e etapas em `site-isca/plano.md`.
+- `node isca.mjs criar <slug> [--template fastvistos|ea] [--demo]` (sem `--demo` nasce em branco, e o build recusa campo `PREENCHER`; `--demo` traz conteúdo fictício), `npm run dev:site-isca`, `node isca.mjs build <slug>`.
+- Não use `create-site.js` nem `sync-blog.js` aqui; nada vai para o banco até o cliente pagar (blog em `empresas/<slug>/blog/*.md`).
+- `empresas/<slug>/dados.json` (formato em `comum/tipos.ts`) e `public/site-isca/<slug>/` ficam fora do Git.
+- Templates em `multi-sites/sites/site-isca/templates/<nome>/` (`fastvistos`, `ea`; registrar em `templates/index.ts`); links sempre com `/<slug>/`. O `ea` reaproveita o schema do `fastvistos` e é uma cópia adaptada do site `ea` (não importa dele).
+- O mapa busca por coordenadas ou endereço, nunca pelo nome (o Google listaria concorrentes).
+- Sempre `noindex`, sem sitemap, sem `aggregateRating`, formulário apenas de demonstração.
+- Tailwind usa `source(none)` + `@source`: classes só em `comum/`, `templates/` e `pages/`.
+- `node isca.mjs verificar <slug>`: restrições + build + navegador (360/768/1280/1440) + screenshots em `dist/site-isca-verificacao/<slug>/`. `listar`; `remover <slug> --sim`.
+- Restrições de cada template em `templates/<nome>/schema.mjs` (textos, itens, imagens, contraste); ferramentas em `ferramentas/`. Mudou template ou limite → `node isca.mjs testar-template <nome>` (extremos mínimo e máximo).
+- Todo fato sensível (endereço, coordenadas, horários, avaliação, atributos) exige a fonte em `empresas/<slug>/fontes.md`, no formato `- campo: origem`.
+- `node isca.mjs publicar <slug> [--ensaio]`: verifica e envia por rsync para `/var/www/site-isca/<slug>/`; recusa `demo`. `remover` também retira do ar. `--delete` só na pasta da empresa (`_astro/` nunca). Ensaio local: `ISCA_DESTINO=<pasta> ISCA_URL=<url>`.
+- `node isca.mjs promover <slug> --dominio <d> [--site-id <id>] [--email <e>] [--sim]` (cliente pagou): sem `--sim` só mostra o que fará. Gera um site autocontido (`multi-sites/sites/<id>/home/` é cópia do template, indexável, sem formulário; cabeçalho/rodapé próprios no blog padrão), grava negócio, blog e artigos no banco numa transação e cria o usuário pela API (senha inicial = usuário). Passos em `empresas/<slug>/promocao.json`; rodar de novo continua (`--email` novo vale até o usuário ser criado; `--dominio` diferente é recusado depois de gerar o site). Mudou template, `comum/` ou o blog do core → o `promover` pode precisar de ajuste.
+- Testar o `promover` só contra um MySQL descartável (`DATABASE_URL`, `ISCA_API` e `API_KEY` sobrescritos), nunca no banco real.
+- Preparação única do VPS em `site-isca/servidor.md` (nginx no repo `reverse-proxy-config`).
+- Criar um site-isca é a skill `/novo-site` (`.claude/skills/novo-site/SKILL.md`), com o modelo em `site-isca/prompt-modelo.md`. `node isca.mjs foto|logo` prepara as imagens. Mudou o fluxo ou o schema → atualize a skill.
+- Estado: as 6 etapas do plano estão implementadas (visual do `ea` aguarda validação). VPS preparado (`site.ea.tv.br` no ar). Falta testar `/novo-site` numa sessão nova com empresa real e o primeiro `promover` no banco real.
 
 ## Convenções
 - Prettier: 2 espaços, aspas simples, ponto e vírgula, `printWidth` 100.

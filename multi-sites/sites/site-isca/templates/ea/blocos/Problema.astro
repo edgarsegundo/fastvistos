@@ -1,0 +1,21 @@
+---
+import type { Dados } from '../../../comum/tipos';
+const { problema } = Astro.props as { problema: NonNullable<Dados['problema']> };
+---
+
+<section class="ea-section">
+    <div class="ea-wrap grid gap-8 md:grid-cols-2 md:gap-14">
+        <h2 class="ea-title">{problema.titulo}</h2>
+        <ul class="grid gap-6">
+            {
+                problema.itens.map((item) => (
+                    <li class="relative pl-7">
+                        <span class="absolute top-1.5 left-0 h-3 w-3 bg-destaque" aria-hidden="true" />
+                        <h3 class="ea-h3 mb-1">{item.titulo}</h3>
+                        <p style="color: var(--mute)">{item.texto}</p>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>

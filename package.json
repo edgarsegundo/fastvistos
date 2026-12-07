@@ -82,7 +82,8 @@
     "dev:watch:ea": "node dev-with-sync.js ea",
     "build:ea": "node sync-blog.js ea && SITE_ID=ea astro build && node postbuild-updatable.js ea",
     "preview:ea": "SITE_ID=ea astro preview",
-    "download-images:ea": "node download-blog-images.js ea"
+    "download-images:ea": "node download-blog-images.js ea",
+    "dev:site-isca": "node isca.mjs dev"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.4",
@@ -122,8 +123,10 @@
   "devDependencies": {
     "autoprefixer": "^10.4.21",
     "chokidar": "^4.0.3",
+    "playwright": "^1.65.2",
     "prettier": "^3.6.2",
     "prettier-plugin-astro": "^0.14.1",
-    "tsx": "^4.20.5"
+    "tsx": "^4.20.5",
+    "zod": "^3.25.76"
   }
 }

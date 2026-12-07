@@ -22,6 +22,7 @@ async function getSites() {
         const sites = entries
             .filter((entry) => entry.isDirectory())
             .map((entry) => entry.name)
+            .filter((name) => name !== 'site-isca') // tem blog próprio, em arquivos
             .sort(); // Sort alphabetically for consistent order
 
         console.log(`📁 Discovered sites: ${sites.join(', ')}`);

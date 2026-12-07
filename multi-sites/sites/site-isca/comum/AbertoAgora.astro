@@ -1,0 +1,44 @@
+---
+// Calculado no navegador, no fuso da UF da empresa; aceita horário que passa da meia-noite.
+import type { Dados } from './tipos';
+import { fuso } from './util';
+const { horarios, uf } = Astro.props as {
+    horarios: NonNullable<Dados['negocio']['horarios']>;
+    uf: string;
+};
+---
+
+<span
+    data-aberto-agora={JSON.stringify(horarios)}
+    data-fuso={fuso(uf)}
+    class="hidden items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold data-[estado=aberto]:bg-green-100 data-[estado=aberto]:text-green-800 data-[estado=fechado]:bg-gray-200 data-[estado=fechado]:text-gray-700"
+></span>
+
+<script>
+    const SIGLAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+    const minutos = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3));
+
+    function atualizar() {
+        document.querySelectorAll<HTMLElement>('[data-aberto-agora]').forEach((el) => {
+            const horarios = JSON.parse(el.dataset.abertoAgora!);
+            const local = new Date(
+                new Date().toLocaleString('en-US', { timeZone: el.dataset.fuso })
+            );
+            const agora = local.getHours() * 60 + local.getMinutes();
+            const hoje = local.getDay();
+            const doDia = (d: number): [string, string][] => horarios[SIGLAS[d]] ?? [];
+            const aberto =
+                doDia(hoje).some(([a, f]) => {
+                    const [ini, fim] = [minutos(a), minutos(f)];
+                    return fim > ini ? agora >= ini && agora < fim : agora >= ini;
+                }) ||
+                doDia((hoje + 6) % 7).some(([a, f]) => minutos(f) <= minutos(a) && agora < minutos(f));
+            el.dataset.estado = aberto ? 'aberto' : 'fechado';
+            el.textContent = aberto ? '● Aberto agora' : '● Fechado agora';
+            el.classList.replace('hidden', 'inline-flex');
+        });
+    }
+
+    atualizar();
+    setInterval(atualizar, 60_000);
+</script>

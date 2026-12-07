@@ -1,0 +1,77 @@
+{
+  "template": "fastvistos",
+  "cores": { "marca": "#b3261e", "marcaEscura": "#6f1310", "destaque": "#f5a524", "textoDestaque": "#2b1608", "titulo": "#4a1c10" },
+  "negocio": {
+    "nome": "Pizzaria Exemplo",
+    "categoria": "Pizzaria",
+    "tipoSchema": "Restaurant",
+    "cidade": "Campinas",
+    "uf": "SP",
+    "telefone": "19900000000",
+    "logradouro": "Rua das Oliveiras, 100",
+    "bairro": "Centro",
+    "horarios": {
+      "ter": [["18:00", "23:00"]],
+      "qua": [["18:00", "23:00"]],
+      "qui": [["18:00", "23:00"]],
+      "sex": [["18:00", "00:30"]],
+      "sab": [["18:00", "00:30"]],
+      "dom": [["18:00", "23:00"]]
+    },
+    "avaliacao": { "nota": 4.7, "total": 213 }
+  },
+  "seo": {
+    "titulo": "Pizzaria Exemplo | Pizza em Campinas",
+    "descricao": "Pizza feita na hora em Campinas. Peça pelo WhatsApp para entrega ou retirada."
+  },
+  "hero": {
+    "chamada": "Bateu aquela fome?",
+    "titulo": "Pizza quentinha na sua mesa",
+    "subtitulo": "Peça pelo WhatsApp, sem aplicativo e sem fila",
+    "botao": "Fazer pedido no WhatsApp",
+    "imagem": "hero.webp",
+    "imagemAlt": "Pizza saindo do forno"
+  },
+  "problema": {
+    "titulo": "Pedir pizza não devia ser difícil",
+    "itens": [
+      { "titulo": "Ligação que não completa", "texto": "Na hora do jantar, o telefone ocupado atrasa tudo. Mande mensagem e aguarde a resposta." },
+      { "titulo": "Cardápio confuso", "texto": "Tire dúvidas sobre sabores e tamanhos direto com quem prepara o pedido." },
+      { "titulo": "Incerteza no pedido", "texto": "Confirme itens, endereço e forma de pagamento antes de a pizza ir ao forno." }
+    ]
+  },
+  "servicos": {
+    "titulo": "Nossos sabores",
+    "itens": [
+      { "rotulo": "Tradicionais", "titulo": "Pizzas clássicas", "texto": "Os sabores que agradam a mesa inteira.", "topicos": ["Mussarela", "Calabresa", "Portuguesa"], "imagem": "servico-1.webp" },
+      { "rotulo": "Da casa", "titulo": "Pizzas especiais", "texto": "Combinações para quem quer variar.", "topicos": ["Quatro queijos", "Rúcula com tomate seco", "Frango com catupiry"], "imagem": "servico-2.webp" },
+      { "rotulo": "Sobremesa", "titulo": "Pizzas doces", "texto": "Para fechar o jantar do jeito certo.", "topicos": ["Chocolate", "Banana com canela", "Romeu e Julieta"], "imagem": "servico-3.webp" }
+    ]
+  },
+  "comoFunciona": {
+    "titulo": "Como pedir",
+    "passos": [
+      { "titulo": "Chame no WhatsApp", "texto": "Diga os sabores, o tamanho e o endereço." },
+      { "titulo": "Confirmamos tudo", "texto": "Você confere o valor e a forma de pagamento." },
+      { "titulo": "Receba ou retire", "texto": "A pizza sai do forno direto para você." }
+    ]
+  },
+  "sobre": {
+    "titulo": "Sobre a pizzaria",
+    "subtitulo": "Uma pizzaria no Centro de Campinas",
+    "paragrafos": [
+      "A Pizzaria Exemplo atende no Centro de Campinas, com pedidos para entrega e retirada.",
+      "O contato é direto pelo WhatsApp: você conversa com a própria pizzaria, sem intermediários."
+    ],
+    "atributos": ["Entrega", "Retirada no local", "Aceita cartão", "Aceita Pix"],
+    "imagem": "sobre.webp"
+  },
+  "faq": [
+    { "pergunta": "Vocês fazem entrega?", "resposta": "Sim. Envie seu endereço pelo WhatsApp para confirmar a taxa e o prazo." },
+    { "pergunta": "Quais são as formas de pagamento?", "resposta": "Cartão e Pix. Confirme outras opções ao fazer o pedido." },
+    { "pergunta": "Qual o horário de atendimento?", "resposta": "De terça a quinta e aos domingos, das 18h às 23h. Sexta e sábado, das 18h às 00h30." },
+    { "pergunta": "Posso retirar no balcão?", "resposta": "Pode. Faça o pedido pelo WhatsApp e retire na Rua das Oliveiras, 100." }
+  ],
+  "cta": { "titulo": "A próxima pizza é a sua", "texto": "Mande uma mensagem e faça o pedido agora.", "botao": "Pedir pelo WhatsApp" },
+  "blog": { "titulo": "Blog da Pizzaria", "descricao": "Dicas para aproveitar melhor a sua noite de pizza." }
+}

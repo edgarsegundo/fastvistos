@@ -1,0 +1,46 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import AbertoAgora from '../../../comum/AbertoAgora.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link } = contato(dados);
+const { hero, negocio } = dados;
+---
+
+<section class="ea-sky pt-10 pb-12 md:pt-14">
+    <div class="ea-wrap flex flex-col items-center text-center">
+        {negocio.horarios && <AbertoAgora horarios={negocio.horarios} uf={negocio.uf} />}
+        <p class="ea-eyebrow mt-5 mb-4">{hero.chamada}</p>
+        <h1><mark>{hero.titulo}</mark></h1>
+        <p class="mt-5 max-w-2xl text-lg">{hero.subtitulo}</p>
+        <a href={link} class="ea-btn ea-btn--dark mt-7">{hero.botao}</a>
+        <img
+            src={`/${slug}/${hero.imagem}`}
+            alt={hero.imagemAlt}
+            width="1200"
+            height="900"
+            fetchpriority="high"
+            class="mt-10 aspect-4/3 w-full max-w-5xl border border-white object-cover md:aspect-21/9"
+        />
+    </div>
+</section>
+
+<style>
+    h1 {
+        max-width: 24ch;
+        font-family: var(--display);
+        font-size: clamp(28px, 4.6vw, 54px);
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+    mark {
+        background: var(--color-destaque);
+        color: var(--color-texto-destaque);
+        padding: 0.02em 0.18em;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+</style>

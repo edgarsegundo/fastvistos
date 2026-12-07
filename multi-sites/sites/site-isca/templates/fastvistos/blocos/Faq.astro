@@ -1,0 +1,23 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import Titulo from './Titulo.astro';
+
+const { faq } = Astro.props as { faq: NonNullable<Dados['faq']> };
+---
+
+<section class="border-b bg-white px-4 py-12" id="faq">
+    <div class="container mx-auto max-w-4xl">
+        <Titulo texto="Perguntas frequentes" />
+        {
+            faq.map((item) => (
+                <details class="group mb-3 rounded-lg bg-gray-50">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-lg font-semibold text-titulo">
+                        {item.pergunta}
+                        <span class="shrink-0 text-2xl transition group-open:rotate-45" aria-hidden="true">+</span>
+                    </summary>
+                    <p class="border-l-4 border-destaque px-6 pb-4">{item.resposta}</p>
+                </details>
+            ))
+        }
+    </div>
+</section>

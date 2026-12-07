@@ -1,0 +1,22 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import Titulo from './Titulo.astro';
+
+const { problema } = Astro.props as { problema: NonNullable<Dados['problema']> };
+---
+
+<section class="border-b bg-white py-12">
+    <div class="container mx-auto max-w-5xl px-4">
+        <Titulo texto={problema.titulo} />
+        <ul class="grid gap-6 md:grid-cols-3">
+            {
+                problema.itens.map((item) => (
+                    <li class="rounded-lg border-t-4 border-destaque bg-gray-50 p-6">
+                        <h3 class="mb-2 text-xl font-bold text-titulo">{item.titulo}</h3>
+                        <p>{item.texto}</p>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>

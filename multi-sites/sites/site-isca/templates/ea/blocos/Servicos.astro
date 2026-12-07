@@ -1,0 +1,36 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link } = contato(dados);
+---
+
+<section class="ea-section ea-soft" id="servicos">
+    <div class="ea-wrap">
+        <h2 class="ea-title">{dados.servicos.titulo}</h2>
+        <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {
+                dados.servicos.itens.map((item) => (
+                    <li class="ea-card flex flex-col gap-3 p-5">
+                        <img
+                            src={`/${slug}/${item.imagem}`}
+                            alt={item.titulo}
+                            width="400"
+                            height="400"
+                            loading="lazy"
+                            class="aspect-16/10 w-full object-cover"
+                        />
+                        <p class="ea-eyebrow">{item.rotulo}</p>
+                        <h3 class="ea-h3">{item.titulo}</h3>
+                        <p style="color: var(--mute)">{item.texto}</p>
+                        <ul class="mb-2 flex flex-wrap gap-2">
+                            {item.topicos.map((t) => <li class="border border-gray-300 px-3 py-1 text-sm">{t}</li>)}
+                        </ul>
+                        <a href={link} class="ea-btn ea-btn--dark mt-auto self-start">Quero isso</a>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>

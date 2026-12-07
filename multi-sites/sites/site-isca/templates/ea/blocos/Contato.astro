@@ -1,0 +1,15 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import FormularioDemo from '../../../comum/FormularioDemo.astro';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link, celular } = contato(dados);
+---
+
+<section class="ea-section" id="contato">
+    <div class="ea-wrap max-w-2xl!">
+        <h2 class="ea-title">Fale com a gente</h2>
+        <FormularioDemo link={link} celular={celular} />
+    </div>
+</section>

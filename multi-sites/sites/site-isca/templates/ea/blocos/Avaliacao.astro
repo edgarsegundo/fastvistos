@@ -1,0 +1,25 @@
+---
+// Só nota e total, com atribuição ao Google. Não reproduzir textos de avaliações.
+import type { Dados } from '../../../comum/tipos';
+const { negocio } = Astro.props as { negocio: Dados['negocio'] };
+const { nota, total } = negocio.avaliacao!;
+---
+
+<section class="border-b border-gray-200 py-10">
+    <div class="ea-wrap flex flex-col items-center gap-3 text-center md:flex-row md:justify-center md:gap-8 md:text-left">
+        <p class="text-6xl font-bold" style="font-family: var(--display)">
+            {nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}
+        </p>
+        <div>
+            <p class="ea-eyebrow">Nota média no Google</p>
+            <p>{total.toLocaleString('pt-BR')} avaliações</p>
+            {
+                negocio.mapsUrl && (
+                    <a href={negocio.mapsUrl} target="_blank" rel="noopener noreferrer" class="font-semibold underline">
+                        Ver no Google Maps
+                    </a>
+                )
+            }
+        </div>
+    </div>
+</section>

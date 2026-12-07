@@ -1,0 +1,55 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato, endereco, mapaEmbed, DIAS } from '../../../comum/util';
+import AbertoAgora from '../../../comum/AbertoAgora.astro';
+
+const { dados } = Astro.props as { dados: Dados };
+const { negocio } = dados;
+const { formatado, tel } = contato(dados);
+---
+
+<section class="ea-section" id="onde-estamos">
+    <div class="ea-wrap">
+        <h2 class="ea-title">Onde estamos em {negocio.cidade}</h2>
+        <div class="ea-card grid md:grid-cols-2">
+            <div class="p-6 md:p-8">
+                {negocio.horarios && <AbertoAgora horarios={negocio.horarios} uf={negocio.uf} />}
+                <address class="mt-4 not-italic">
+                    <p class="ea-h3">{negocio.nome}</p>
+                    <p>{endereco(dados)}</p>
+                    <p><a href={tel} class="font-semibold underline">{formatado}</a></p>
+                </address>
+                {
+                    negocio.horarios && (
+                        <table class="mt-6 w-full text-left text-sm">
+                            <caption class="ea-eyebrow mb-2 text-left">Horário de atendimento</caption>
+                            <tbody>
+                                {DIAS.map(([dia, nome]) => (
+                                    <tr class="border-b border-gray-200">
+                                        <th scope="row" class="py-1.5 pr-4 font-semibold">{nome}</th>
+                                        <td class="py-1.5 text-right">
+                                            {negocio.horarios?.[dia]?.map(([a, f]) => `${a} às ${f}`).join(' e ') || 'Fechado'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )
+                }
+                {
+                    negocio.mapsUrl && (
+                        <a href={negocio.mapsUrl} target="_blank" rel="noopener noreferrer" class="ea-btn ea-btn--dark mt-6">
+                            Abrir no Google Maps
+                        </a>
+                    )
+                }
+            </div>
+            <iframe
+                title={`Mapa de ${negocio.nome}`}
+                src={mapaEmbed(dados)}
+                class="h-80 w-full border-0 md:h-full md:min-h-96"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+    </div>
+</section>

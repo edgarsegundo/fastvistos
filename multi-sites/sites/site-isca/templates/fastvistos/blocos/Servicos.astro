@@ -1,0 +1,44 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import Titulo from './Titulo.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link } = contato(dados);
+---
+
+<section class="border-b bg-white py-12 md:py-16" id="servicos">
+    <div class="container mx-auto px-4">
+        <Titulo texto={dados.servicos.titulo} />
+        <ul class="mx-auto grid max-w-6xl gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {
+                dados.servicos.itens.map((item) => (
+                    <li class="mx-auto flex w-full max-w-md flex-col items-center rounded-lg border-4 border-destaque bg-white p-6 text-center shadow-lg">
+                        <img
+                            src={`/${slug}/${item.imagem}`}
+                            alt={item.titulo}
+                            width="144"
+                            height="144"
+                            loading="lazy"
+                            class="h-36 w-36 rounded-full border-4 border-destaque object-cover shadow-lg"
+                        />
+                        <p class="mt-4 text-sm uppercase text-gray-500">{item.rotulo}</p>
+                        <h3 class="text-2xl font-bold leading-tight text-balance text-titulo">{item.titulo}</h3>
+                        <p class="mt-3">{item.texto}</p>
+                        <ul class="mt-3 list-inside list-disc">
+                            {item.topicos.map((topico) => <li>{topico}</li>)}
+                        </ul>
+                        <div class="mt-auto pt-6">
+                            <a
+                                href={link}
+                                class="inline-block rounded-full bg-destaque px-6 py-2 font-bold text-texto-destaque shadow-lg transition hover:scale-105"
+                            >
+                                Quero saber mais
+                            </a>
+                        </div>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>
