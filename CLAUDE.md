@@ -37,7 +37,7 @@ Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_
 - O mapa busca por coordenadas ou endereço, nunca pelo nome (o Google listaria concorrentes).
 - Sempre `noindex`, sem sitemap, sem `aggregateRating`, formulário apenas de demonstração.
 - Tailwind usa `source(none)` + `@source`: classes só em `comum/`, `templates/` e `pages/`.
-- `node isca.mjs verificar <slug>`: restrições + build + navegador (360/768/1280/1440) + screenshots em `dist/site-isca-verificacao/<slug>/`. `listar`; `remover <slug> --sim`.
+- `node isca.mjs verificar <slug>`: restrições + build + navegador (Brave, senão Chrome, sem janela; 360/768/1280/1440) + screenshots em `dist/site-isca-verificacao/<slug>/`. `listar`; `remover <slug> --sim`.
 - Restrições de cada template em `templates/<nome>/schema.mjs` (textos, itens, imagens, contraste); ferramentas em `ferramentas/`. Mudou template ou limite → `node isca.mjs testar-template <nome>` (extremos mínimo e máximo).
 - Todo fato sensível (endereço, coordenadas, horários, avaliação, atributos) exige a fonte em `empresas/<slug>/fontes.md`, no formato `- campo: origem`.
 - `node isca.mjs publicar <slug> [--ensaio]`: verifica e envia por rsync para `/var/www/site-isca/<slug>/`; recusa `demo`. `remover` também retira do ar. `--delete` só na pasta da empresa (`_astro/` nunca). Ensaio local: `ISCA_DESTINO=<pasta> ISCA_URL=<url>`.

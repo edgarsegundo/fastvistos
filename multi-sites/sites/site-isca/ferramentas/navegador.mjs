@@ -5,6 +5,9 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { RAIZ, lerJson, normalizarTelefone, pastaDados } from './conteudo.mjs';
 
+// usa o Brave se estiver instalado; senão, o Chrome
+const BRAVE = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser';
+
 const DIST = path.join(RAIZ, 'dist/site-isca');
 export const SAIDA = path.join(RAIZ, 'dist/site-isca-verificacao');
 const LARGURAS = [360, 768, 1280, 1440]; // 1280 é onde o menu completo aparece
@@ -119,7 +122,9 @@ export async function verificarNoNavegador(slug, { screenshots = true } = {}) {
   );
   const server = await servidor();
   const origem = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await chromium.launch(
+    fs.existsSync(BRAVE) ? { executablePath: BRAVE } : { channel: 'chrome' }
+  );
   const problemas = new Map(); // "página: defeito" -> larguras
   const saida = path.join(SAIDA, slug);
   fs.rmSync(saida, { recursive: true, force: true });
