@@ -6,7 +6,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
-import { RAIZ, SITE, pastaDados, pastaPublica, validarConteudo } from './conteudo.mjs';
+import {
+  RAIZ,
+  SITE,
+  carregarRegras,
+  pastaDados,
+  pastaPublica,
+  validarConteudo,
+} from './conteudo.mjs';
 
 const API =
   process.env.ISCA_API || 'https://sys.fastvistos.com.br/api/create-user-for-business/';
@@ -172,15 +179,60 @@ const RODAPE_BLOG = `---
 import dados from '../home/dados.json';
 import { contato, endereco } from '../home/comum/util';
 const { formatado, tel } = contato(dados as any);
+const { profissional, negocio } = dados as any;
 ---
 
 <footer class="mt-16 px-4 py-10 text-center text-white" style={\`background-color: \${dados.cores.marcaEscura}\`}>
     <p class="text-lg font-bold">{dados.negocio.nome}</p>
+    {profissional?.cro && <p>{profissional.nome} · CRO-{negocio.uf} {profissional.cro}</p>}
     <p>{endereco(dados as any)}</p>
     <p><a href={tel} class="underline">{formatado}</a></p>
     <p class="mt-4"><a href="/privacidade/" class="underline">Privacidade</a></p>
 </footer>
 `;
+
+// Substitui o bloco de blog da home: os artigos passam a vir do banco (lib/ criada pelo sync-blog).
+const BLOG_HOME = `---
+import { BlogService } from '../../../lib/blog-service.ts';
+
+const artigos = await BlogService.getRecentArticles(3);
+---
+
+{
+    artigos.length > 0 && (
+        <section class="fundo-suave px-4 py-14" id="dicas">
+            <div class="mx-auto max-w-6xl">
+                <h2 class="mb-10 text-center text-3xl font-extrabold leading-tight text-balance text-titulo md:text-4xl">Dicas para o seu sorriso</h2>
+                <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {artigos.map((artigo) => (
+                        <li class="min-w-0">
+                            <a href={\`/blog/\${artigo.slug}/\`} class="group flex h-full flex-col overflow-hidden rounded-2xl border bg-white">
+                                {artigo.image && <img src={\`/assets/images/blog/\${artigo.image.replace(/^.*\\//, '')}\`} alt="" width="800" height="500" loading="lazy" class="aspect-8/5 w-full object-cover" />}
+                                <span class="flex flex-col gap-2 p-5">
+                                    <h3 class="text-lg font-bold leading-snug text-titulo group-hover:underline">{artigo.title}</h3>
+                                    <span>{artigo.description}</span>
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    )
+}
+`;
+
+// Artigos iguais aos do banco de artigos do template: num site indexado, é conteúdo duplicado.
+function artigosRepetidos(slug, template) {
+  const banco = path.join(SITE, 'templates', template, 'exemplo/blog');
+  if (!fs.existsSync(path.join(SITE, 'templates', template, 'base.json'))) return [];
+  return lerArtigos(slug)
+    .map((a) => `${a.slug}.md`)
+    .filter((nome) => {
+      const original = path.join(banco, nome);
+      return fs.existsSync(original) && ler(original) === ler(path.join(pastaDados(slug), 'blog', nome));
+    });
+}
 
 const PRIVACIDADE = `<div class="artigo mx-auto max-w-3xl px-4 py-12">
     <h2>Privacidade</h2>
@@ -203,7 +255,10 @@ async function gerarArquivos({ slug, id, dominio, businessId, dados, email }) {
   fs.cpSync(path.join(origemTemplate, 'blocos'), path.join(home, 'template/blocos'), {
     recursive: true,
   });
-  fs.rmSync(path.join(home, 'template/blocos/Contato.astro'));
+  // nem todo template tem o formulário de demonstração
+  const contatoDemo = path.join(home, 'template/blocos/Contato.astro');
+  const temFormulario = fs.existsSync(contatoDemo);
+  if (temFormulario) fs.rmSync(contatoDemo);
   fs.mkdirSync(path.join(home, 'template/paginas'), { recursive: true });
   for (const pagina of ['Home.astro', 'Privacidade.astro', 'Base.astro']) {
     const origem = path.join(origemTemplate, 'paginas', pagina);
@@ -237,12 +292,35 @@ async function gerarArquivos({ slug, id, dominio, businessId, dados, email }) {
     ''
   );
   const paginaHome = path.join(home, 'template/paginas/Home.astro');
-  trocar(paginaHome, /^import Contato .*\r?\n/m, '');
-  trocar(paginaHome, /^\s*<Contato .*\r?\n/m, '');
+  if (temFormulario) {
+    trocar(paginaHome, /^import Contato .*\r?\n/m, '');
+    trocar(paginaHome, /^\s*<Contato .*\r?\n/m, '');
+  }
+  const personalizar = path.join(home, 'template/blocos/Personalizar.astro');
+  if (fs.existsSync(personalizar)) {
+    const base = path.join(home, 'template/paginas/Base.astro');
+    fs.rmSync(personalizar);
+    trocar(base, /^import Personalizar .*\r?\n/m, '');
+    trocar(base, /^\s*<Personalizar .*\r?\n/m, '');
+  }
+  const assinar = path.join(home, 'template/blocos/CtaAssinar.astro');
+  if (fs.existsSync(assinar)) {
+    const rodape = path.join(home, 'template/blocos/Rodape.astro');
+    fs.rmSync(assinar);
+    trocar(rodape, /^import CtaAssinar .*\r?\n/m, '');
+    trocar(rodape, /^\s*<CtaAssinar .*\r?\n/m, '');
+  }
+  // legendas que só fazem sentido na prévia, como "Sua foto aqui"
+  const profissional = path.join(home, 'template/blocos/Profissional.astro');
+  if (fs.existsSync(profissional)) {
+    trocar(profissional, /\s*<span data-previa[^>]*>[^<]*<\/span>/, '');
+  }
+  const blogHome = path.join(home, 'template/blocos/BlogHome.astro');
+  if (fs.existsSync(blogHome)) fs.writeFileSync(blogHome, BLOG_HOME);
   escrever(path.join(home, 'comum/TextoPrivacidade.astro'), PRIVACIDADE);
   escrever(path.join(home, 'dados.json'), JSON.stringify(dados, null, 2) + '\n');
   for (const arquivo of arquivosDe(home).filter((f) => /\.(astro|ts)$/.test(f))) {
-    if (/\/\$\{slug\}|site-isca|Prévia de demonstração/.test(ler(arquivo))) {
+    if (/\/\$\{slug\}|site-isca|Prévia de demonstração|<[^>]*data-previa/.test(ler(arquivo))) {
       throw new Error(`sobrou referência à prévia em ${path.relative(RAIZ, arquivo)}`);
     }
   }
@@ -467,8 +545,27 @@ export async function promover(slug, { dominio, siteId, email, sim }) {
   if (problemas.length) throw new Error(`conteúdo reprovado:\n   - ${problemas.join('\n   - ')}`);
 
   const dados = JSON.parse(ler(path.join(pastaDados(slug), 'dados.json')));
+  const { PARA_PROMOVER = [] } = await carregarRegras(dados.template);
+  const faltam = PARA_PROMOVER.filter((c) => !c.split('.').reduce((v, k) => v?.[k], dados));
+  if (faltam.length) {
+    throw new Error(
+      `o site próprio exige: ${faltam.join(', ')} (preencha em dados.json e anote em fontes.md)`
+    );
+  }
   const artigos = lerArtigos(slug).length;
   if (!artigos) throw new Error('a empresa não tem artigos; o blog padrão ficaria vazio');
+
+  const repetidos = feito.banco ? [] : artigosRepetidos(slug, dados.template);
+  if (repetidos.length) {
+    console.log(
+      `⚠️  ${repetidos.length} artigo(s) iguais aos de outras prévias: ${repetidos.join(', ')}.\n` +
+        `    Reescreva em empresas/${slug}/blog/ antes do --sim para não indexar conteúdo duplicado.`
+    );
+  }
+
+  if (!feito.arquivos && fs.existsSync(path.join(SITE, 'templates', dados.template, 'paletas.json'))) {
+    console.log(`ℹ️  Confira antes se o cliente salvou escolhas: node isca.mjs escolhas ${slug}`);
+  }
 
   if (!sim) {
     console.log(`Vai promover "${slug}":

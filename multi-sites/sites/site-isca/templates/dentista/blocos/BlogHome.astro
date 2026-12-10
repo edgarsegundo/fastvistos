@@ -1,0 +1,33 @@
+---
+// Prévia: lê os artigos locais. No "promover" este arquivo é trocado por um que lê o banco.
+import type { Dados } from '../../../comum/tipos';
+import { lerArtigos } from '../../../comum/empresas';
+import Titulo from './Titulo.astro';
+
+const { slug } = Astro.props as { dados: Dados; slug: string };
+const artigos = lerArtigos(slug).slice(0, 3);
+---
+
+{
+    artigos.length > 0 && (
+        <section class="fundo-suave px-4 py-14" id="dicas">
+            <div class="mx-auto max-w-6xl">
+                <Titulo texto="Dicas para o seu sorriso" />
+                <p data-previa class="mx-auto -mt-6 mb-8 w-fit max-w-full rounded-2xl border border-dashed border-marca bg-white px-4 py-2 text-center text-sm text-marca-escura">Com o blog automático, artigos novos aparecem aqui.</p>
+                <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {artigos.map((artigo) => (
+                        <li class="min-w-0">
+                            <a href={`/${slug}/blog/${artigo.slug}/`} class="group flex h-full flex-col overflow-hidden rounded-2xl border bg-white">
+                                <img src={`/${slug}/${artigo.imagem}`} alt="" width="800" height="500" loading="lazy" class="aspect-8/5 w-full object-cover" />
+                                <span class="flex flex-col gap-2 p-5">
+                                    <h3 class="text-lg font-bold leading-snug text-titulo group-hover:underline">{artigo.titulo}</h3>
+                                    <span>{artigo.resumo}</span>
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    )
+}

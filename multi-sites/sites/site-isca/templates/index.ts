@@ -7,10 +7,15 @@ import EaHome from './ea/paginas/Home.astro';
 import EaBlog from './ea/paginas/Blog.astro';
 import EaArtigo from './ea/paginas/Artigo.astro';
 import EaPrivacidade from './ea/paginas/Privacidade.astro';
+import DeHome from './dentista/paginas/Home.astro';
+import DeBlog from './dentista/paginas/Blog.astro';
+import DeArtigo from './dentista/paginas/Artigo.astro';
+import DePrivacidade from './dentista/paginas/Privacidade.astro';
 
 const REGISTRO = {
   fastvistos: { Home: FvHome, Blog: FvBlog, Artigo: FvArtigo, Privacidade: FvPrivacidade },
     ea: { Home: EaHome, Blog: EaBlog, Artigo: EaArtigo, Privacidade: EaPrivacidade },
+  dentista: { Home: DeHome, Blog: DeBlog, Artigo: DeArtigo, Privacidade: DePrivacidade },
 };
 
 export function templates(nome: string) {

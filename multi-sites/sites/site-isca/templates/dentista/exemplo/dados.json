@@ -1,0 +1,140 @@
+{
+  "template": "dentista",
+  "cores": {
+    "marca": "#0f6e8c",
+    "marcaEscura": "#0a4357",
+    "destaque": "#7fe0d0",
+    "textoDestaque": "#06303a",
+    "titulo": "#0a3444"
+  },
+  "negocio": {
+    "nome": "Dra. Marina Exemplo",
+    "categoria": "Dentista",
+    "tipoSchema": "Dentist",
+    "cidade": "Campinas",
+    "uf": "SP",
+    "telefone": "19900000000",
+    "logradouro": "Rua das Acácias, 200",
+    "bairro": "Cambuí",
+    "horarios": {
+      "seg": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "ter": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "qua": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "qui": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "sex": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ]
+    },
+    "avaliacao": {
+      "nota": 4.9,
+      "total": 87
+    }
+  },
+  "seo": {
+    "titulo": "Dra. Marina Exemplo | Dentista em Campinas",
+    "descricao": "Consultório odontológico no Cambuí, em Campinas. Agende sua consulta pelo WhatsApp."
+  },
+  "hero": {
+    "chamada": "Consultório odontológico",
+    "titulo": "Seu sorriso bem cuidado em Campinas",
+    "subtitulo": "Atendimento no Cambuí, com agendamento pelo WhatsApp",
+    "botao": "Agendar consulta",
+    "imagem": "hero.webp",
+    "imagemAlt": "Pessoa sorrindo, imagem ilustrativa"
+  },
+  "profissional": {
+    "nome": "Dra. Marina Exemplo",
+    "cro": "000000"
+  },
+  "servicos": {
+    "titulo": "Tratamentos",
+    "itens": [
+      {
+        "titulo": "Limpeza e prevenção",
+        "texto": "Remoção de placa e tártaro, com orientação para cuidar dos dentes em casa.",
+        "icone": "limpeza"
+      },
+      {
+        "titulo": "Restaurações",
+        "texto": "Recuperação de dentes com cárie, fratura ou desgaste, após avaliação.",
+        "icone": "restauracao"
+      },
+      {
+        "titulo": "Clareamento dental",
+        "texto": "Avaliação para indicar se o clareamento é adequado e qual a forma de fazer.",
+        "icone": "clareamento"
+      },
+      {
+        "titulo": "Extrações",
+        "texto": "Remoção de dentes quando indicada, com orientação para os dias seguintes.",
+        "icone": "extracao"
+      },
+      {
+        "titulo": "Tratamento de canal",
+        "texto": "Cuidado com a parte interna do dente para tentar preservá-lo na boca.",
+        "icone": "canal"
+      },
+      {
+        "titulo": "Próteses",
+        "texto": "Opções para repor dentes perdidos, conforme a necessidade de cada pessoa.",
+        "icone": "protese"
+      }
+    ]
+  },
+  "sobre": {
+    "titulo": "Quem vai te atender",
+    "paragrafos": [
+      "O atendimento começa com uma conversa e uma avaliação, para entender o que você precisa antes de indicar qualquer tratamento."
+    ]
+  },
+  "faq": [
+    {
+      "pergunta": "Como marco uma consulta?",
+      "resposta": "Entre em contato pelo telefone ou WhatsApp deste site para ver os horários disponíveis."
+    },
+    {
+      "pergunta": "Vocês atendem por convênio?",
+      "resposta": "Pergunte no momento do agendamento quais convênios e formas de pagamento são aceitos."
+    },
+    {
+      "pergunta": "O que acontece na primeira consulta?",
+      "resposta": "Você conta o que está sentindo ou o que deseja, é feita uma avaliação e depois se conversa sobre as opções."
+    },
+    {
+      "pergunta": "Com que frequência devo ir ao dentista?",
+      "resposta": "Depende de cada pessoa. Na avaliação você recebe a orientação sobre quando voltar."
+    }
+  ],
+  "cta": {
+    "titulo": "Agende sua avaliação",
+    "texto": "Fale direto com o consultório e veja os horários disponíveis.",
+    "botao": "Agendar consulta"
+  },
+  "blog": {
+    "titulo": "Blog do consultório",
+    "descricao": "Informações sobre cuidados com a boca e os dentes no dia a dia."
+  }
+}

@@ -5,7 +5,7 @@ Copie o bloco, preencha e cole no Claude Code aberto neste repositório.
 ```
 /novo-site
 
-Template: fastvistos          (ou ea)
+Template: fastvistos          (ou ea, dentista)
 Slug:                         (vira site.ea.tv.br/<slug>/; em branco = gerar do nome)
 Publicar: sim                 (não = só gerar e me mostrar)
 
@@ -14,6 +14,11 @@ Nome:
 Categoria:
 Cidade/UF:
 Telefone/WhatsApp:
+
+# Só para dentista (em branco = fica sem; nunca é inventado)
+Nome do dentista:
+CRO (número):
+Foto do dentista (arquivo):
 
 # Se tiver (em branco = o Claude pesquisa; sem confirmação, o bloco não aparece)
 Endereço:

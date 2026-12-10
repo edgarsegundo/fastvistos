@@ -1,0 +1,37 @@
+---
+// Sem foto, um quadro com as iniciais. A legenda marcada com data-previa some no "promover".
+import type { Dados } from '../../../comum/tipos';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { negocio, profissional, sobre } = dados;
+const nome = profissional?.nome ?? negocio.nome;
+const IGNORAR = /^(dr|dra|doutor|doutora|clínica|consultório|odontologia|odontológic[oa]|odonto|dentista|de|da|do|das|dos|e)\.?$/i;
+const palavras = nome.split(/\s+/).filter((p) => /^\p{L}/u.test(p) && !IGNORAR.test(p));
+const iniciais = [palavras[0], palavras.length > 1 ? palavras.at(-1) : '']
+    .map((p) => p?.[0] ?? '')
+    .join('')
+    .toUpperCase() || nome[0].toUpperCase();
+---
+
+<section class="fundo-suave px-4 py-14" id="quem-atende">
+    <div class="mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-[2fr_3fr]">
+        {
+            profissional?.foto ? (
+                <div data-foto class="relative mx-auto aspect-4/5 w-full max-w-xs overflow-hidden rounded-3xl shadow-lg">
+                    <img src={`/${slug}/${profissional.foto}`} alt={nome} width="600" height="750" loading="lazy" class="h-full w-full object-cover" />
+                </div>
+            ) : (
+                <div data-foto class="relative mx-auto flex aspect-4/5 w-full max-w-xs overflow-hidden flex-col items-center justify-center gap-4 rounded-3xl bg-marca text-white shadow-lg">
+                    <span class="text-7xl font-extrabold" aria-hidden="true">{iniciais}</span>
+                    <span data-previa class="rounded-full border border-white/60 px-4 py-1.5 text-sm">Sua foto aqui</span>
+                </div>
+            )
+        }
+        <div class="min-w-0">
+            <p class="text-sm font-bold tracking-widest uppercase text-marca-escura">{sobre!.titulo}</p>
+            <h2 class="mt-2 text-3xl font-extrabold leading-tight text-balance text-titulo">{nome}</h2>
+            {profissional?.cro && <p class="mt-1 font-semibold">CRO-{negocio.uf} {profissional.cro}</p>}
+            {sobre!.paragrafos.map((p) => <p class="mt-4">{p}</p>)}
+        </div>
+    </div>
+</section>

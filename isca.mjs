@@ -8,9 +8,12 @@
 //   node isca.mjs testar-template [nome]  prova o layout nos limites mínimo e máximo
 //   node isca.mjs publicar <slug> [--ensaio]  verifica e envia para o VPS
 //   node isca.mjs foto <slug> <nome> "busca" [índice] | logo <slug> <arquivo|url>
+//   node isca.mjs escolhas <slug> [--aplicar] [--local]  o que o cliente salvou na prévia
 //   node isca.mjs listar | remover <slug> --sim
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import sharp from 'sharp';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   RAIZ,
@@ -25,6 +28,7 @@ import {
   verificarNoNavegador,
 } from './multi-sites/sites/site-isca/ferramentas/navegador.mjs';
 import {
+  ENVIOS,
   URL_BASE,
   confirmarNoAr,
   enviar,
@@ -32,6 +36,7 @@ import {
 } from './multi-sites/sites/site-isca/ferramentas/publicar.mjs';
 import { baixarFoto, prepararLogo } from './multi-sites/sites/site-isca/ferramentas/imagens.mjs';
 import { criarExtremo } from './multi-sites/sites/site-isca/ferramentas/extremos.mjs';
+import { ENVIOS_LOCAL, escolhas } from './multi-sites/sites/site-isca/ferramentas/escolhas.mjs';
 import { promover } from './multi-sites/sites/site-isca/ferramentas/promover.mjs';
 
 const [comando, slug, ...resto] = process.argv.slice(2);
@@ -43,7 +48,7 @@ function sair(mensagem) {
 
 function apagar(empresa) {
   if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(empresa)) sair(`Slug inválido: ${empresa}`);
-  for (const pasta of [pastaDados(empresa), pastaPublica(empresa)]) {
+  for (const pasta of [pastaDados(empresa), pastaPublica(empresa), path.join(ENVIOS_LOCAL, empresa)]) {
     fs.rmSync(pasta, { recursive: true, force: true });
   }
 }
@@ -57,6 +62,8 @@ function validarSlug() {
   if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug ?? '')) {
     sair('Informe um slug com letras minúsculas, números e hífens (2 a 41 caracteres).');
   }
+  // site.ea.tv.br/assinar/ é a página de planos, servida pelo Django
+  if (slug === 'assinar') sair('"assinar" é um endereço reservado.');
 }
 
 // Esqueleto de empresa real: mantém a estrutura do exemplo, sem nenhum conteúdo dele.
@@ -88,6 +95,35 @@ function esqueleto(exemplo) {
   return vazio(dados);
 }
 
+// Template com base.json nasce quase pronto (artigos inclusos): só os dados do cliente ficam PREENCHER. Cores e hero
+// saem do slug (sempre o mesmo resultado), para dois sites do mesmo ramo não ficarem iguais.
+async function usarBase(pasta, slug, publico) {
+  const dados = JSON.parse(fs.readFileSync(path.join(pasta, 'base.json'), 'utf-8'));
+  const sorteio = crypto.createHash('sha256').update(slug).digest();
+  const paletas = JSON.parse(fs.readFileSync(path.join(pasta, 'paletas.json'), 'utf-8'));
+  dados.cores = paletas[sorteio[0] % paletas.length];
+  const heros = fs
+    .readdirSync(path.join(pasta, 'heros'))
+    .filter((f) => /\.(webp|jpe?g|png)$/i.test(f))
+    .sort();
+  if (!heros.length) sair(`Sem imagens em ${path.relative(RAIZ, pasta)}/heros/`);
+  const hero = heros[sorteio[1] % heros.length];
+  await sharp(path.join(pasta, 'heros', hero))
+    .rotate()
+    .resize(1600, 1200, { fit: 'cover', position: 'attention' })
+    .webp({ quality: 76 })
+    .toFile(path.join(publico, 'hero.webp'));
+  // os artigos do exemplo são o banco de artigos deste template
+  const exemplo = path.join(pasta, 'exemplo');
+  fs.cpSync(path.join(exemplo, 'blog'), path.join(pastaDados(slug), 'blog'), { recursive: true });
+  for (const nome of fs.readdirSync(path.join(exemplo, 'imagens'))) {
+    if (nome.startsWith('blog-')) {
+      fs.copyFileSync(path.join(exemplo, 'imagens', nome), path.join(publico, nome));
+    }
+  }
+  return dados;
+}
+
 // O Astro guarda em cache a lista de páginas no dev. Ao mudar algo em empresas/, "tocar" o
 // módulo que lê as empresas faz a lista ser refeita sem reiniciar o servidor.
 function dev() {
@@ -101,7 +137,14 @@ function dev() {
       fs.utimesSync(path.join(SITE, 'comum/empresas.ts'), agora, agora);
     }, 300);
   });
-  const env = { ...process.env, SITE_ID: 'site-isca' };
+  const env = { ...process.env, SITE_ID: 'site-isca', ISCA_RECEPTOR_PORTA: '3911', PORTA: '3911' };
+  // receptor do "Personalize seu site", gravando só nesta máquina
+  const receptor = spawn('node', [path.join(SITE, 'ferramentas/receber.mjs')], {
+    env: { ...env, SITE_DIR: path.join(RAIZ, 'public/site-isca'), ENVIOS_DIR: ENVIOS_LOCAL, ENVIOS_DEV: '1' },
+    stdio: 'inherit',
+  });
+  process.on('exit', () => receptor.kill());
+  for (const sinal of ['SIGINT', 'SIGTERM']) process.on(sinal, () => process.exit(0));
   spawn('npx', ['astro', 'dev'], { cwd: RAIZ, env, stdio: 'inherit' }).on('exit', (codigo) =>
     process.exit(codigo ?? 0)
   );
@@ -161,7 +204,8 @@ if (comando === 'criar') {
   validarSlug();
   const i = resto.indexOf('--template');
   const template = i >= 0 ? resto[i + 1] : 'fastvistos';
-  const exemplo = path.join(SITE, 'templates', String(template), 'exemplo');
+  const pastaTemplate = path.join(SITE, 'templates', String(template));
+  const exemplo = path.join(pastaTemplate, 'exemplo');
   if (!fs.existsSync(exemplo)) sair(`Template sem exemplo: ${template}`);
 
   const dados = path.join(SITE, 'empresas', slug);
@@ -176,11 +220,10 @@ if (comando === 'criar') {
   } else {
     fs.mkdirSync(path.join(dados, 'blog'), { recursive: true });
     fs.mkdirSync(publico, { recursive: true });
-    fs.writeFileSync(
-      path.join(dados, 'dados.json'),
-      JSON.stringify(esqueleto(exemplo), null, 2) + '\n'
-    );
-    console.log(`✅ Criada em branco. Preencha usando como referência:`);
+    const temBase = fs.existsSync(path.join(pastaTemplate, 'base.json'));
+    const conteudo = temBase ? await usarBase(pastaTemplate, slug, publico) : esqueleto(exemplo);
+    fs.writeFileSync(path.join(dados, 'dados.json'), JSON.stringify(conteudo, null, 2) + '\n');
+    console.log(`✅ Criada ${temBase ? 'com os textos base' : 'em branco'}. Preencha usando como referência:`);
     console.log(`   ${path.relative(RAIZ, exemplo)}/`);
   }
   const meta = { criada: new Date().toISOString(), demo: resto.includes('--demo') };
@@ -221,6 +264,17 @@ if (comando === 'criar') {
     } else {
       console.log(`✅ ${path.relative(RAIZ, await prepararLogo(slug, resto[0]))}`);
     }
+  } catch (erro) {
+    sair(erro.message);
+  }
+} else if (comando === 'escolhas') {
+  existente();
+  try {
+    await escolhas(slug, {
+      remoto: ENVIOS,
+      local: resto.includes('--local'),
+      aplicar: resto.includes('--aplicar'),
+    });
   } catch (erro) {
     sair(erro.message);
   }

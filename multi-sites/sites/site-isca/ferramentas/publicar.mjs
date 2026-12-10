@@ -7,6 +7,8 @@ import { RAIZ } from './conteudo.mjs';
 
 const DESTINO = process.env.ISCA_DESTINO || 'edgar@72.60.57.150:/var/www/site-isca';
 export const URL_BASE = process.env.ISCA_URL || 'https://site.ea.tv.br';
+// o que os clientes salvam em "Personalize seu site"; fica fora da pasta publicada
+export const ENVIOS = process.env.ISCA_ENVIOS || 'edgar@72.60.57.150:/var/www/site-isca-envios';
 const SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
 
 function rodar(comando, args) {
@@ -54,9 +56,14 @@ export async function confirmarNoAr(slug) {
   return url;
 }
 
+function apagarEm(destino, slug) {
+  const remoto = destino.match(/^([^/]+):(\/.+)$/);
+  if (!remoto) return fs.rmSync(path.join(destino, slug), { recursive: true, force: true });
+  rodar('ssh', [remoto[1], `rm -rf -- '${remoto[2]}/${slug}'`]);
+}
+
 export function retirarDoAr(slug) {
   if (!SLUG.test(slug)) throw new Error(`Slug inválido: "${slug}"`);
-  const remoto = DESTINO.match(/^([^/]+):(\/.+)$/);
-  if (!remoto) return fs.rmSync(path.join(DESTINO, slug), { recursive: true, force: true });
-  rodar('ssh', [remoto[1], `rm -rf -- '${remoto[2]}/${slug}'`]);
+  apagarEm(DESTINO, slug);
+  apagarEm(ENVIOS, slug); // a foto do cliente sai junto com a prévia
 }

@@ -1,0 +1,18 @@
+---
+// Convite discreto para assinar, só na prévia (o "promover" remove).
+import { siteConfig } from '../../../site-config';
+
+const { slug } = Astro.props as { slug: string };
+const assinar = process.env.ISCA_ASSINAR_URL ?? siteConfig.assinaturaUrl;
+---
+
+{
+    assinar && (
+        <p class="mt-2">
+            Este consultório é seu?{' '}
+            <a data-assinar href={`${assinar}?site=${slug}`} class="font-semibold text-titulo underline">
+                Coloque o site no ar
+            </a>
+        </p>
+    )
+}

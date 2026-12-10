@@ -30,10 +30,14 @@ Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 
 ## Site-isca
 Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_ID` (`site-isca`) para todas as empresas. Plano e etapas em `site-isca/plano.md`.
-- `node isca.mjs criar <slug> [--template fastvistos|ea] [--demo]` (sem `--demo` nasce em branco, e o build recusa campo `PREENCHER`; `--demo` traz conteúdo fictício), `npm run dev:site-isca`, `node isca.mjs build <slug>`.
+- `node isca.mjs criar <slug> [--template fastvistos|ea|dentista] [--demo]` (sem `--demo` nasce em branco, ou dos textos de `base.json`, e o build recusa campo `PREENCHER`; `--demo` traz conteúdo fictício), `npm run dev:site-isca`, `node isca.mjs build <slug>`.
 - Não use `create-site.js` nem `sync-blog.js` aqui; nada vai para o banco até o cliente pagar (blog em `empresas/<slug>/blog/*.md`).
 - `empresas/<slug>/dados.json` (formato em `comum/tipos.ts`) e `public/site-isca/<slug>/` ficam fora do Git.
-- Templates em `multi-sites/sites/site-isca/templates/<nome>/` (`fastvistos`, `ea`; registrar em `templates/index.ts`); links sempre com `/<slug>/`. O `ea` reaproveita o schema do `fastvistos` e é uma cópia adaptada do site `ea` (não importa dele).
+- Templates em `multi-sites/sites/site-isca/templates/<nome>/` (`fastvistos`, `ea`, `dentista`; registrar em `templates/index.ts`); links sempre com `/<slug>/`. O `ea` reaproveita o schema do `fastvistos` e é uma cópia adaptada do site `ea` (não importa dele).
+- `dentista` (um só profissional): `base.json`, `paletas.json`, `tratamentos.json` e `heros/` (cor e hero sorteados pelo slug; qualquer jpg/png/webp na pasta entra). Sem foto mostra iniciais; "Sua foto aqui" (`data-previa`) sai no `promover`, que exige `profissional.nome` e `profissional.cro` (`PARA_PROMOVER` no schema). Textos sem promessa de resultado ou preço (publicidade regulada pelo CFO). Os artigos de `exemplo/blog/` são o banco usado em toda isca; o `promover` avisa se continuarem iguais (conteúdo duplicado) e troca `BlogHome.astro` por um que lê os 3 mais recentes do banco.
+- CSS de template vai para todas as empresas (rota única): escope sob a classe do template (`.ea`, `.dentista`).
+- "Personalize seu site" (só `dentista`): foto, cor e hero ficam no navegador do visitante; ao salvar vão para `ferramentas/receber.mjs` (sem dependências; no VPS em container; o `dev` sobe um local na 3911). Nada salvo volta a ser exibido. `node isca.mjs escolhas <slug> [--aplicar] [--local]` traz e aplica; `remover` apaga; `promover` retira o painel. `vendasWhatsapp` no `site-config.ts` liga o botão de contato (botão, não link: a verificação recusa telefone diferente do da empresa).
+- Assinatura: o `dentista` convida a assinar (`CtaAssinar.astro` no rodapé e botão no painel) levando a `/assinar/?site=<slug>` (`assinaturaUrl` no `site-config.ts`; vazio esconde; `ISCA_ASSINAR_URL` troca em local). `promover` remove; `assinar` é slug reservado e o único link fora de `/<slug>/` que a verificação aceita. A página (planos, Pix estático, avisos no Discord) é o app `assinaturas` do repo `microservicesadm`, com baixa manual no admin; fluxo e depuração em `site-isca/pagamento.md`, deploy em `site-isca/servidor.md`.
 - O mapa busca por coordenadas ou endereço, nunca pelo nome (o Google listaria concorrentes).
 - Sempre `noindex`, sem sitemap, sem `aggregateRating`, formulário apenas de demonstração.
 - Tailwind usa `source(none)` + `@source`: classes só em `comum/`, `templates/` e `pages/`.
@@ -45,7 +49,14 @@ Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_
 - Testar o `promover` só contra um MySQL descartável (`DATABASE_URL`, `ISCA_API` e `API_KEY` sobrescritos), nunca no banco real.
 - Preparação única do VPS em `site-isca/servidor.md` (nginx no repo `reverse-proxy-config`).
 - Criar um site-isca é a skill `/novo-site` (`.claude/skills/novo-site/SKILL.md`), com o modelo em `site-isca/prompt-modelo.md`. `node isca.mjs foto|logo` prepara as imagens. Mudou o fluxo ou o schema → atualize a skill.
-- Estado: as 6 etapas do plano estão implementadas (visual do `ea` aguarda validação). VPS preparado (`site.ea.tv.br` no ar). Falta testar `/novo-site` numa sessão nova com empresa real e o primeiro `promover` no banco real.
+- Estado: as 6 etapas do plano estão implementadas (visual do `ea` e do `dentista` aguardam validação; fotos de `dentista/heros/` são provisórias, do Pexels). VPS preparado (`site.ea.tv.br` no ar). Falta testar `/novo-site` numa sessão nova com empresa real e o primeiro `promover` no banco real.
+
+## Prospecção
+`python3 estrategia/prospectar.py` (menu) ou `buscar "Cidade, UF" <nicho> [--paginas N] [--forcar]`, `consultas`, `empresas [filtros] [--conferir] [--csv]`, `ver <id>`, `site <id> sim|nao`, `reclassificar`.
+- Base em `estrategia/dados/prospeccao.db` (fora do Git; `PROSPECCAO_DB` troca o caminho). Precisa de `SERP_API` no `.env`; cada página gasta 1 busca.
+- Consulta = cidade + nicho normalizados; repetir continua da próxima página (teto 6). Empresa é única por `place_id`; atualizar nunca mexe em `situacao` e `anotacoes`.
+- Site em três estados (`proprio`/`sem`/`conferir`), regras em `estrategia/classificar_site.py`; `site <id> sim|nao` fixa a decisão; `reclassificar` reavalia sem gastar cota.
+- Ainda não há lotes, mudança de situação nem geração de prompts. Para retomar o trabalho, leia `estrategia/RETOMAR.md`.
 
 ## Convenções
 - Prettier: 2 espaços, aspas simples, ponto e vírgula, `printWidth` 100.

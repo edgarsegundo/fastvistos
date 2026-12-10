@@ -96,6 +96,8 @@ function linksQuebrados(slug, origem, atual, hrefs, ids) {
     const url = new URL(href, `${origem}/${atual}`);
     if (url.origin !== origem && url.hostname !== 'site.ea.tv.br') continue;
     const caminho = decodeURIComponent(url.pathname);
+    // única saída permitida: a página de planos (Django), já com a empresa certa
+    if (caminho === '/assinar/' && url.search === `?site=${slug}`) continue;
     let arquivo = path.join(DIST, caminho);
     if (fs.existsSync(arquivo) && fs.statSync(arquivo).isDirectory())
       arquivo = path.join(arquivo, 'index.html');

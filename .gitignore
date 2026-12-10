@@ -237,3 +237,8 @@ multi-sites/sites/emprego/lib/generated/
 # Sites-isca: dados e imagens de cada empresa ficam só na máquina local
 multi-sites/sites/site-isca/empresas/
 public/site-isca/*/
+multi-sites/sites/site-isca/envios/
+
+# Prospecção: banco e exportações têm dados de empresas
+estrategia/dados/
+estrategia/*.csv

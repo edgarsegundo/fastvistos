@@ -1,0 +1,32 @@
+---
+import Layout from '../../../comum/Layout.astro';
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import Whatsapp from '../../../comum/Whatsapp.astro';
+import Navegacao from '../blocos/Navegacao.astro';
+import Rodape from '../blocos/Rodape.astro';
+import Personalizar from '../blocos/Personalizar.astro';
+import '../dentista.css';
+
+interface Props {
+    dados: Dados;
+    slug: string;
+    titulo: string;
+    descricao: string;
+    imagem: string;
+    esquemas?: object[];
+}
+const { dados, slug } = Astro.props;
+const { celular, link } = contato(dados);
+const fontes = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap';
+---
+
+<Layout {...Astro.props} fontes={fontes}>
+    <div class="dentista">
+        <Navegacao dados={dados} slug={slug} />
+        <slot />
+        <Rodape dados={dados} slug={slug} />
+        {celular && <Whatsapp link={link} />}
+        <Personalizar slug={slug} />
+    </div>
+</Layout>

@@ -1,0 +1,15 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link } = contato(dados);
+---
+
+<section class="bg-marca-escura px-4 py-14 text-center text-white">
+    <h2 class="text-3xl font-extrabold leading-tight text-balance md:text-4xl">{dados.cta.titulo}</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-lg">{dados.cta.texto}</p>
+    <a href={link} class="mt-7 inline-block rounded-full bg-destaque px-8 py-4 font-bold text-texto-destaque shadow-lg transition hover:scale-105">
+        {dados.cta.botao}
+    </a>
+</section>

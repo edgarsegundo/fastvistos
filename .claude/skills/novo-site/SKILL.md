@@ -29,7 +29,10 @@ node isca.mjs criar <slug> --template <template>
 ```
 
 `<template>` é o do prompt: `fastvistos` (topo na cor da marca, formas arredondadas) ou `ea` (topo
-branco, cantos retos, visual de tecnologia). Sem indicação, use `fastvistos`.
+branco, cantos retos, visual de tecnologia) ou `dentista` (um único cirurgião-dentista). Sem
+indicação, use `dentista` para consultório de um só profissional e `fastvistos` para o resto.
+
+**Template `dentista`:** leia a seção "Dentista" no fim antes de continuar; ela muda os passos 2 a 5.
 
 Se o slug já existir, não sobrescreva: avise e pergunte. Nunca use `--demo`, `create-site.js` nem
 `sync-blog.js`.
@@ -57,11 +60,11 @@ Anote em `empresas/<slug>/fontes.md` uma linha por fato, neste formato exato:
 ```
 
 O build exige essa linha para `negocio.logradouro`, `negocio.coordenadas`, `negocio.horarios`,
-`negocio.avaliacao` e `sobre.atributos`. Sem fonte, **remova o campo**.
+`negocio.avaliacao`, `sobre.atributos`, `profissional.nome` e `profissional.cro`. Sem fonte, **remova o campo**.
 
 - `negocio.avaliacao`: só se a pessoa informou nota e total no prompt.
 - `negocio.horarios`: só com a semana confirmada; dia ausente aparece como "Fechado".
-- Pessoas: não publique nome de dono ou funcionário.
+- Pessoas: não publique nome de dono ou funcionário (exceção: o dentista, ver "Dentista").
 
 ## 3. Marca
 
@@ -149,3 +152,23 @@ Curto, nesta ordem:
 2. Caminho dos screenshots.
 3. **O que conferir antes de enviar:** fatos vindos da web (com a fonte) e divergências.
 4. Blocos que ficaram desligados por falta de dado.
+
+## Dentista
+
+O `criar --template dentista` já entrega tratamentos, FAQ, textos, cores e a imagem do hero. Não
+reescreva o que veio pronto; troque os `PREENCHER` (nome, cidade, UF, telefone, SEO, título e
+subtítulo do hero) e acrescente os dados confirmados.
+
+- `profissional.nome` e `profissional.cro` (só números): preencha apenas se vieram no prompt ou de
+  fonte que confira cidade e telefone, e anote em `fontes.md`. Na dúvida, omita. Nunca invente CRO.
+  Sem eles a prévia funciona; o `promover` os exige.
+- `profissional.foto`: só se a pessoa enviou a foto (retrato 4:5, mínimo 600x750, em
+  `public/site-isca/<slug>/`). Sem ela o site mostra as iniciais. Nunca use foto de banco ou da web.
+- Hero, cores: não rode `foto <slug> hero` e não troque as cores, a menos que o prompt peça ou haja logo.
+- Tratamentos: os 6 de `templates/dentista/tratamentos.json` → `padrao` já vêm. Itens de
+  `soSeConfirmado` (implante, aparelho, odontopediatria) só entram com fonte, substituindo um padrão
+  (use 3 ou 6 itens).
+- Publicidade odontológica é regulada: sem preço, "grátis", promessa de resultado, "sem dor",
+  superlativo, antes e depois, depoimento ou especialidade não confirmada.
+- Blog: os 3 artigos e as fotos já vêm prontos. Pule os passos 5 e 6 (não baixe fotos nem escreva
+  artigos). Os cards de tratamento usam ícones.

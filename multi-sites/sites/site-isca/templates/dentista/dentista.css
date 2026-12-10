@@ -1,0 +1,7 @@
+/* Tudo fica sob .dentista: a rota é única e este CSS chega às páginas dos outros templates. */
+.dentista {
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+.dentista .fundo-suave {
+  background-color: color-mix(in srgb, var(--color-marca) 7%, white);
+}

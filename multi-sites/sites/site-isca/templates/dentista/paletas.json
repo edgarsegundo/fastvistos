@@ -1,0 +1,5 @@
+[
+  { "marca": "#0f6e8c", "marcaEscura": "#0a4357", "destaque": "#7fe0d0", "textoDestaque": "#06303a", "titulo": "#0a3444" },
+  { "marca": "#2f5d50", "marcaEscura": "#1e3d35", "destaque": "#e9c98f", "textoDestaque": "#2b2012", "titulo": "#1e3d35" },
+  { "marca": "#2b4c9b", "marcaEscura": "#1a2f63", "destaque": "#9cc9ff", "textoDestaque": "#0c1e44", "titulo": "#17295a" }
+]

@@ -31,6 +31,8 @@ function gerar(esquema, modo, limite) {
       const n = modo === 'curto' ? def.minLength.value : def.maxLength.value;
       return Array.from({ length: n }, () => gerar(def.type, modo, limite));
     }
+    case 'ZodEnum':
+      return def.values[0];
     case 'ZodString': {
       const min = def.checks.find((c) => c.kind === 'min')?.value;
       const max = def.checks.find((c) => c.kind === 'max')?.value;
@@ -58,8 +60,14 @@ export async function criarExtremo(template, modo) {
     telefone: modo === 'curto' ? '1932221111' : '19900000000',
   });
   dados.hero.imagem = 'hero.webp';
-  dados.servicos.itens.forEach((item, i) => (item.imagem = `servico-${(i % 3) + 1}.webp`));
-  if (dados.sobre) dados.sobre.imagem = 'sobre.webp';
+  // só preenche as imagens que o template pede
+  if (fs.existsSync(path.join(exemplo, 'imagens/servico-1.webp'))) {
+    dados.servicos.itens.forEach((item, i) => (item.imagem = `servico-${(i % 3) + 1}.webp`));
+  }
+  if (dados.sobre && fs.existsSync(path.join(exemplo, 'imagens/sobre.webp'))) {
+    dados.sobre.imagem = 'sobre.webp';
+  }
+  if (dados.profissional && modo === 'longo') dados.profissional.cro = '999999';
   if (modo === 'longo') {
     Object.assign(dados.negocio, {
       tipoSchema: 'LocalBusiness',

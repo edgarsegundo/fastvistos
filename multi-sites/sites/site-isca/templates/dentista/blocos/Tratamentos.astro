@@ -1,0 +1,26 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import Titulo from './Titulo.astro';
+import Icone from './Icone.astro';
+
+const { dados } = Astro.props as { dados: Dados };
+---
+
+<section class="bg-white px-4 py-14" id="tratamentos">
+    <div class="mx-auto max-w-6xl">
+        <Titulo texto={dados.servicos.titulo} />
+        <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {
+                dados.servicos.itens.map((item) => (
+                    <li class="min-w-0 rounded-2xl border p-6">
+                        <span class="fundo-suave mb-4 inline-flex rounded-xl p-3 text-marca">
+                            <Icone nome={item.icone!} />
+                        </span>
+                        <h3 class="text-lg font-bold leading-snug text-titulo">{item.titulo}</h3>
+                        <p class="mt-2">{item.texto}</p>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>

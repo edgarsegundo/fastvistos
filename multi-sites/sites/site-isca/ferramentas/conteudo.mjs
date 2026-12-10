@@ -82,6 +82,7 @@ export async function validarConteudo(slug) {
     ['hero', dados.hero.imagem],
     ['sobre', dados.sobre?.imagem],
     ['logo', dados.negocio.logo],
+    ['profissional', dados.profissional?.foto],
     ...dados.servicos.itens.map((i) => ['servico', i.imagem]),
   ];
 
@@ -151,6 +152,8 @@ export const FATOS = [
   'negocio.horarios',
   'negocio.avaliacao',
   'sobre.atributos',
+  'profissional.nome',
+  'profissional.cro',
 ];
 
 function fatosSemFonte(slug, dados) {
@@ -182,14 +185,29 @@ function trechos(dir) {
     );
 }
 
+// Textos prontos do template (base.json e tratamentos.json) são feitos para serem reaproveitados.
+function textosProntos(template) {
+  const prontos = new Set();
+  const juntar = (v) => {
+    if (v && typeof v === 'object') Object.values(v).forEach(juntar);
+    else prontos.add(v);
+  };
+  for (const nome of ['base.json', 'tratamentos.json']) {
+    const arquivo = path.join(SITE, 'templates', template, nome);
+    if (fs.existsSync(arquivo)) juntar(lerJson(arquivo));
+  }
+  return prontos;
+}
+
 // Numa empresa real, nada identificável do exemplo fictício pode sobrar.
 function sobrasDoExemplo(slug, dados) {
   const exemplo = path.join(SITE, 'templates', dados.template, 'exemplo');
   const modelo = lerJson(path.join(exemplo, 'dados.json'));
+  const prontos = textosProntos(dados.template);
   const longos = new Set();
   (function juntar(v) {
     if (v && typeof v === 'object') Object.values(v).forEach(juntar);
-    else if (typeof v === 'string' && v.length > 40) longos.add(v);
+    else if (typeof v === 'string' && v.length > 40 && !prontos.has(v)) longos.add(v);
   })(modelo);
 
   const problemas = [];
@@ -208,11 +226,15 @@ function sobrasDoExemplo(slug, dados) {
   // slogans são curtos, mas copiá-los deixa o site com a cara de outro ramo
   for (const campo of ['hero.chamada', 'hero.titulo', 'cta.titulo']) {
     const [bloco, chave] = campo.split('.');
-    if (dados[bloco][chave] === modelo[bloco][chave])
+    if (dados[bloco][chave] === modelo[bloco][chave] && !prontos.has(dados[bloco][chave]))
       problemas.push(`${campo}: texto copiado do exemplo`);
   }
 
-  const deExemplo = new Set(trechos(path.join(exemplo, 'blog')).map((t) => t.texto));
+  // em template com base.json, os artigos e fotos do blog do exemplo são feitos para reaproveitar
+  const bancoDeArtigos = fs.existsSync(path.join(exemplo, '../base.json'));
+  const deExemplo = new Set(
+    bancoDeArtigos ? [] : trechos(path.join(exemplo, 'blog')).map((t) => t.texto)
+  );
   for (const { nome, texto } of trechos(path.join(pastaDados(slug), 'blog'))) {
     if (deExemplo.has(texto)) problemas.push(`blog/${nome}: texto copiado do exemplo`);
   }
@@ -224,6 +246,7 @@ function sobrasDoExemplo(slug, dados) {
   const ler = (arquivo) => fs.readFileSync(arquivo);
   const originais = fs
     .readdirSync(path.join(exemplo, 'imagens'))
+    .filter((n) => !(bancoDeArtigos && n.startsWith('blog-')))
     .map((n) => ler(path.join(exemplo, 'imagens', n)));
   const publica = pastaPublica(slug);
   for (const nome of fs.existsSync(publica) ? fs.readdirSync(publica) : []) {

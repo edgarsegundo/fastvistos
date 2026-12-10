@@ -1,0 +1,227 @@
+---
+// "Personalize seu site": só existe na prévia (o "promover" remove). Escolhas ficam no navegador e,
+// ao salvar, vão para o receptor (ferramentas/receber.mjs).
+import { siteConfig } from '../../../site-config';
+import paletas from '../paletas.json';
+
+const { slug } = Astro.props as { slug: string };
+const arquivos = import.meta.glob('../heros/*.{webp,jpg,jpeg,png,JPG,JPEG,PNG}', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+}) as Record<string, string>;
+const heros = Object.entries(arquivos).map(([caminho, url]) => ({ nome: caminho.split('/').pop()!, url }));
+// só o "dev" define a porta; publicado, o envio vai para o próprio domínio
+const porta = process.env.ISCA_RECEPTOR_PORTA ?? '';
+const assinar = process.env.ISCA_ASSINAR_URL ?? siteConfig.assinaturaUrl;
+const config = { slug, paletas, heros, porta, vendas: siteConfig.vendasWhatsapp };
+---
+
+<div data-personalizar={JSON.stringify(config)}>
+    <button type="button" data-abrir class="fixed bottom-5 left-5 z-40 cursor-pointer rounded-full border-2 border-white bg-gray-900 px-5 py-3 text-sm font-bold text-white shadow-xl">
+        ✎ Personalize seu site
+    </button>
+    <input type="file" accept="image/*" data-arquivo class="hidden" aria-label="Escolher foto" />
+    <div data-painel role="dialog" aria-label="Personalize seu site" class="fixed right-3 bottom-3 left-3 z-50 hidden max-h-[80vh] overflow-y-auto rounded-2xl border bg-white p-5 text-sm text-gray-800 shadow-2xl sm:right-auto sm:w-80">
+        <div class="mb-4 flex items-center justify-between gap-2">
+            <p class="text-base font-extrabold">Personalize seu site</p>
+            <button type="button" data-fechar aria-label="Fechar" class="cursor-pointer px-2 text-2xl leading-none">×</button>
+        </div>
+        <p class="mb-2 font-bold">Sua foto</p>
+        <button type="button" data-foto-botao class="w-full cursor-pointer rounded-lg border-2 border-dashed px-3 py-3 font-semibold">Escolher foto</button>
+        <p class="mt-4 mb-2 font-bold">Cor</p>
+        <div class="flex gap-3">
+            {paletas.map((p, i) => (
+                <button type="button" data-paleta={i} aria-label={`Cor ${i + 1}`} aria-pressed="false" class="h-10 w-10 cursor-pointer rounded-full ring-gray-900 ring-offset-2 aria-pressed:ring-2" style={`background:${p.marca}`}></button>
+            ))}
+        </div>
+        <p class="mt-4 mb-2 font-bold">Imagem principal</p>
+        <div class="grid grid-cols-3 gap-2">
+            {heros.map((h, i) => (
+                <button type="button" data-hero-opcao={h.nome} aria-label={`Imagem ${i + 1}`} aria-pressed="false" class="cursor-pointer overflow-hidden rounded-lg ring-gray-900 ring-offset-2 aria-pressed:ring-2">
+                    <img src={h.url} alt="" width="160" height="120" loading="lazy" class="aspect-4/3 w-full object-cover" />
+                </button>
+            ))}
+        </div>
+        <button type="button" data-salvar class="mt-5 w-full cursor-pointer rounded-full bg-gray-900 px-4 py-3 font-bold text-white disabled:opacity-50">Salvar minhas escolhas</button>
+        <p data-aviso role="status" class="mt-2 hidden font-semibold"></p>
+        <button type="button" data-conversar class="mt-2 hidden w-full cursor-pointer rounded-full bg-[#157f3d] px-4 py-3 font-bold text-white">Quero esse site: falar no WhatsApp</button>
+        <button type="button" data-original class="mt-3 w-full cursor-pointer underline">Voltar ao original</button>
+        <div class="mt-4 rounded-xl bg-gray-100 p-3">
+            <p class="font-bold">Quer mudar mais coisas?</p>
+            <p class="mt-1">Na assinatura, ajustamos para você: textos, tratamentos, fotos do consultório, logo e novas seções. Seu site também ganha endereço próprio e pode ser encontrado no Google.</p>
+            {assinar && (
+                <a data-assinar href={`${assinar}?site=${slug}`} class="mt-3 block rounded-full border-2 border-gray-900 bg-white px-4 py-2.5 text-center font-bold">Colocar meu site no ar</a>
+            )}
+        </div>
+        <p class="mt-3 text-xs text-gray-500">Ao salvar ou seguir para a assinatura, a foto e as escolhas são enviadas para prepararmos o seu site.</p>
+    </div>
+</div>
+
+<script>
+    const raiz = document.querySelector<HTMLElement>('[data-personalizar]');
+    if (raiz) {
+        const { slug, paletas, heros, porta, vendas } = JSON.parse(raiz.dataset.personalizar!);
+        const VARIAVEIS: Record<string, string> = {
+            marca: '--color-marca',
+            marcaEscura: '--color-marca-escura',
+            destaque: '--color-destaque',
+            textoDestaque: '--color-texto-destaque',
+            titulo: '--color-titulo',
+        };
+        const CHAVE = `isca:${slug}`;
+        const achar = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+        const todos = (s: string) => raiz.querySelectorAll<HTMLElement>(s);
+        const painel = achar('[data-painel]');
+        const arquivo = achar<HTMLInputElement>('[data-arquivo]');
+        const salvar = achar<HTMLButtonElement>('[data-salvar]');
+        const aviso = achar('[data-aviso]');
+        const conversar = achar('[data-conversar]');
+        const quadro = document.querySelector<HTMLElement>('[data-foto]');
+        const hero = document.querySelector<HTMLImageElement>('[data-hero]');
+        const quadroOriginal = quadro?.innerHTML ?? '';
+        const heroOriginal = hero?.getAttribute('src') ?? '';
+
+        type Escolhas = { paleta: number | null; hero: string | null; foto: string | null };
+        const vazio = (): Escolhas => ({ paleta: null, hero: null, foto: null });
+        let escolhas = vazio();
+        try {
+            escolhas = { ...escolhas, ...JSON.parse(localStorage.getItem(CHAVE) ?? '{}') };
+        } catch {}
+
+        const avisar = (texto: string) => {
+            aviso.textContent = texto;
+            aviso.classList.toggle('hidden', !texto);
+        };
+
+        function aplicar() {
+            const paleta = paletas[escolhas.paleta ?? -1];
+            for (const [chave, variavel] of Object.entries(VARIAVEIS)) {
+                if (paleta) document.documentElement.style.setProperty(variavel, paleta[chave]);
+                else document.documentElement.style.removeProperty(variavel);
+            }
+            const opcao = heros.find((h: { nome: string }) => h.nome === escolhas.hero);
+            if (hero) hero.src = opcao?.url ?? heroOriginal;
+            if (quadro) {
+                quadro.innerHTML = quadroOriginal;
+                if (escolhas.foto) {
+                    const img = document.createElement('img');
+                    img.src = escolhas.foto;
+                    img.alt = 'Sua foto';
+                    img.className = 'absolute inset-0 h-full w-full object-cover';
+                    quadro.append(img);
+                }
+            }
+            todos('[data-paleta]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.paleta) === escolhas.paleta)));
+            todos('[data-hero-opcao]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.heroOpcao === escolhas.hero)));
+            salvar.disabled = Object.values(escolhas).every((v) => v === null);
+        }
+
+        function mudar(parte: Partial<Escolhas>) {
+            escolhas = { ...escolhas, ...parte };
+            avisar('');
+            conversar.classList.add('hidden');
+            aplicar();
+            try {
+                localStorage.setItem(CHAVE, JSON.stringify(escolhas));
+            } catch {}
+        }
+
+        // corta em 4:5 e reduz no próprio aparelho, antes de guardar ou enviar
+        async function preparar(file: File) {
+            const imagem = await createImageBitmap(file);
+            const tela = document.createElement('canvas');
+            tela.width = 800;
+            tela.height = 1000;
+            const escala = Math.max(800 / imagem.width, 1000 / imagem.height);
+            const [w, h] = [imagem.width * escala, imagem.height * escala];
+            // sobra de altura: corta mais embaixo, para não cortar a cabeça
+            tela.getContext('2d')!.drawImage(imagem, (800 - w) / 2, (1000 - h) / 4, w, h);
+            return tela.toDataURL('image/jpeg', 0.85);
+        }
+
+        const abrir = (sim: boolean) => painel.classList.toggle('hidden', !sim);
+        achar('[data-abrir]').addEventListener('click', () => abrir(painel.classList.contains('hidden')));
+        achar('[data-fechar]').addEventListener('click', () => abrir(false));
+        achar('[data-foto-botao]').addEventListener('click', () => arquivo.click());
+        quadro?.classList.add('cursor-pointer');
+        quadro?.addEventListener('click', () => arquivo.click());
+        arquivo.addEventListener('change', async () => {
+            const file = arquivo.files?.[0];
+            if (!file) return;
+            try {
+                mudar({ foto: await preparar(file) });
+                abrir(true);
+            } catch {
+                abrir(true);
+                avisar('Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.');
+            }
+            arquivo.value = '';
+        });
+        todos('[data-paleta]').forEach((b) => b.addEventListener('click', () => mudar({ paleta: Number(b.dataset.paleta) })));
+        todos('[data-hero-opcao]').forEach((b) => b.addEventListener('click', () => mudar({ hero: b.dataset.heroOpcao! })));
+        achar('[data-original]').addEventListener('click', () => mudar(vazio()));
+
+        // lembra o que já foi enviado, para não repetir o envio ao seguir para a assinatura
+        const ENVIADO = `${CHAVE}:enviado`;
+        const temEscolha = () => Object.values(escolhas).some((v) => v !== null);
+        const pendente = () => {
+            try {
+                return temEscolha() && localStorage.getItem(ENVIADO) !== JSON.stringify(escolhas);
+            } catch {
+                return temEscolha();
+            }
+        };
+
+        async function enviar() {
+            const corpo = JSON.stringify(escolhas);
+            const base = porta ? `${location.protocol}//${location.hostname}:${porta}` : '';
+            const resposta = await fetch(`${base}/_envio/${slug}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: corpo,
+                signal: AbortSignal.timeout(8000),
+            });
+            if (!resposta.ok) throw new Error();
+            try {
+                localStorage.setItem(ENVIADO, corpo);
+            } catch {}
+        }
+
+        salvar.addEventListener('click', async () => {
+            salvar.disabled = true;
+            avisar('Salvando...');
+            try {
+                await enviar();
+                avisar('Pronto, suas escolhas foram salvas.');
+                if (vendas) conversar.classList.remove('hidden');
+            } catch {
+                avisar('Não foi possível salvar agora. Tente de novo em instantes.');
+            }
+            salvar.disabled = false;
+        });
+
+        // quem vai assinar sem clicar em "Salvar" não pode perder o que montou
+        document.querySelectorAll<HTMLAnchorElement>('a[data-assinar]').forEach((link) =>
+            link.addEventListener('click', async (evento) => {
+                if (!pendente()) return;
+                evento.preventDefault();
+                avisar('Salvando suas escolhas...');
+                try {
+                    await enviar();
+                } catch {
+                    // a assinatura não pode travar por causa disto
+                }
+                avisar('');
+                location.href = link.href;
+            }),
+        );
+
+        conversar.addEventListener('click', () => {
+            const texto = `Olá! Personalizei a prévia do site (${slug}) e quero saber mais.`;
+            window.open(`https://wa.me/${vendas}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+        });
+
+        aplicar();
+    }
+</script>

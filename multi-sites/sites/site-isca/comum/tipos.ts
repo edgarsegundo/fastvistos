@@ -39,15 +39,24 @@ export interface Dados {
   problema?: { titulo: string; itens: { titulo: string; texto: string }[] };
   servicos: {
     titulo: string;
-    itens: { rotulo: string; titulo: string; texto: string; topicos: string[]; imagem: string }[];
+    // dentista usa "icone"; os outros templates usam rotulo, topicos e imagem
+    itens: {
+      titulo: string;
+      texto: string;
+      rotulo?: string;
+      topicos?: string[];
+      imagem?: string;
+      icone?: string;
+    }[];
   };
   comoFunciona?: { titulo: string; passos: { titulo: string; texto: string }[] };
+  profissional?: { nome?: string; cro?: string; foto?: string }; // só dentista
   sobre?: {
     titulo: string;
-    subtitulo: string;
+    subtitulo?: string;
     paragrafos: string[];
     atributos?: string[];
-    imagem: string;
+    imagem?: string;
   };
   faq?: { pergunta: string; resposta: string }[];
   cta: { titulo: string; texto: string; botao: string };
