@@ -2,7 +2,7 @@
 // Os dados de cada empresa ficam em empresas/<slug>/dados.json (fora do Git).
 export const siteConfig = {
   // seu WhatsApp (55 + DDD + número) para o botão "Quero esse site"; vazio = botão escondido
-  vendasWhatsapp: '',
+  vendasWhatsapp: '5519991113176',
   // página de planos e Pix (Django, app "assinaturas"); vazio = convite escondido
   assinaturaUrl: '/assinar/',
   site: {

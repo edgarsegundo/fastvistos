@@ -1,7 +1,8 @@
 # Como retomar a prospecção
 
-## Próximo trabalho: lotes de dentistas
-Leia `estrategia/CONTEXTO-LOTES.md`.
+## Próximo trabalho: ligar
+A rotina está em `estrategia/ROTEIRO.md` (comandos `fila` e `resultado`, 5 por dia). Geração em
+lote fica para depois das primeiras ligações; contexto em `estrategia/CONTEXTO-LOTES.md`.
 
 ## Para começar a sessão
 Abra o Claude Code neste repositório e cole:

@@ -30,9 +30,9 @@ const config = { slug, paletas, heros, porta, vendas: siteConfig.vendasWhatsapp 
         <p class="mb-2 font-bold">Sua foto</p>
         <button type="button" data-foto-botao class="w-full cursor-pointer rounded-lg border-2 border-dashed px-3 py-3 font-semibold">Escolher foto</button>
         <p class="mt-4 mb-2 font-bold">Cor</p>
-        <div class="flex gap-3">
+        <div class="flex flex-wrap gap-2">
             {paletas.map((p, i) => (
-                <button type="button" data-paleta={i} aria-label={`Cor ${i + 1}`} aria-pressed="false" class="h-10 w-10 cursor-pointer rounded-full ring-gray-900 ring-offset-2 aria-pressed:ring-2" style={`background:${p.marca}`}></button>
+                <button type="button" data-paleta={i} aria-label={`Cor ${i + 1}`} aria-pressed="false" class="h-9 w-9 cursor-pointer rounded-full ring-gray-900 ring-offset-2 aria-pressed:ring-2" style={`background:${p.marca}`}></button>
             ))}
         </div>
         <p class="mt-4 mb-2 font-bold">Imagem principal</p>
@@ -204,6 +204,11 @@ const config = { slug, paletas, heros, porta, vendas: siteConfig.vendasWhatsapp 
         // quem vai assinar sem clicar em "Salvar" não pode perder o que montou
         document.querySelectorAll<HTMLAnchorElement>('a[data-assinar]').forEach((link) =>
             link.addEventListener('click', async (evento) => {
+                // a página de assinatura usa a cor que está na tela (a do site ou a escolhida)
+                const cor = getComputedStyle(link).getPropertyValue('--color-marca').trim();
+                const destino = new URL(link.href);
+                if (/^#[0-9a-f]{6}$/i.test(cor)) destino.searchParams.set('cor', cor.slice(1));
+                link.href = destino.href;
                 if (!pendente()) return;
                 evento.preventDefault();
                 avisar('Salvando suas escolhas...');

@@ -9,6 +9,9 @@ Sem argumentos abre um menu. Direto:
     python3 estrategia/prospectar.py ver <id>
     python3 estrategia/prospectar.py site <id> sim|nao    (sua decisão; não é sobrescrita)
     python3 estrategia/prospectar.py reclassificar       (reavalia os links; não gasta cota)
+    python3 estrategia/prospectar.py fila [--sugerir 10]  (retornos, prontas para ligar, próximas)
+    python3 estrategia/prospectar.py resultado <id> <situacao> [-n "anotação"] [--em DIAS]
+        [--slug <slug-do-site>]
 
 Cada página (até 20 empresas) gasta 1 busca da cota do SerpApi.
 A chave vem de SERP_API (ambiente ou .env da raiz). O banco fica fora do Git.
@@ -21,7 +24,7 @@ import re
 import sqlite3
 import sys
 import unicodedata
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
@@ -32,6 +35,11 @@ import classificar_site
 PASTA = Path(__file__).resolve().parent
 BANCO = Path(os.getenv("PROSPECCAO_DB") or PASTA / "dados" / "prospeccao.db")
 MAX_PAGINAS = 6  # além disso o Google Maps repete e foge do assunto
+SITE_ISCA = "https://site.ea.tv.br"
+# situação -> dias até o próximo contato (None = sem retorno marcado)
+SITUACOES = {"nova": None, "selecionada": None, "publicada": None, "liguei": 2, "interessado": 3,
+             "fechou": None, "encerrada": None, "nao_contatar": None}
+EM_ANDAMENTO = ("liguei", "interessado")
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS consultas (
     id INTEGER PRIMARY KEY,
@@ -123,6 +131,10 @@ def abrir():
             db.execute("ALTER TABLE empresas ADD COLUMN site_manual INTEGER NOT NULL DEFAULT 0")
             db.execute("ALTER TABLE empresas DROP COLUMN tem_site")
         reclassificar(db)
+    for coluna in ("slug", "proximo_contato"):
+        if coluna not in colunas:
+            with db:
+                db.execute(f"ALTER TABLE empresas ADD COLUMN {coluna} TEXT")
     return db
 
 
@@ -476,6 +488,122 @@ def ver(db, empresa_id):
             print(f"{campo:<16} {empresa[campo]}")
 
 
+def registrar(db, empresa_id, situacao, nota="", em=None, slug=None):
+    """Grava o que aconteceu; as anotações acumulam, uma linha datada por contato."""
+    e = db.execute("SELECT * FROM empresas WHERE id = ?", (empresa_id,)).fetchone()
+    if not e:
+        raise Erro(f"Empresa {empresa_id} não existe.")
+    if situacao not in SITUACOES:
+        raise Erro(f"Situação inválida. Use: {', '.join(SITUACOES)}.")
+    if e["situacao"] == "nao_contatar" and situacao != "nao_contatar":
+        raise Erro("Essa empresa pediu para não ser contatada.")
+    if em is not None and em < 0:
+        raise Erro("--em não pode ser negativo.")
+    slug = slug or e["slug"]
+    if situacao == "publicada" and not slug:
+        raise Erro("Informe o endereço do site com --slug.")
+    dias = em if em is not None else SITUACOES[situacao]
+    if situacao in ("fechou", "encerrada", "nao_contatar"):
+        dias = None
+    proximo = None if dias is None else (date.today() + timedelta(days=dias)).isoformat()
+    linha = f"{date.today().isoformat()} {situacao}" + (f": {nota.strip()}" if nota.strip() else "")
+    anotacoes = f"{e['anotacoes']}\n{linha}".strip()
+    with db:
+        db.execute("UPDATE empresas SET situacao = ?, anotacoes = ?, proximo_contato = ?, slug = ? "
+                   "WHERE id = ?", (situacao, anotacoes, proximo, slug, empresa_id))
+    print(f"Gravado: {e['nome']} → {situacao}" + (f" · retorno em {proximo}" if proximo else ""))
+    if situacao in ("encerrada", "nao_contatar") and slug:
+        print(f"Tire a prévia do ar: node isca.mjs remover {slug} --sim")
+
+
+def telefone_legivel(numero):
+    return f"({numero[:2]}) {numero[2:-4]}-{numero[-4:]}" if numero else "sem telefone"
+
+
+# Heurística da fila. Quem não é consultório que a gente atenda fica de fora; o resto entra e é
+# ordenado pela pontuação. Mudou aqui -> a fila inteira se reordena (nada é gravado).
+FORA = re.compile(
+    r"veterin|radiolog|revenda|medicina do trabalho|fechad|camp dentes|implantes day|"
+    r"odonto ?company|oral ?sin|sorridents|odonto excellence|coife|^due\b")
+CLINICA = re.compile(r"clinic|instituto|centro|consultorios")
+PESSOA = re.compile(r"(?:dentista:? )?(?:dr|dra|drª|doutor|doutora)\b", re.I)
+
+
+def pontos(e):
+    """0 a 100: dá para mandar WhatsApp, é um profissional só e tem movimento."""
+    total = 40 if e["whatsapp"] else 0
+    total += 20 if PESSOA.match(e["nome"]) else 0
+    total -= 20 if CLINICA.search(simples(e["nome"])) else 0
+    total += min(e["avaliacoes"] or 0, 200) * 30 // 200
+    nota = e["nota"] or 0
+    total += 10 if nota >= 4.8 else 5 if nota >= 4.5 else -20 if 0 < nota < 4 else 0
+    return total
+
+
+def serve(e):
+    return e["site"] != "proprio" and bool(e["telefone"]) and not FORA.search(simples(e["nome"]))
+
+
+def candidatas(db):
+    """A fila para criar site, da melhor para a pior."""
+    linhas = db.execute("SELECT * FROM empresas WHERE situacao = 'selecionada'").fetchall()
+    return sorted(linhas, key=lambda e: (e["place_id"] != "TESTE", -pontos(e),
+                                        -(e["avaliacoes"] or 0)))
+
+
+def importar(db, texto):
+    """Põe na fila as empresas de uma lista colada (formato de 'empresas'). Acumula."""
+    entrou = repetidas = fora = ignoradas = 0
+    for linha in texto.splitlines():
+        achado = re.match(r"\s*(\d+)\s+(.+)", linha)
+        if not achado:
+            continue
+        e = db.execute("SELECT * FROM empresas WHERE id = ?", (achado.group(1),)).fetchone()
+        # o nome precisa bater, para um número solto não marcar outra empresa
+        if not e or not achado.group(2).startswith(e["nome"][:15]):
+            ignoradas += 1
+        elif e["situacao"] != "nova":
+            repetidas += 1
+        elif not serve(e):
+            fora += 1
+        else:
+            with db:
+                db.execute("UPDATE empresas SET situacao = 'selecionada' WHERE id = ?", (e["id"],))
+            entrou += 1
+    print(f"Entraram {entrou} · já conhecidas {repetidas} · fora do perfil {fora}"
+          + (f" · não reconhecidas {ignoradas}" if ignoradas else ""))
+    print(f"Fila agora: {len(candidatas(db))} empresa(s).")
+
+
+def mostrar(e):
+    contato = "whats" if e["whatsapp"] else "fixo"
+    print(f"{e['id']:>5}  {e['nome'][:40]:<40} {telefone_legivel(e['whatsapp'] or e['telefone'])} "
+          f"({contato})")
+    if e["slug"]:
+        print(f"       {SITE_ISCA}/{e['slug']}/")
+
+
+def fila(db, sugerir=10):
+    hoje = date.today().isoformat()
+    marcas = ",".join("?" * len(EM_ANDAMENTO))
+    retornos = db.execute(
+        f"SELECT * FROM empresas WHERE situacao IN ({marcas}) AND proximo_contato <= ? "
+        "ORDER BY proximo_contato", (*EM_ANDAMENTO, hoje)).fetchall()
+    print(f"\n== Retornos ({len(retornos)}) ==")
+    for e in retornos:
+        mostrar(e)
+        print(f"       {e['proximo_contato']} · {e['anotacoes'].splitlines()[-1]}")
+    prontas = db.execute("SELECT * FROM empresas WHERE situacao = 'publicada' "
+                         "ORDER BY avaliacoes DESC").fetchall()
+    print(f"\n== Publicadas, falta ligar ({len(prontas)}) ==")
+    for e in prontas:
+        mostrar(e)
+    proximas = candidatas(db)[:max(sugerir, 0)]
+    print(f"\n== Próximas para gerar o site ({len(proximas)}) ==")
+    for e in proximas:
+        mostrar(e)
+
+
 def perguntar(texto, padrao=""):
     return input(f"{texto}{f' [{padrao}]' if padrao else ''}: ").strip() or padrao
 
@@ -484,7 +612,7 @@ def menu(db):
     while True:
         print("\n==== Prospecção ====\n1) Nova consulta (ou próximas páginas)\n"
               "2) Consultas já feitas\n3) Empresas\n4) Ver uma empresa\n"
-              "5) Conferir sites duvidosos\nq) Sair")
+              "5) Conferir sites duvidosos\n6) Fila do dia\n7) Registrar contato\nq) Sair")
         opcao = input("Opção: ").strip().lower()
         try:
             if opcao == "1":
@@ -523,6 +651,15 @@ def menu(db):
                     resposta = perguntar("Tem site próprio? (s/n)")
                     if resposta in ("s", "n"):
                         decidir_site(db, int(numero), resposta == "s")
+            elif opcao == "6":
+                fila(db)
+            elif opcao == "7":
+                numero = int(perguntar("Número da empresa"))
+                situacao = perguntar(f"Situação ({', '.join(SITUACOES)})", "liguei")
+                nota = perguntar("Anotação")
+                dias = perguntar("Retorno em quantos dias (Enter = padrão)")
+                slug = perguntar("Slug do site (Enter mantém)")
+                registrar(db, numero, situacao, nota, int(dias) if dias else None, slug or None)
             elif opcao == "q":
                 return
         except Erro as erro:
@@ -554,6 +691,14 @@ def main():
     p.add_argument("id", type=int)
     p.add_argument("tem", choices=["sim", "nao"])
     sub.add_parser("reclassificar")
+    sub.add_parser("fila").add_argument("--sugerir", type=int, default=10)
+    sub.add_parser("importar", help="lê uma lista colada e põe na fila")
+    p = sub.add_parser("resultado")
+    p.add_argument("id", type=int)
+    p.add_argument("situacao", choices=list(SITUACOES))
+    p.add_argument("-n", "--nota", default="")
+    p.add_argument("--em", type=int, help="dias até o retorno")
+    p.add_argument("--slug")
     args = parser.parse_args()
 
     db = abrir()
@@ -571,6 +716,12 @@ def main():
             ver(db, args.id)
         elif args.comando == "site":
             decidir_site(db, args.id, args.tem == "sim")
+        elif args.comando == "fila":
+            fila(db, args.sugerir)
+        elif args.comando == "importar":
+            importar(db, sys.stdin.read())
+        elif args.comando == "resultado":
+            registrar(db, args.id, args.situacao, args.nota, args.em, args.slug)
         elif args.comando == "reclassificar":
             reclassificar(db)
         else:
