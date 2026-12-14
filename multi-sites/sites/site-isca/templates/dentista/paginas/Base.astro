@@ -30,3 +30,19 @@ const fontes = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@
         <Personalizar slug={slug} />
     </div>
 </Layout>
+
+<script>
+    // Entrada suave dos blocos marcados com data-revelar (some com movimento reduzido via CSS).
+    const raiz = document.querySelector<HTMLElement>('.dentista');
+    const itens = document.querySelectorAll<HTMLElement>('[data-revelar]');
+    if (raiz && itens.length && 'IntersectionObserver' in window) {
+        raiz.classList.add('revelar-ativo');
+        const obs = new IntersectionObserver(
+            (es) => es.forEach((e) => {
+                if (e.isIntersecting) { e.target.classList.add('revelado'); obs.unobserve(e.target); }
+            }),
+            { rootMargin: '0px 0px -8% 0px' }
+        );
+        itens.forEach((i) => obs.observe(i));
+    }
+</script>

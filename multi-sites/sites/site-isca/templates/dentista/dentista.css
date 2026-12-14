@@ -5,3 +5,54 @@
 .dentista .fundo-suave {
   background-color: color-mix(in srgb, var(--color-marca) 7%, white);
 }
+
+/* Formas de fundo do hero, na cor da marca (mudam junto com a paleta escolhida). */
+.dentista .hero-forma {
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--color-marca) 30%, white), transparent 70%);
+  will-change: transform;
+}
+.dentista .hero-forma-clara {
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-marca) 15%, white), transparent 70%);
+}
+/* Entrada do hero ao abrir a página. O h1 só sobe (sem esconder), para não atrasar o LCP. */
+@media (prefers-reduced-motion: no-preference) {
+  .dentista .hero-entra {
+    animation: dentista-entra 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--ordem, 0) * 110ms + 100ms);
+  }
+  .dentista .hero-sobe {
+    animation: dentista-sobe 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--ordem, 0) * 110ms + 100ms);
+  }
+  .dentista .hero-revela {
+    animation: dentista-fade 1.4s ease-out both;
+    animation-delay: 250ms;
+  }
+}
+@keyframes dentista-entra {
+  from { opacity: 0; transform: translateY(24px); }
+}
+@keyframes dentista-sobe {
+  from { transform: translateY(28px); }
+}
+@keyframes dentista-fade {
+  from { opacity: 0; }
+}
+/* Entrada suave: só esconde se o JS rodou (classe revelar-ativo), então sem JS tudo aparece. */
+.dentista.revelar-ativo [data-revelar] {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--atraso, 0ms);
+}
+.dentista.revelar-ativo [data-revelar].revelado {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dentista.revelar-ativo [data-revelar] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

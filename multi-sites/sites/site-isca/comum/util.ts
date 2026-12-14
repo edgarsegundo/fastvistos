@@ -52,6 +52,8 @@ export function contato(dados: Dados) {
     formatado,
     tel: `tel:+55${n}`,
     link: celular ? `https://wa.me/55${n}?text=${mensagem}` : `tel:+55${n}`,
+    // WhatsApp abre em outra aba para o visitante não perder o site; ligação (tel:) fica na mesma.
+    externo: celular ? { target: '_blank', rel: 'noopener noreferrer' } : {},
   };
 }
 

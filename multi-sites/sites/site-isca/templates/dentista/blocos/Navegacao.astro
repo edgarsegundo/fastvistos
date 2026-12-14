@@ -3,7 +3,7 @@ import type { Dados } from '../../../comum/tipos';
 import { contato } from '../../../comum/util';
 
 const { dados, slug } = Astro.props as { dados: Dados; slug: string };
-const { link, celular, formatado, tel } = contato(dados);
+const { link, celular, formatado, tel, externo } = contato(dados);
 const { negocio, profissional } = dados;
 const home = `/${slug}/`;
 const registro = profissional?.cro
@@ -39,7 +39,7 @@ const links = [
             {links.map(([texto, href]) => <li><a href={href} class="block py-2.5 whitespace-nowrap hover:text-marca">{texto}</a></li>)}
             <li><a href={tel} class="block py-2.5 whitespace-nowrap text-titulo">{formatado}</a></li>
             <li>
-                <a href={link} class="block rounded-full bg-marca px-5 py-2.5 text-center whitespace-nowrap text-white">
+                <a href={link} {...externo} class="block rounded-full bg-marca px-5 py-2.5 text-center whitespace-nowrap text-white">
                     {celular ? 'WhatsApp' : 'Ligar'}
                 </a>
             </li>

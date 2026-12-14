@@ -11,8 +11,8 @@ const { dados } = Astro.props as { dados: Dados };
         <Titulo texto={dados.servicos.titulo} />
         <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {
-                dados.servicos.itens.map((item) => (
-                    <li class="min-w-0 rounded-2xl border p-6">
+                dados.servicos.itens.map((item, i) => (
+                    <li data-revelar style={`--atraso:${(i % 3) * 80}ms`} class="min-w-0 rounded-2xl border p-6">
                         <span class="fundo-suave mb-4 inline-flex rounded-xl p-3 text-marca">
                             <Icone nome={item.icone!} />
                         </span>
