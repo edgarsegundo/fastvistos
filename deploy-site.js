@@ -144,12 +144,12 @@ function deploySiteLocally(siteId) {
         execSync(`sudo mkdir -p ${deployPath}`, { stdio: 'inherit' });
 
         // Copy files
-        execSync(`sudo rsync -av --delete ${localPath}/ ${deployPath}/`, { stdio: 'inherit' });
+        // --chmod: grupo www-data escreve e g+s herda o grupo (o usuário do Node publica artigos sem rebuild). Feito no próprio rsync
+        // porque o sudoers só libera sem senha comandos específicos (um `sudo chmod`/`find` pedia senha e quebrava o deploy).
+        execSync(`sudo rsync -av --delete --chmod=Dg+ws,Fg+w ${localPath}/ ${deployPath}/`, { stdio: 'inherit' });
 
         // Set ownership for web server
         execSync(`sudo chown -R www-data:www-data ${deployPath}`, { stdio: 'inherit' });
-        // Grupo www-data escreve (usuário do Node publica artigos sem rebuild); g+s herda o grupo nos novos
-        execSync(`sudo chmod -R g+w ${deployPath} && sudo find ${deployPath} -type d -exec chmod g+s {} +`, { stdio: 'inherit' });
 
         console.log(`\n🎉 Deployment completed successfully!`);
         console.log(`🌐 Site should be available at: https://${siteConfig.domain}`);
