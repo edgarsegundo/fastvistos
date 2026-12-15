@@ -27,6 +27,7 @@ while true; do
   echo "5) View msitesapp logs"
   echo "6) Clear msitesapp logs"
   echo "7) Fix missing article images"
+  echo "8) Start render-fastvistos (pm2)"
   echo "q) Quit"
   read -p "Choose an option: " opt
 
@@ -74,6 +75,10 @@ while true; do
       else
         node scripts/fix-missing-article-images.js "$site_id"
       fi
+      ;;
+    8)
+      pm2 start ecosystem.render.config.cjs --only render-fastvistos
+      pm2 save
       ;;
     q)
       echo "Goodbye!"
