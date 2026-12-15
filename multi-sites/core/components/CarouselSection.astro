@@ -22,26 +22,10 @@ import { siteConfig } from '../site-config.ts';
 const businessId = siteConfig.site.business_id;
 const carouselTopicColor = siteConfig.blogPageConfig?.customStyles?.cssVars?.['--carousel-topic-color'] || null;
 
-function buildSources(filename, breakpoints, scales, imageBase) {
-    function buildSrcset(format) {
-        const entries = [];
-
-        breakpoints.forEach((bp) => {
-            scales.forEach((scale) => {
-                const realWidth = bp * scale;
-                const file = `${filename}-${bp}-${scale}x.${format}`;
-
-                entries.push(`${imageBase}${file} ${realWidth}w`);
-            });
-        });
-
-        return entries.join(', ');
-    }
-
-    return {
-        webp: buildSrcset('webp'),
-        jpeg: buildSrcset('jpeg'),
-    };
+// Só WebP, 3 larguras (320/640/1280): ver core/responsive-images.mjs
+function buildSources(filename) {
+    const base = '/assets/images/blog/resized/';
+    return { webp: [320, 640, 1280].map((w) => `${base}${filename}-${w}.webp ${w}w`).join(', ') };
 }
 
 function safeImageName(image) {
@@ -165,12 +149,7 @@ function safeImageName(image) {
                             width={608}
                             height={320}
                             sizes="(max-width: 1023px) 320px, 608px"
-                            sources={buildSources(
-                                safeImageName(article.image),
-                                [608, 320],
-                                [1, 2],
-                                `/assets/images/blog/resized/`
-                            )}
+                            sources={buildSources(safeImageName(article.image))}
                             blurDataURL={article.blurDataURL}
                             priority={i === 0}
                             class="w-full aspect-[1.67] object-cover"
@@ -248,9 +227,6 @@ function safeImageName(image) {
 
     function createResponsiveImageMinimal({
         imagePath, // ex: "/assets/images-responsive-base/resized/article3"
-        breakpoints = [608, 320],
-        scales = [1, 2],
-        types = ["jpeg", "webp"],
         alt = "",
         className = "",
         priority = false,
@@ -264,24 +240,8 @@ function safeImageName(image) {
 
         // console.log('**** blurDataURL:', blurDataURL);
 
-        // Gera srcsets iguais ao componente Astro
-        types.forEach((type) => {
-            const srcsetParts = [];
-
-            breakpoints.forEach((bp) => {
-                scales.forEach((scale) => {
-                    const width = bp * scale;
-
-                    // Nome igual ao Astro:
-                    // basepath-<bp>-<scale>x.<ext>
-                    const file = `${imagePath}-${bp}-${scale}x.${type}`;
-
-                    srcsetParts.push(`${file} ${width}w`);
-                });
-            });
-
-            sources[type] = srcsetParts.join(", ");
-        });
+        // Mesmo srcset do componente Astro: <base>-<largura>.webp
+        sources.webp = [320, 640, 1280].map((w) => `${imagePath}-${w}.webp ${w}w`).join(", ");
 
         // <picture>
         const picture = document.createElement("picture");
@@ -295,15 +255,6 @@ function safeImageName(image) {
             const s = document.createElement("source");
             s.type = "image/webp";
             s.srcset = sources.webp;
-            s.sizes = sizes;
-            picture.appendChild(s);
-        }
-
-        // <source> jpeg
-        if (sources.jpeg) {
-            const s = document.createElement("source");
-            s.type = "image/jpeg";
-            s.srcset = sources.jpeg;
             s.sizes = sizes;
             picture.appendChild(s);
         }
@@ -409,9 +360,6 @@ function safeImageName(image) {
 
                     const img = createResponsiveImageMinimal({
                         imagePath: imgSrc,
-                        breakpoints: [608, 320],
-                        scales: [1, 2],
-                        types: ['jpeg', 'webp'],
                         alt: article.slug,
                         className: 'w-full aspect-[1.67] object-cover',
                         priority: false,

@@ -11,6 +11,9 @@ import { BlogService } from '../../lib/blog-service.ts';
 import JsonLdBlogIndex from '../../components/JsonLdBlogIndex.astro';
 import CarouselSection from '../../components/CarouselSection.astro';
 
+// `true` no build estático; o sync-blog troca por `false` em RENDER_MODE
+export const prerender = true;
+
 const { bodyClass = '', bodyStyle = '' } = Astro.props;
 
 // Fetch blog data using the business-aware blog service

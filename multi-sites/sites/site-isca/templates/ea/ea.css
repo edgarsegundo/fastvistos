@@ -1,0 +1,102 @@
+/* Estilo do template ea (de multi-sites/sites/ea/styles/ea-landing.css), com as cores vindas da
+   empresa. Tudo fica sob .ea para não afetar os outros templates. */
+.ea {
+    --ink: #14181f;
+    --mute: #4b5462;
+    --line: #d7dde8;
+    --sky: color-mix(in srgb, var(--color-marca) 18%, white);
+    --soft: color-mix(in srgb, var(--color-marca) 6%, white);
+    --display: 'Space Grotesk', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+}
+.ea .ea-wrap {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 24px;
+}
+.ea .ea-section {
+    padding-block: 64px;
+}
+.ea .ea-soft {
+    background: var(--soft);
+}
+.ea .ea-sky {
+    background: var(--sky);
+}
+.ea .ea-title {
+    font-family: var(--display);
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--color-titulo);
+    margin-bottom: 32px;
+    text-wrap: balance;
+}
+.ea .ea-title::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 6px;
+    margin-bottom: 18px;
+    background: var(--color-destaque);
+}
+.ea .ea-sky .ea-title {
+    color: var(--ink);
+}
+.ea .ea-h3 {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.ea .ea-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mute);
+}
+.ea .ea-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 8px 22px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid var(--ink);
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+.ea .ea-btn--dark {
+    background: var(--ink);
+    color: #fff;
+}
+.ea .ea-btn--accent {
+    background: var(--color-destaque);
+    border-color: var(--color-destaque);
+    color: var(--color-texto-destaque);
+}
+.ea .ea-btn--dark:hover {
+    background: var(--color-marca);
+    border-color: var(--color-marca);
+}
+.ea .ea-card {
+    background: #fff;
+    border: 1px solid var(--line);
+}
+/* peças comuns (formulário e "aberto agora") com os cantos retos deste template */
+.ea [data-formulario-demo] input,
+.ea [data-formulario-demo] textarea,
+.ea [data-formulario-demo] button,
+.ea [data-aberto-agora] {
+    border-radius: 0;
+}

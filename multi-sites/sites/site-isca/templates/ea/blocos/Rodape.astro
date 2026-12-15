@@ -1,0 +1,33 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato, endereco } from '../../../comum/util';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { negocio } = dados;
+const { formatado, tel } = contato(dados);
+---
+
+<footer class="bg-marca-escura pt-12 pb-24 text-white">
+    <div class="ea-wrap grid gap-8 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div>
+            <p class="flex items-center gap-3 text-lg font-bold" style="font-family: var(--display)">
+                <span class="h-5 w-5 shrink-0 bg-destaque" aria-hidden="true"></span>{negocio.nome}
+            </p>
+            <p class="mt-3 text-white/80">{negocio.categoria} em {negocio.cidade} - {negocio.uf}</p>
+        </div>
+        <div>
+            <p class="ea-eyebrow mb-3 text-white/70!">Contato</p>
+            <p>{endereco(dados)}</p>
+            <p><a href={tel} class="underline">{formatado}</a></p>
+        </div>
+        <div>
+            <p class="ea-eyebrow mb-3 text-white/70!">Legal</p>
+            <a href={`/${slug}/privacidade/`} class="underline">Privacidade</a>
+        </div>
+    </div>
+    <div class="ea-wrap">
+        <p class="mt-10 border-t border-white/20 pt-6 text-sm text-white/70">
+            Prévia de demonstração, ainda não é o site oficial.
+        </p>
+    </div>
+</footer>

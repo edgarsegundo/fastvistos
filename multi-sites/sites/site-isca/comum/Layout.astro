@@ -1,0 +1,75 @@
+---
+// Layout de todo site-isca: sempre noindex e sem analytics.
+import '../styles/global.css';
+import type { Dados } from './tipos';
+
+interface Props {
+    dados: Dados;
+    slug: string;
+    titulo: string;
+    descricao: string;
+    imagem: string;
+    esquemas?: object[];
+    fontes?: string; // URL do Google Fonts do template
+}
+
+const {
+    dados,
+    slug,
+    titulo,
+    descricao,
+    imagem,
+    esquemas = [],
+    fontes = 'https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap',
+} = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const imagemUrl = new URL(`/${slug}/${imagem}`, Astro.site).href;
+
+const VARIAVEIS = {
+    marca: '--color-marca',
+    marcaEscura: '--color-marca-escura',
+    destaque: '--color-destaque',
+    textoDestaque: '--color-texto-destaque',
+    titulo: '--color-titulo',
+} as const;
+const cores = Object.entries(VARIAVEIS)
+    .map(([chave, variavel]) => {
+        const cor = dados.cores[chave as keyof typeof VARIAVEIS];
+        if (!/^#[0-9a-f]{6}$/i.test(cor)) throw new Error(`Cor inválida em ${slug}: ${chave}=${cor}`);
+        return `${variavel}:${cor}`;
+    })
+    .join(';');
+---
+
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>{titulo}</title>
+        <meta name="description" content={descricao} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={titulo} />
+        <meta property="og:description" content={descricao} />
+        <meta property="og:image" content={imagemUrl} />
+        <meta property="og:url" content={url} />
+        <link rel="icon" href={dados.negocio.logo ? `/${slug}/${dados.negocio.logo}` : 'data:,'} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href={fontes} />
+        <style is:inline set:html={`:root{${cores}}`}></style>
+        {
+            esquemas.map((esquema) => (
+                <script
+                    is:inline
+                    type="application/ld+json"
+                    set:html={JSON.stringify(esquema).replace(/</g, '\\u003c')}
+                />
+            ))
+        }
+    </head>
+    <body class="font-sans antialiased bg-white text-gray-700 overflow-x-hidden">
+        <slot />
+    </body>
+</html>

@@ -1,0 +1,32 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link } = contato(dados);
+---
+
+<section class="ea-section ea-sky grade text-center">
+    <div class="ea-wrap flex flex-col items-center">
+        <h2 class="titulo">{dados.cta.titulo}</h2>
+        <p class="mt-4 max-w-xl text-lg">{dados.cta.texto}</p>
+        <a href={link} class="ea-btn ea-btn--accent mt-7">{dados.cta.botao}</a>
+    </div>
+</section>
+
+<style>
+    .grade {
+        background-image:
+            linear-gradient(rgb(255 255 255 / 0.35) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(255 255 255 / 0.35) 1px, transparent 1px);
+        background-size: 32px 32px;
+    }
+    .titulo {
+        max-width: 22ch;
+        font-family: var(--display);
+        font-size: clamp(28px, 4vw, 46px);
+        font-weight: 600;
+        line-height: 1.12;
+        text-wrap: balance;
+    }
+</style>

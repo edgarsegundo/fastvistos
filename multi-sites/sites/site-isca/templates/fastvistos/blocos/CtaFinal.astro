@@ -1,0 +1,20 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import OndaTopo from './OndaTopo.astro';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link } = contato(dados);
+---
+
+<section class="gradiente text-white">
+    <OndaTopo />
+    <div class="container mx-auto px-4 pt-6 pb-16 text-center">
+        <h2 class="text-3xl font-bold leading-tight text-balance md:text-5xl">{dados.cta.titulo}</h2>
+        <div class="mx-auto my-4 h-1 w-24 rounded-t bg-white opacity-25"></div>
+        <p class="mx-auto max-w-2xl text-xl md:text-2xl">{dados.cta.texto}</p>
+        <a href={link} class="mt-6 inline-block rounded-full bg-white px-8 py-4 font-bold text-marca-escura shadow-lg transition hover:scale-105">
+            {dados.cta.botao}
+        </a>
+    </div>
+</section>

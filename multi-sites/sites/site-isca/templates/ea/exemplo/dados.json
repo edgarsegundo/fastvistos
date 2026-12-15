@@ -1,0 +1,73 @@
+{
+  "template": "ea",
+  "cores": { "marca": "#1d4ed8", "marcaEscura": "#14213d", "destaque": "#ff5e19", "textoDestaque": "#14181f", "titulo": "#14213d" },
+  "negocio": {
+    "nome": "Oficina Exemplo",
+    "categoria": "Oficina mecânica",
+    "tipoSchema": "AutoRepair",
+    "cidade": "Sorocaba",
+    "uf": "SP",
+    "telefone": "15900000000",
+    "logradouro": "Avenida dos Ipês, 250",
+    "bairro": "Jardim Europa",
+    "horarios": {
+      "seg": [["08:00", "18:00"]], "ter": [["08:00", "18:00"]], "qua": [["08:00", "18:00"]],
+      "qui": [["08:00", "18:00"]], "sex": [["08:00", "18:00"]], "sab": [["08:00", "12:00"]]
+    },
+    "avaliacao": { "nota": 4.8, "total": 96 }
+  },
+  "seo": {
+    "titulo": "Oficina Exemplo | Mecânica em Sorocaba",
+    "descricao": "Oficina mecânica em Sorocaba. Conte pelo WhatsApp o que o carro está fazendo e combine a visita."
+  },
+  "hero": {
+    "chamada": "Barulho estranho no carro?",
+    "titulo": "Resolva antes de ficar na estrada",
+    "subtitulo": "Conte pelo WhatsApp o que está acontecendo e combine a visita",
+    "botao": "Falar no WhatsApp",
+    "imagem": "hero.webp",
+    "imagemAlt": "Mecânico trabalhando em um carro na oficina"
+  },
+  "problema": {
+    "titulo": "Oficina não precisa ser dor de cabeça",
+    "itens": [
+      { "titulo": "Não saber o que foi feito", "texto": "Peça a explicação de cada item antes de autorizar qualquer serviço no veículo." },
+      { "titulo": "Ficar sem o carro à toa", "texto": "Combine o dia da visita antes e leve o carro quando houver horário para atender." },
+      { "titulo": "Surpresa na hora de pagar", "texto": "Solicite o orçamento por escrito e confirme a forma de pagamento com antecedência." }
+    ]
+  },
+  "servicos": {
+    "titulo": "O que fazemos",
+    "itens": [
+      { "rotulo": "Preventiva", "titulo": "Revisão do carro", "texto": "Conferência dos itens que mais pesam na segurança.", "topicos": ["Óleo e filtros", "Correias", "Fluidos"], "imagem": "servico-1.webp" },
+      { "rotulo": "Segurança", "titulo": "Freios e suspensão", "texto": "Para ruídos, vibração ou carro puxando para o lado.", "topicos": ["Pastilhas", "Discos", "Amortecedores"], "imagem": "servico-2.webp" },
+      { "rotulo": "Diagnóstico", "titulo": "Motor e elétrica", "texto": "Luz no painel ou partida difícil merecem atenção.", "topicos": ["Bateria", "Injeção", "Arrefecimento"], "imagem": "servico-3.webp" }
+    ]
+  },
+  "comoFunciona": {
+    "titulo": "Como funciona",
+    "passos": [
+      { "titulo": "Conte o problema", "texto": "Descreva o que o carro está fazendo, se quiser com um vídeo." },
+      { "titulo": "Leve até a oficina", "texto": "Combine o melhor dia e horário para a avaliação." },
+      { "titulo": "Aprove o orçamento", "texto": "O serviço começa só depois que você autorizar." }
+    ]
+  },
+  "sobre": {
+    "titulo": "Sobre a oficina",
+    "subtitulo": "Mecânica no Jardim Europa, em Sorocaba",
+    "paragrafos": [
+      "A Oficina Exemplo atende carros de passeio no Jardim Europa, em Sorocaba.",
+      "O primeiro contato é feito pelo WhatsApp, direto com a oficina, para entender o problema."
+    ],
+    "atributos": ["Aceita cartão", "Aceita Pix", "Estacionamento"],
+    "imagem": "sobre.webp"
+  },
+  "faq": [
+    { "pergunta": "Preciso agendar antes de levar o carro?", "resposta": "É o ideal. Mande uma mensagem para combinar o dia e evitar espera." },
+    { "pergunta": "Vocês fazem orçamento?", "resposta": "Sim. Conte o problema pelo WhatsApp e combine a avaliação do veículo." },
+    { "pergunta": "Qual o horário de atendimento?", "resposta": "De segunda a sexta, das 8h às 18h, e sábado, das 8h ao meio-dia." },
+    { "pergunta": "Quais as formas de pagamento?", "resposta": "Cartão e Pix. Confirme parcelamento ao aprovar o orçamento." }
+  ],
+  "cta": { "titulo": "Seu carro pede atenção?", "texto": "Mande uma mensagem e combine a avaliação.", "botao": "Chamar no WhatsApp" },
+  "blog": { "titulo": "Blog da Oficina", "descricao": "Cuidados simples para o carro durar mais e dar menos susto." }
+}

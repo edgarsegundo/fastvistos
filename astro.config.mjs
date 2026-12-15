@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -138,6 +139,11 @@ const siteConfig   = SITES[CURRENT_SITE] || SITES.fastvistos;
 
 console.log('🟢 Astro site URL:', siteConfig.url);
 
+// RENDER_MODE=1: as páginas do blog (artigos, /blog/ e llms.txt) passam a ser renderizadas sob demanda por um servidor Node
+// (dist/<site>/server) e gravadas por scripts/render-pages.mjs. O sitemap só enxerga rotas estáticas, então as URLs
+// do blog entram pelo `customPages` (mesmas URLs que o build estático geraria).
+const RENDER_MODE = !!process.env.RENDER_MODE;
+
 // ================================================================
 // Helpers
 // ================================================================
@@ -229,6 +235,8 @@ export default defineConfig({
             rehypePlugins: [],
         }),
         sitemap({
+            // RENDER_MODE: o blog fica num sitemap próprio (core/sitemap-blog.mjs), gerado do banco a cada publicação
+            customSitemaps: RENDER_MODE ? [`${siteConfig.url}/sitemap-blog.xml`] : undefined,
             // Exclui páginas de dev/admin e páginas de outros sites
             filter: (page) => {
                 if (isBlocked(page)) return false;
@@ -325,6 +333,7 @@ export default defineConfig({
     },
 
     output: 'static',
+    ...(RENDER_MODE ? { adapter: node({ mode: 'standalone' }) } : {}),
     build: {
         format:           'directory',
         inlineStylesheets: 'auto',

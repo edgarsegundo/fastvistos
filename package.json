@@ -26,8 +26,6 @@
     "generate-site-registry": "node generate-site-registry.js",
     "download-images": "node download-blog-images.js all",
     "download-images:fastvistos": "node download-blog-images.js fastvistos",
-    "generate-blog": "node core/generate-blog-content.js",
-    "generate-blog:watch": "node core/generate-blog-content.js --watch",
     "test": "node test-blog-service.js --real",
     "test:blog": "node test-blog-service.js --real",
     "test:blog:real": "tsx test-blog-service.js --real",
@@ -82,10 +80,12 @@
     "dev:watch:ea": "node dev-with-sync.js ea",
     "build:ea": "node sync-blog.js ea && SITE_ID=ea astro build && node postbuild-updatable.js ea",
     "preview:ea": "SITE_ID=ea astro preview",
-    "download-images:ea": "node download-blog-images.js ea"
+    "download-images:ea": "node download-blog-images.js ea",
+    "dev:site-isca": "node isca.mjs dev"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.4",
+    "@astrojs/node": "9.4.4",
     "@astrojs/sitemap": "^3.5.1",
     "@extractus/article-extractor": "^8.0.20",
     "@prisma/client": "^6.15.0",
@@ -98,6 +98,7 @@
     "express": "^4.18.2",
     "express-rate-limit": "^8.2.1",
     "fast-xml-parser": "^5.3.0",
+    "github-slugger": "^2.0.0",
     "glob": "^11.0.3",
     "html-to-text": "^9.0.5",
     "jsdom": "^21.1.2",
@@ -122,8 +123,10 @@
   "devDependencies": {
     "autoprefixer": "^10.4.21",
     "chokidar": "^4.0.3",
+    "playwright": "^1.65.2",
     "prettier": "^3.6.2",
     "prettier-plugin-astro": "^0.14.1",
-    "tsx": "^4.20.5"
+    "tsx": "^4.20.5",
+    "zod": "^3.25.76"
   }
 }

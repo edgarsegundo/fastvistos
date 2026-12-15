@@ -1,0 +1,63 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import AbertoAgora from '../../../comum/AbertoAgora.astro';
+import OndaBaixo from './OndaBaixo.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link } = contato(dados);
+const { hero, negocio } = dados;
+---
+
+<header class="gradiente text-white">
+    <div class="container mx-auto flex flex-col items-center gap-8 px-4 pt-10 md:flex-row md:pt-6">
+        <div class="flex w-full flex-col items-center text-center md:w-1/2 md:items-start md:text-left">
+            {negocio.horarios && <AbertoAgora horarios={negocio.horarios} uf={negocio.uf} />}
+            <p class="mt-4 text-lg font-semibold tracking-wide uppercase">{hero.chamada}</p>
+            <h1 class="my-4 text-[2rem] font-extrabold leading-tight text-balance sm:text-5xl lg:text-6xl">
+                {hero.titulo}
+            </h1>
+            <p class="mb-4 text-xl font-medium text-white/90 lg:text-2xl">{hero.subtitulo}</p>
+            <a
+                href={link}
+                class="pulsar my-4 rounded-full bg-white px-8 py-4 text-center font-bold text-marca-escura shadow-lg hover:underline"
+            >
+                {hero.botao}
+            </a>
+        </div>
+        <div class="w-full md:w-1/2">
+            <img
+                src={`/${slug}/${hero.imagem}`}
+                alt={hero.imagemAlt}
+                width="1200"
+                height="900"
+                fetchpriority="high"
+                class="aspect-4/3 w-full rounded-xl object-cover drop-shadow-lg"
+            />
+        </div>
+    </div>
+    <div class="mt-8 md:mt-0">
+        <OndaBaixo />
+    </div>
+</header>
+
+<style>
+    .pulsar {
+        animation: pulsar 4s 2s infinite;
+    }
+    @keyframes pulsar {
+        0%,
+        20%,
+        100% {
+            transform: scale(1);
+        }
+        10% {
+            transform: scale(1.07);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pulsar {
+            animation: none;
+        }
+    }
+</style>

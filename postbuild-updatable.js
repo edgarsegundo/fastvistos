@@ -2,7 +2,7 @@
 // postbuild-updatable.js
 // Usage: node postbuild-updatable.js [siteid]
 
-import { promises as fs } from 'fs';
+import { promises as fs, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -15,7 +15,9 @@ if (!siteId) {
     process.exit(1);
 }
 
-const distDir = join(__dirname, `dist/${siteId}`);
+// Com RENDER_MODE o build gera dist/<site>/client (site estático) e dist/<site>/server (renderizador).
+const distRaiz = join(__dirname, `dist/${siteId}`);
+const distDir = existsSync(join(distRaiz, 'client')) ? join(distRaiz, 'client') : distRaiz;
 const distIndex = join(distDir, 'index.html');
 const distUpdatable = join(distDir, 'index_updatable.html');
 const distEditor = join(distDir, 'updatable-editor.js');

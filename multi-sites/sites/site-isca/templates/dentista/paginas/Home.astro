@@ -1,0 +1,38 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { jsonLd } from '../../../comum/util';
+import Base from './Base.astro';
+import Hero from '../blocos/Hero.astro';
+import Tratamentos from '../blocos/Tratamentos.astro';
+import Profissional from '../blocos/Profissional.astro';
+import Faq from '../blocos/Faq.astro';
+import OndeEstamos from '../blocos/OndeEstamos.astro';
+import BlogHome from '../blocos/BlogHome.astro';
+import CtaFinal from '../blocos/CtaFinal.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const url = new URL(`/${slug}/`, Astro.site).href;
+const imagem = new URL(`/${slug}/${dados.hero.imagem}`, Astro.site).href;
+const { profissional, negocio } = dados;
+const pessoa = profissional?.nome && {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: profissional.nome,
+    jobTitle: 'Cirurgião-dentista',
+    identifier: profissional.cro && `CRO-${negocio.uf} ${profissional.cro}`,
+    worksFor: { '@type': 'Dentist', name: negocio.nome, url },
+};
+const esquemas = [...jsonLd(dados, url, imagem), pessoa].filter(Boolean) as object[];
+---
+
+<Base dados={dados} slug={slug} titulo={dados.seo.titulo} descricao={dados.seo.descricao} imagem={dados.hero.imagem} esquemas={esquemas}>
+    <Hero dados={dados} slug={slug} />
+    <main>
+        <Tratamentos dados={dados} />
+        <Profissional dados={dados} slug={slug} />
+        {dados.faq?.length ? <Faq faq={dados.faq} /> : null}
+        <OndeEstamos dados={dados} />
+        {dados.blog && <BlogHome dados={dados} slug={slug} />}
+        <CtaFinal dados={dados} />
+    </main>
+</Base>

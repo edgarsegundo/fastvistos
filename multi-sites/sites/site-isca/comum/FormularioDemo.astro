@@ -1,0 +1,31 @@
+---
+// Formulário de mentira: nada é enviado, e o visitante é avisado disso.
+const { link, celular } = Astro.props as { link: string; celular: boolean };
+const campo =
+    'w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-800 focus:outline-2 focus:outline-marca';
+---
+
+<form data-formulario-demo class="flex flex-col gap-4">
+    <input class={campo} type="text" placeholder="Seu nome" aria-label="Seu nome" required />
+    <input class={campo} type="tel" placeholder="Seu telefone" aria-label="Seu telefone" required />
+    <textarea class={campo} rows="4" placeholder="Como podemos ajudar?" aria-label="Mensagem"></textarea>
+    <button
+        type="submit"
+        class="cursor-pointer rounded-full bg-destaque px-8 py-3 font-bold text-texto-destaque shadow-lg transition hover:scale-105"
+    >
+        Enviar mensagem
+    </button>
+    <p data-aviso role="status" class="hidden rounded-lg bg-amber-100 p-4 text-amber-900">
+        Este formulário é uma demonstração e não enviou nada.
+        <a class="font-bold underline" href={link}>{celular ? 'Fale pelo WhatsApp' : 'Ligue para nós'}</a>.
+    </p>
+</form>
+
+<script>
+    document.querySelectorAll<HTMLFormElement>('[data-formulario-demo]').forEach((form) => {
+        form.addEventListener('submit', (evento) => {
+            evento.preventDefault();
+            form.querySelector('[data-aviso]')!.classList.remove('hidden');
+        });
+    });
+</script>

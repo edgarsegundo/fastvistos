@@ -246,6 +246,7 @@ export const siteConfig = {
 
     features: {
         blog: true, // true/false
+        blogArticles: true, // gera /blog/<slug>/ para os artigos do banco (só sites com artigos próprios; zapsim divide o business_id com o fastvistos)
         booking: false, // true/false
         payments: false, // true/false
         multilingual: false, // true/false

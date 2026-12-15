@@ -98,7 +98,7 @@ async function downloadImage(imageUrl, localPath) {
 }
 
 // Main function to download blog images for a specific site
-async function downloadBlogImages(siteId) {
+async function downloadBlogImages(siteId, somenteSlug = null) {
     try {
         console.log(`🔍 Fetching images for site: ${siteId}`);
 
@@ -126,6 +126,7 @@ async function downloadBlogImages(siteId) {
                 published: {
                     lte: now,
                 },
+                ...(somenteSlug ? { slug: somenteSlug } : {}),
             },
             select: {
                 image: true,
@@ -136,7 +137,7 @@ async function downloadBlogImages(siteId) {
         });
 
         // Get blog topics for this specific site using business_id
-        const topics = await prisma.blog_topic.findMany({
+        const topics = somenteSlug ? [] : await prisma.blog_topic.findMany({
             where: {
                 business_id: siteConfig.business_id,
                 is_removed: false,
@@ -278,6 +279,8 @@ async function main() {
     try {
         const args = process.argv.slice(2);
         const siteId = args[0];
+        const iSlug = args.indexOf('--slug');
+        const somenteSlug = iSlug >= 0 ? args[iSlug + 1] : null; // só as imagens deste artigo
 
         if (!siteId || siteId === '--help' || siteId === '-h') {
             showHelp();
@@ -296,7 +299,7 @@ async function main() {
                 process.exit(1);
             }
 
-            await downloadBlogImages(siteId);
+            await downloadBlogImages(siteId, somenteSlug);
         }
     } catch (error) {
         console.error('❌ Script failed:', error.message);

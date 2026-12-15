@@ -1,0 +1,58 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato, endereco, mapaEmbed, DIAS } from '../../../comum/util';
+import AbertoAgora from '../../../comum/AbertoAgora.astro';
+import Titulo from './Titulo.astro';
+
+const { dados } = Astro.props as { dados: Dados };
+const { negocio } = dados;
+const { formatado, tel } = contato(dados);
+---
+
+<section class="border-b bg-white py-12" id="onde-estamos">
+    <div class="container mx-auto max-w-6xl px-4">
+        <Titulo texto={`Onde estamos em ${negocio.cidade}`} />
+        <div class="flex flex-col gap-8 md:flex-row">
+            <div class="w-full md:w-1/2">
+                <iframe
+                    title={`Mapa de ${negocio.nome}`}
+                    src={mapaEmbed(dados)}
+                    class="h-80 w-full rounded-xl border-0 shadow-lg md:h-full md:min-h-96"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+            <div class="w-full md:w-1/2">
+                {negocio.horarios && <AbertoAgora horarios={negocio.horarios} uf={negocio.uf} />}
+                <address class="mt-4 not-italic">
+                    <p class="text-xl font-bold text-titulo">{negocio.nome}</p>
+                    <p>{endereco(dados)}</p>
+                    <p><a href={tel} class="font-bold text-marca underline">{formatado}</a></p>
+                </address>
+                {
+                    negocio.horarios && (
+                        <table class="mt-6 w-full text-left">
+                            <caption class="mb-2 text-left text-lg font-bold text-titulo">Horário de atendimento</caption>
+                            <tbody>
+                                {DIAS.map(([dia, nome]) => (
+                                    <tr class="border-b border-gray-200">
+                                        <th scope="row" class="py-1.5 pr-4 font-semibold">{nome}</th>
+                                        <td class="py-1.5 text-right">
+                                            {negocio.horarios?.[dia]?.map(([a, f]) => `${a} às ${f}`).join(' e ') || 'Fechado'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )
+                }
+                {
+                    negocio.mapsUrl && (
+                        <a href={negocio.mapsUrl} target="_blank" rel="noopener noreferrer" class="mt-6 inline-block rounded-full border-2 border-marca px-6 py-2 font-bold text-marca">
+                            Abrir no Google Maps
+                        </a>
+                    )
+                }
+            </div>
+        </div>
+    </div>
+</section>

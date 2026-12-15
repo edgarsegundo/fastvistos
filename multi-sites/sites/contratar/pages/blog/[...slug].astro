@@ -5,7 +5,6 @@
  * To customize, edit the template.
  */
 
-import { getCollection } from 'astro:content';
 import SharedBlogLayout from '../../layouts/SharedBlogLayout.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import SidebarAbove from '../../components/SidebarAbove.astro';
@@ -13,27 +12,42 @@ import SidebarBelow from '../../components/SidebarBelow.astro';
 import AffiliateAds from '../../components/AffiliateAds.astro';
 import { siteConfig } from '../../site-config.ts';
 import { BlogService } from '../../lib/blog-service.ts';
+import { entryFromArticle } from '../../lib/article-entry.ts';
 import { RelatedArticlesService } from '../../lib/related-articles.ts';
 import { ContentProcessor } from '../../lib/content-processor.ts';
-import { estimateReadingTime, getValidatedImageUrl } from '../../lib/utils.ts';
+import { estimateReadingTime, getValidatedImageUrl, blogImageSrcset, blogImageUrl } from '../../lib/utils.ts';
 import JsonLdBlogPost from '../../components/JsonLdBlogPost.astro';
 import { marked } from 'marked';
 import '../../styles/markdown-blog.css';
 import { ensureTrailingSlash } from '../../lib/utils.ts';
 
 
-// Generate static paths from the markdown files in content/blog/
-export async function getStaticPaths() {
-    const blogEntries = await getCollection('blog');
+// `true` no build estático; o sync-blog troca por `false` em RENDER_MODE (o Astro só aceita valor literal aqui)
+export const prerender = true;
 
-    return blogEntries.map((entry) => ({
-        params: { slug: entry.slug },
-        props: { entry },
-    }));
+// Gera as rotas direto do banco (antes vinham dos .md de content/blog/)
+export async function getStaticPaths() {
+    // Só os sites que marcam `features.blogArticles` geram páginas de artigo (ex.: zapsim divide o business_id com o fastvistos
+    // e não deve republicar os artigos dele).
+    if (!siteConfig.features?.blogArticles) return [];
+    const artigos = await BlogService.getPublishedArticles();
+
+    return artigos
+        .filter((a) => a.slug)
+        .map((a) => {
+            const entry = entryFromArticle(a);
+            return { params: { slug: entry.slug }, props: { entry } };
+        });
 }
 
 // Get the markdown entry from props
-const { entry } = Astro.props;
+// Estático: a entrada vem das props do getStaticPaths. Sob demanda (RENDER_MODE): é buscada no banco pelo slug da URL.
+let entry = Astro.props.entry;
+if (!entry) {
+    const row = siteConfig.features?.blogArticles ? await BlogService.getArticleBySlugFromDb(Astro.params.slug) : null;
+    if (!row) return Astro.redirect('/404', 404);
+    entry = entryFromArticle(row);
+}
 
 // Process HowTo tags first, then CONTENT-BLOCK tags, then RELATED-ARTICLE tags
 const rawContent = entry.body || '';
@@ -44,8 +58,8 @@ const processedContent = await ContentProcessor.processRelatedArticleTags(conten
 
 console.log(`🛑🛑 howToJson: ${JSON.stringify(howToJson)}`);
 
-// Render the original content for headings (TOC)
-const { headings } = await entry.render();
+// Títulos para o índice (TOC), no mesmo formato de entry.render()
+const { headings } = entry;
 
 // Convert processed markdown to HTML
 let processedHtml = await marked(processedContent, {
@@ -226,7 +240,10 @@ const showUpdatedDate = updatedDate && updatedDate > pubDate;
             entry.data.image && entry.data.image !== '/assets/images/blog/' && (
                 <img
                     src={entry.data.image}
+                    srcset={blogImageSrcset(entry.data.image)}
+                    sizes="100vw"
                     alt={entry.data.title}
+                    width="1280"
                     class="w-full h-[360px] sm:h-[460px] lg:h-[620px] object-cover mb-24"
                 />
             )
@@ -364,6 +381,8 @@ const showUpdatedDate = updatedDate && updatedDate > pubDate;
                         {imageUrl ? (
                         <img
                             src={imageUrl}
+                            srcset={article.image ? blogImageSrcset(article.image) : undefined}
+                            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
                             alt={article.title}
                             loading="lazy"
                         />

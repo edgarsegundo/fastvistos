@@ -1,0 +1,41 @@
+---
+import Layout from '../../../comum/Layout.astro';
+import type { Dados } from '../../../comum/tipos';
+import type { Artigo } from '../../../comum/empresas';
+import { contato } from '../../../comum/util';
+import Navegacao from '../blocos/Navegacao.astro';
+import CtaFinal from '../blocos/CtaFinal.astro';
+import Rodape from '../blocos/Rodape.astro';
+import Whatsapp from '../../../comum/Whatsapp.astro';
+
+const { dados, slug, artigo } = Astro.props as { dados: Dados; slug: string; artigo: Artigo };
+const { celular, link } = contato(dados);
+const esquema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: artigo.titulo,
+    description: artigo.resumo,
+    datePublished: artigo.data,
+    image: new URL(`/${slug}/${artigo.imagem}`, Astro.site).href,
+    author: { '@type': 'Organization', name: dados.negocio.nome },
+};
+---
+
+<Layout dados={dados} slug={slug} titulo={`${artigo.titulo} | ${dados.negocio.nome}`} descricao={artigo.resumo} imagem={artigo.imagem} esquemas={[esquema]}>
+    <Navegacao dados={dados} slug={slug} />
+    <header class="gradiente px-4 py-12 text-white">
+        <div class="mx-auto max-w-3xl">
+            <a href={`/${slug}/blog/`} class="text-sm underline">← Voltar ao blog</a>
+            <h1 class="mt-3 text-3xl font-bold leading-tight text-balance md:text-4xl">{artigo.titulo}</h1>
+        </div>
+    </header>
+    <main>
+        <article class="mx-auto max-w-3xl px-4 py-10">
+            <img src={`/${slug}/${artigo.imagem}`} alt="" width="800" height="500" class="mb-8 aspect-8/5 w-full rounded-xl object-cover shadow-lg" />
+            <div class="artigo" set:html={artigo.html} />
+        </article>
+        <CtaFinal dados={dados} />
+    </main>
+    <Rodape dados={dados} slug={slug} />
+    {celular && <Whatsapp link={link} />}
+</Layout>

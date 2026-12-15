@@ -5,12 +5,11 @@
  */
 
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
 import { siteConfig } from '../site-config.ts';
 import { BlogService } from '../lib/blog-service.ts';
 import { ensureTrailingSlash } from '../lib/utils.ts';
 
-export const prerender = true;
+export const prerender = false;
 
 // Gancho opcional por site: se existir `lib/llms-extra.ts` exportando
 // `llmsExtraLines(canonical: string): string[]`, as linhas devolvidas entram no llms.txt
@@ -41,18 +40,10 @@ export const GET: APIRoute = async () => {
         }
     }
 
-    if (siteConfig.features?.blog) {
-        // Only list articles that also have a routable page: getStaticPaths()
-        // in pages/blog/[...slug].astro builds pages from the content collection,
-        // not directly from the database, so a published DB row without a
-        // matching content/blog/*.md entry never gets a static page.
-        const blogEntries = await getCollection('blog');
-        const routableSlugs = new Set(blogEntries.map((entry) => entry.slug));
-
+    if (siteConfig.features?.blog && siteConfig.features?.blogArticles) {
+        // Toda matéria publicada com slug tem página: as rotas de blog saem direto do banco.
         const articles = await BlogService.getPublishedArticles();
-        const routableArticles = articles.filter(
-            (article) => article.slug && routableSlugs.has(article.slug)
-        );
+        const routableArticles = articles.filter((article) => article.slug);
 
         if (routableArticles.length > 0) {
             lines.push('');

@@ -7,10 +7,7 @@ if [ -z "$SITEID" ]; then
   exit 1
 fi
 
-# Run these commands locally to generate blog content and download images
-# Generate blog content and download images
-node core/generate-blog-content.js "$SITEID"
-
+# Run these commands locally to download images
 # Download images
 npm run download-images:"$SITEID"
 

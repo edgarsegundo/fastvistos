@@ -1,0 +1,15 @@
+{
+  "padrao": [
+    { "titulo": "Limpeza e prevenção", "texto": "Remoção de placa e tártaro, com orientação para cuidar dos dentes em casa.", "icone": "limpeza" },
+    { "titulo": "Restaurações", "texto": "Recuperação de dentes com cárie, fratura ou desgaste, após avaliação.", "icone": "restauracao" },
+    { "titulo": "Clareamento dental", "texto": "Avaliação para indicar se o clareamento é adequado e qual a forma de fazer.", "icone": "clareamento" },
+    { "titulo": "Extrações", "texto": "Remoção de dentes quando indicada, com orientação para os dias seguintes.", "icone": "extracao" },
+    { "titulo": "Tratamento de canal", "texto": "Cuidado com a parte interna do dente para tentar preservá-lo na boca.", "icone": "canal" },
+    { "titulo": "Próteses", "texto": "Opções para repor dentes perdidos, conforme a necessidade de cada pessoa.", "icone": "protese" }
+  ],
+  "soSeConfirmado": [
+    { "titulo": "Implante dentário", "texto": "Reposição de dente com implante, planejada a partir de exames e avaliação.", "icone": "implante" },
+    { "titulo": "Aparelho ortodôntico", "texto": "Correção do posicionamento dos dentes e da mordida, com acompanhamento.", "icone": "aparelho" },
+    { "titulo": "Odontopediatria", "texto": "Atendimento para crianças, com atenção à adaptação e à prevenção.", "icone": "infantil" }
+  ]
+}

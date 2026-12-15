@@ -121,8 +121,18 @@ function checkDistFolder(siteId) {
 
 function deploySiteLocally(siteId) {
     const siteConfig = generateSiteConfig(siteId);
-    const localPath = path.join(process.cwd(), 'dist', siteId);
+    // Com RENDER_MODE o site estático fica em dist/<site>/client (o server/ não vai para o nginx)
+    const distSite = path.join(process.cwd(), 'dist', siteId);
+    const localPath = fs.existsSync(path.join(distSite, 'client')) ? path.join(distSite, 'client') : distSite;
     const deployPath = siteConfig.path;
+
+    // Build com RENDER_MODE: as páginas do blog só existem depois do render-pages. Publicar antes apagaria o blog do ar
+    // (o rsync usa --delete). Renderize para dentro do client/ ANTES: node scripts/render-pages.mjs <site> --todas --destino <client>
+    if (fs.existsSync(path.join(distSite, 'server')) && !fs.existsSync(path.join(localPath, 'blog', 'index.html'))) {
+        console.error(`❌ ${localPath} veio de um build com RENDER_MODE e ainda não tem o blog renderizado.`);
+        console.error(`   Rode antes: node scripts/render-pages.mjs ${siteId} --todas --destino ${localPath}`);
+        process.exit(1);
+    }
 
     console.log(`🚀 Deploying ${siteId} locally...`);
     console.log(`📁 Source path: ${localPath}`);
