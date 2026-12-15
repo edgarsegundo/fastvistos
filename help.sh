@@ -55,7 +55,47 @@ pick_site() {
 
 site_domain() { sed -n "s/.*domain: *['\"]\([^'\"]*\)['\"].*/\1/p" "multi-sites/sites/$1/site-config.ts" | head -1; }
 
+# Lista processos do PM2 com cor: online = verde, qualquer outro estado = vermelho. Lê o JSON de stdin.
+pm2_colorido() {
+  node -e '
+    let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>{
+      const l=JSON.parse(d); let ruim=0;
+      for(const p of l){ const ok=p.pm2_env.status==="online"; if(!ok) ruim++;
+        const mb=Math.round((p.monit.memory||0)/1048576);
+        console.log("  "+(ok?"\x1b[32m● online \x1b[0m":"\x1b[31m✖ "+p.pm2_env.status+"\x1b[0m")+"  "+p.name.padEnd(22)+" "+String(mb).padStart(4)+" MB  reinícios: "+p.pm2_env.restart_time); }
+      const f=l.map(p=>p.name).filter(n=>n.startsWith("render-"));
+      console.log(f.length? "\n  Renderizadores: "+f.join(", ") : "\n  \x1b[33m⚠ Nenhum render-<site> no PM2 (blog sob demanda desligado).\x1b[0m");
+      if(ruim) console.log("  \x1b[31m⚠ "+ruim+" processo(s) fora do ar.\x1b[0m");
+    });'
+}
+
 pause() { echo; read -r -p "${D}Enter para voltar ao menu…${R}" _; }
+
+# Uma linha de saúde da VPS: renderizadores, PM2 no boot e idade do último backup.
+health_line() {
+  local out="" st nomes n ts ep agora h
+  # renderizadores (do PM2)
+  nomes=$(pm2 jlist 2>/dev/null | node -e '
+    let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{try{
+      const l=JSON.parse(d).filter(p=>p.name.startsWith("render-"));
+      console.log(l.map(p=>(p.pm2_env.status==="online"?"OK:":"FALHA:")+p.name+(p.pm2_env.status==="online"?"":"("+p.pm2_env.status+")")).join(" "));
+    }catch(e){console.log("")}})')
+  if [ -z "$nomes" ]; then out="${Y}⚠ sem renderizador no PM2${R}"
+  else for n in $nomes; do
+         case $n in OK:*) out="$out${G}✔ ${n#OK:} online${R}  " ;; FALHA:*) out="$out${E}✖ ${n#FALHA:}${R}  " ;; esac
+       done; fi
+  # PM2 no boot
+  if systemctl is-enabled "pm2-$USER" >/dev/null 2>&1; then out="$out${G}✔ PM2 no boot${R}  "; else out="$out${E}✖ PM2 NÃO volta após reboot${R}  "; fi
+  # último backup (carimbo no nome da pasta: AAAAMMDD_HHMMSS, hora do servidor)
+  ts=$(ls -1d "$HOME"/backups-deploy/*/*/ 2>/dev/null | xargs -n1 basename 2>/dev/null | sort | tail -1)
+  if [ -n "$ts" ]; then
+    ep=$(date -d "${ts:0:4}-${ts:4:2}-${ts:6:2} ${ts:9:2}:${ts:11:2}:${ts:13:2}" +%s 2>/dev/null)
+    if [ -n "$ep" ]; then agora=$(date +%s); h=$(( (agora - ep) / 3600 ))
+      if [ "$h" -lt 1 ]; then out="$out${G}✔ último backup: há $(( (agora - ep) / 60 )) min${R}"; else out="$out${G}✔ último backup: há ${h}h${R}"; fi
+    fi
+  else out="$out${Y}⚠ sem backup ainda${R}"; fi
+  echo "  $out"
+}
 
 banner() {
   clear
@@ -63,7 +103,7 @@ banner() {
   echo "  ╭──────────────────────────────────────────────╮"
   echo "  │   ⚡ fastvistos · central de comandos        │"
   echo "  ╰──────────────────────────────────────────────╯${R}"
-  if is_vps; then echo "  ${Y}📍 você está na VPS${R}  ${D}branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null)${R}"
+  if is_vps; then echo "  ${Y}📍 você está na VPS${R}  ${D}branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null)${R}"; health_line
   else echo "  ${G}📍 você está no seu Mac${R}  ${D}branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null)${R}"; fi
   echo
 }
@@ -115,7 +155,7 @@ menu_local() {
              printf "  ${c}%s${R}  https://%s%s\n" "$code" "$d" "$p"
            done
            echo "${D}(sitemap-blog.xml só existe em sites com renderizador; 404 nos outros é normal)${R}"; }; pause ;;
-      9) echo "${D}▶ ssh $VPS pm2 list${R}"; ssh "$VPS" "$NODE_PATH_CMD && pm2 list"; pause ;;
+      9) echo "${D}▶ ssh $VPS pm2 jlist${R}"; echo; ssh "$VPS" "$NODE_PATH_CMD && pm2 jlist" | pm2_colorido; pause ;;
       10) echo "${D}▶ ssh $VPS (tail do log mais recente)${R}"
           ssh "$VPS" 'tail -n 40 "$(ls -t ~/deploy_logs/deploy_* | head -1)"'; pause ;;
       h|H) cola_local; pause ;;
@@ -156,6 +196,7 @@ menu_vps() {
     item 3 "Publicar agendados vencidos" "node scripts/publicar-vencidos.mjs <site>."
     section "🧩 RENDERIZADOR (blog sob demanda)"
     item 4 "Ligar render-<site> (1ª vez)" "Faz o build RENDER_MODE (se faltar o entry.mjs) e o pm2 start + save."
+    item 16 "ATIVAR blog sob demanda num site novo" "Um comando só: build RENDER_MODE + liga o render-<site> + deploy + grava o PM2. Só para site que ainda não tem."
     item 5 "Status dos processos (pm2) + memória" "pm2 list e free -m."
     section "🗄  msitesapp & banco"
     item 6 "Publicar msitesapp" "git pull, npm install, build, pm2 restart."
@@ -166,6 +207,7 @@ menu_vps() {
     section "🧹 MANUTENÇÃO"
     item 11 "Limpar imagens antigas (ensaio)" "Só lista o que seria apagado em public/ e /var/www."
     item 12 "Limpar imagens antigas (APAGA)" "Só depois de um publish completo e de conferir o site."
+    item 15 "Voltar o site ao deploy anterior (rollback)" "Restaura o backup salvo antes do último deploy (guarda os 3 últimos). Lista os disponíveis."
     item 13 "Ver o último log de deploy" "Tail do ~/deploy_logs mais recente."
     item 14 "Git commit and push (auto)" "git add . + commit \"Auto-commit\" + push. Evite na VPS."
     echo
@@ -178,6 +220,11 @@ menu_vps() {
            [ -n "$slug" ] && run node scripts/publicar-artigo.mjs "$SITE" "$slug"; }; pause ;;
       3) pick_site && run node scripts/publicar-vencidos.mjs "$SITE"; pause ;;
       4) pick_site && {
+           disp=$(free -m | awk '/^Mem:/{print $7}')
+           if [ -n "$disp" ] && [ "$disp" -lt 300 ]; then
+             echo "${E}⚠ Só ${disp} MB de memória disponível; cada renderizador usa ~100–150 MB (teto 400 MB).${R}"
+             confirm "Ligar mesmo assim?" || { pause; continue; }
+           fi
            if [ ! -f "dist/$SITE/server/entry.mjs" ]; then
              echo "${Y}Sem dist/$SITE/server/entry.mjs: fazendo o build RENDER_MODE antes (túnel do banco precisa estar aberto).${R}"
              echo "${D}▶ RENDER_MODE=1 npm run build:$SITE${R}"
@@ -185,7 +232,10 @@ menu_vps() {
              git checkout -- "multi-sites/sites/$SITE/lib/updatable-editor.js" 2>/dev/null
            fi
            run pm2 start ecosystem.render.config.cjs --only "render-$SITE" && run pm2 save; }; pause ;;
-      5) run pm2 list; free -m; pause ;;
+      5) pm2 jlist | pm2_colorido; echo; free -m; echo
+         if systemctl is-enabled "pm2-$USER" >/dev/null 2>&1; then echo "  ${G}✔ PM2 volta sozinho depois de reiniciar a VPS.${R}"
+         else echo "  ${E}⚠ PM2 NÃO volta sozinho após reboot. Rode: pm2 startup (copie e execute a linha que ele mostrar) e depois pm2 save.${R}"; fi
+         pause ;;
       6) echo "Publishing msitesapp..."; git pull; npm install; npm run build:msitesapp
          pm2 restart msitesapp; pm2 save; npx prisma generate; pm2 logs msitesapp ;;
       7) pm2 logs msitesapp ;;
@@ -198,6 +248,12 @@ menu_vps() {
       11) pick_site && run node scripts/limpar-imagens-antigas.mjs "$SITE"; pause ;;
       12) pick_site && confirm "APAGAR imagens antigas de $SITE (public/ e /var/www)?" \
             && run node scripts/limpar-imagens-antigas.mjs "$SITE" --apagar; pause ;;
+      16) pick_site && confirm "ATIVAR o blog sob demanda em $SITE (build + pm2 start + deploy completo)?" \
+            && ATIVAR_RENDER=1 run ./publish-from-vps-v2.sh "$SITE"; pause ;;
+      15) pick_site && { echo "${D}Backups de $SITE:${R}"; ls -1 "$HOME/backups-deploy/$SITE" 2>/dev/null || echo "  (nenhum ainda)"
+            read -r -p "Carimbo (Enter = mais recente): " ts
+            confirm "VOLTAR $SITE ao backup ${ts:-mais recente}? Artigos publicados depois dele somem até um novo pubart." \
+              && run ./rollback-site.sh "$SITE" $ts; }; pause ;;
       13) tail -n 40 "$(ls -t ~/deploy_logs/deploy_* | head -1)"; pause ;;
       14) confirm "Commitar tudo na VPS e dar push?" && { git add .; git commit -m "Auto-commit"; git push; }; pause ;;
       q|Q) echo "Até mais! 👋"; exit 0 ;;

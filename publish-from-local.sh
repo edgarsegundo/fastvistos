@@ -37,4 +37,14 @@ ssh "$VPS" "cd $REPO && git status --short && git fetch origin && git reset --ha
 echo "Running deploy on VPS..." | tee -a "$LOG_FILE"
 ssh "$VPS" "$NODE && cd $REPO && ./publish-from-vps-v2.sh $SITEID" 2>&1 | tee -a "$LOG_FILE"
 
+# Teste de fumaça em produção: avisa (não aborta, o deploy já foi feito) se a home ou o blog não responderem 200.
+DOMAIN=$(sed -n "s/.*domain: *['\"]\([^'\"]*\)['\"].*/\1/p" "$(dirname "$0")/multi-sites/sites/$SITEID/site-config.ts" | head -1)
+if [ -n "$DOMAIN" ]; then
+  for P in "/" "/blog/"; do
+    CODE=$(curl -s -o /dev/null -w '%{http_code}' "https://$DOMAIN$P" || echo "000")
+    if [ "$CODE" = "200" ]; then echo "OK   $CODE https://$DOMAIN$P" | tee -a "$LOG_FILE"
+    else echo "ATENÇÃO $CODE https://$DOMAIN$P (confira o site!)" | tee -a "$LOG_FILE"; fi
+  done
+fi
+
 echo "===== DEPLOY COMPLETE (local): $SITEID at $(date) =====" | tee -a "$LOG_FILE"
