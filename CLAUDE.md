@@ -15,7 +15,7 @@ Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 - `npm run download-images:<site>`; `node generate-responsive-images.js <site> [--arquivo x.jpg]` (blog: só WebP em 320/640/1280, sem ampliar, nome `<base>-<largura>.webp`; helpers `blogImageUrl`/`blogImageSrcset` em `multi-sites/core/lib/utils.ts`); `node scripts/limpar-imagens-antigas.mjs <site> [--apagar]` remove o formato antigo (`-<n>-<1|2>x.*`)
 - `node create-site.js` cria um site novo (depois adicione os scripts dev/build/preview ao package.json no mesmo padrão)
 - `npm run format:check` / `npm run format`
-- Publicar: `./publish-from-local.sh <site>` (fluxo completo); `node deploy-site.js <site>` só faz rsync do `dist/<site>/client` (ou do `dist/<site>` em build estático). Um artigo só: `node scripts/publicar-artigo.mjs <site> <slug>` (ver Arquitetura → Blog).
+- Publicar: `./publish-from-local.sh <site>` (alias `pub`): push, espelha o `origin/main` na VPS (`reset --hard` + `clean -fd`, registra o `git status` no log) e roda `publish-from-vps-v2.sh`, que decide RENDER_MODE × estático. Um artigo só (conteúdo, sem código): `./publish-article-from-local.sh <site> <slug>` (alias `pubart`) ou, na VPS, `node scripts/publicar-artigo.mjs <site> <slug>`. `node deploy-site.js <site>` só faz rsync do `dist/<site>/client` (ou do `dist/<site>` em build estático). Logs em `~/deploy_logs/`.
 - Banco remoto: abra o túnel `ssh -N fv-db` (porta 3307) antes de trabalhar; `.vscode/tasks.json` faz isso ao abrir o projeto.
 
 ## Arquitetura
@@ -35,6 +35,8 @@ Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 - Conferência: `node scripts/comparar-build.mjs <pastaA> <pastaB> [--so-ld]` compara o HTML/JSON-LD das páginas de blog de dois builds (ex.: build estático × `render-pages`).
 - Publicação completa (layout/CSS mudou): `publish-from-vps-v2.sh <site>` → download das imagens → build (`RENDER_MODE=1` se há `pm2 render-<site>`, senão estático) → `render-pages --todas` dentro de `dist/<site>/client` → `deploy-site.js` (recusa deploy sem o `client/` renderizado) → sync de imagens. O `msitesapp` chama este script em `POST /execute-publish-script`.
 - Em RENDER_MODE o `sitemap-index` lista o `sitemap-blog.xml` (`core/sitemap-blog.mjs`, gerado do banco com `lastmod`); o `/blog/` segue no `sitemap-0`.
+- Ativar RENDER_MODE num site na VPS (uma vez): `RENDER_MODE=1 npm run build:<site>` ANTES do `pm2 start ecosystem.render.config.cjs --only render-<site> && pm2 save` (o `server/entry.mjs` só existe após esse build; menu `help.sh` opção 8 faz só o start). `RENDER_MODE` vai só na linha de comando, nunca no `.env` (`!!process.env`: até `0` liga). Sem `pm2 render-<site>` o publish cai no build estático.
+- Permissões na VPS: o usuário do Node (`edgar`) precisa estar no grupo `www-data` (reconectar o SSH depois do `usermod`) e `/var/www/<site>` ser `g+w` com `g+s`; `deploy-site.js` e `sync-site-images.sh` já aplicam isso. Sem isso `publicar-artigo` e `limpar-imagens-antigas` dão `EACCES`.
 - Renderizadores (PM2, `127.0.0.1`): fastvistos 4100, centraldevistos 4101, emprego 4102, ea 4103 (`core/render-config.mjs`). Site novo com blog em RENDER_MODE entra aí e em `ecosystem.render.config.cjs`.
 - Imagens do blog: 3 WebP por imagem (320/640/1280) em `assets/images/blog/resized/`; a página do artigo, relacionados e "mais lidos" usam `srcset` dessas; `og:image` e JSON-LD continuam com o original. Limpeza das versões antigas: `scripts/limpar-imagens-antigas.mjs <site> [--apagar]`.
 
@@ -90,6 +92,8 @@ Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_
 - `features.blogArticles` é obrigatório para o site gerar `/blog/<slug>/` (zapsim divide o `business_id` com o fastvistos e fica sem). Site com artigos no banco e sem a flag perde o blog no próximo build.
 - Após cada build, `git checkout -- multi-sites/sites/<site>/lib/updatable-editor.js` (o `postbuild-updatable.js` o esvazia).
 - Slugs podem ter acento; qualquer validação de slug deve aceitar letras Unicode.
+- VPS é só destino de deploy: nunca edite arquivos lá (o `pub` faz `reset --hard` + `clean -fd`). Arquivo gerado pelo `sync-blog` (ex.: `sites/<id>/components/Stay22Head.astro`) que passa a ser versionado trava o `git pull` com "untracked would be overwritten": apague a cópia local e puxe.
+- `limpar-imagens-antigas.mjs` limpa `public/` E `/var/www/<site>`; só rode `--apagar` depois de um publish completo, senão o HTML no ar perde as imagens antigas.
 - Slug alterado: a pasta do slug antigo fica em `/var/www/<site>/blog/` até o próximo build completo.
 
 ## Como trabalhar aqui

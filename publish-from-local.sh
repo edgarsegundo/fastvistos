@@ -1,12 +1,15 @@
 #!/bin/bash
+# Publica um site: envia o código e dispara o deploy completo na VPS.
+# Quem decide entre build estático e RENDER_MODE (blog sob demanda) é o publish-from-vps-v2.sh.
+# Para publicar só um artigo (conteúdo, sem mudar código): ./publish-article-from-local.sh <site> <slug>
 
 set -euo pipefail
 
-SITEID="$1"
-FULL_OR_SLUG="${2:-}"
+SITEID="${1:-}"
+FULL_OR_SLUG="${2:-}" # ignorado: o blog vem direto do banco (mantido por compatibilidade com quem chama)
 
 if [ -z "$SITEID" ]; then
-  echo "Usage: $0 <siteid> [all|slug]"
+  echo "Usage: $0 <siteid>"
   exit 1
 fi
 
@@ -21,36 +24,17 @@ NODE="export PATH=\$PATH:/home/edgar/.nvm/versions/node/v22.0.0/bin"
 
 echo "===== START DEPLOY: $SITEID at $(date) =====" | tee -a "$LOG_FILE"
 
-# -------------------------
-# Local Steps
-# -------------------------
-
 echo "Pushing changes to repo..." | tee -a "$LOG_FILE"
 if ! ~/Repos/pu.sh 2>&1 | tee -a "$LOG_FILE"; then
   echo "ERROR: Failed to push changes." | tee -a "$LOG_FILE"
   exit 1
 fi
 
-# -------------------------
-# VPS Steps
-# -------------------------
+# A VPS é só destino de deploy: espelha o origin/main. O status antes do reset registra o que seria perdido.
+echo "Updating code on VPS..." | tee -a "$LOG_FILE"
+ssh "$VPS" "cd $REPO && git status --short && git fetch origin && git reset --hard origin/main && git clean -fd" 2>&1 | tee -a "$LOG_FILE"
 
-echo "Restoring and updating code on VPS..." | tee -a "$LOG_FILE"
-ssh "$VPS" "cd $REPO && git fetch origin && git reset --hard origin/main && git clean -fd" 2>&1 | tee -a "$LOG_FILE"
+echo "Running deploy on VPS..." | tee -a "$LOG_FILE"
+ssh "$VPS" "$NODE && cd $REPO && ./publish-from-vps-v2.sh $SITEID" 2>&1 | tee -a "$LOG_FILE"
 
-echo "Downloading images on VPS..." | tee -a "$LOG_FILE"
-ssh "$VPS" "$NODE && cd $REPO && npm run download-images:$SITEID" 2>&1 | tee -a "$LOG_FILE"
-
-echo "Generating responsive images on VPS..." | tee -a "$LOG_FILE"
-ssh "$VPS" "$NODE && cd $REPO && node generate-responsive-images.js $SITEID" 2>&1 | tee -a "$LOG_FILE"
-
-echo "Building site on VPS..." | tee -a "$LOG_FILE"
-ssh "$VPS" "$NODE && cd $REPO && npm run build:$SITEID" 2>&1 | tee -a "$LOG_FILE"
-
-echo "Deploying site on VPS..." | tee -a "$LOG_FILE"
-ssh "$VPS" "$NODE && cd $REPO && node deploy-site.js $SITEID" 2>&1 | tee -a "$LOG_FILE"
-
-echo "Syncing site images on VPS..." | tee -a "$LOG_FILE"
-ssh "$VPS" "$NODE && cd $REPO && sudo ./sync-site-images.sh $SITEID" 2>&1 | tee -a "$LOG_FILE"
-
-echo "===== DEPLOY COMPLETE: $SITEID at $(date) =====" | tee -a "$LOG_FILE"
+echo "===== DEPLOY COMPLETE (local): $SITEID at $(date) =====" | tee -a "$LOG_FILE"
