@@ -148,6 +148,8 @@ function deploySiteLocally(siteId) {
 
         // Set ownership for web server
         execSync(`sudo chown -R www-data:www-data ${deployPath}`, { stdio: 'inherit' });
+        // Grupo www-data escreve (usuário do Node publica artigos sem rebuild); g+s herda o grupo nos novos
+        execSync(`sudo chmod -R g+w ${deployPath} && sudo find ${deployPath} -type d -exec chmod g+s {} +`, { stdio: 'inherit' });
 
         console.log(`\n🎉 Deployment completed successfully!`);
         console.log(`🌐 Site should be available at: https://${siteConfig.domain}`);

@@ -27,7 +27,7 @@ if ! ls $SRC 1>/dev/null 2>&1; then
 fi
 
 # Rsync command
-sudo bash -c "rsync -avz --progress /var/lib/docker/volumes/microservicesadm_mediafiles/_data/images/${SITEID}__* /var/www/${SITEID}/assets/images/blog/"
+sudo bash -c "rsync -avz --progress --chown=www-data:www-data --chmod=Dg+ws,Fg+w /var/lib/docker/volumes/microservicesadm_mediafiles/_data/images/${SITEID}__* /var/www/${SITEID}/assets/images/blog/"
 
 
 echo "✅ Images for site '$SITEID' synced successfully!"
