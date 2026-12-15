@@ -2,44 +2,19 @@
 // Hero Section Component
 import { BlogService } from '../lib/blog-service.js';
 import { siteConfig } from '../site-config.ts';
+import { blogImageSrcset } from '../lib/utils.ts';
 
 // Fetch the hero article dynamically
 const heroArticle = await BlogService.getShowInHeroArticle();
 
 console.log('***Hero Article:', heroArticle);
 
-// Helper to build responsive sources (same logic as CarouselSection)
-function buildSources(filename, breakpoints, scales, imageBase) {
-    function buildSrcset(format) {
-        const entries = [];
-        breakpoints.forEach((bp) => {
-            scales.forEach((scale) => {
-                const realWidth = bp * scale;
-                const file = `${filename}-${bp}-${scale}x.${format}`;
-                entries.push(`${imageBase}${file} ${realWidth}w`);
-            });
-        });
-        return entries.join(', ');
-    }
-    return {
-        webp: buildSrcset('webp'),
-        jpeg: buildSrcset('jpeg'),
-    };
-}
-
 // Prepare image data if available
 let heroImage = null;
 if (heroArticle && heroArticle.image) {
-    const path = await import('path');
-    const filename = path.parse(heroArticle.image).name;
     heroImage = {
         alt: heroArticle.title || 'Imagem em destaque',
-        sources: buildSources(
-            filename,
-            [1216, 608, 320], // breakpoints
-            [1, 2],           // scales
-            '/assets/images/blog/resized/'
-        ),
+        sources: { webp: blogImageSrcset(heroArticle.image) },
         blurDataURL: heroArticle.blur_base64 || '',
     };
 }
@@ -53,11 +28,6 @@ if (heroArticle && heroArticle.image) {
                     <source
                         type="image/webp"
                         srcset={heroImage.sources.webp}
-                        sizes="100vw"
-                    />
-                    <source
-                        type="image/jpeg"
-                        srcset={heroImage.sources.jpeg}
                         sizes="100vw"
                     />
                     <img

@@ -314,5 +314,62 @@ export default (BlogService) => {
     }
   });
 
+  // --- Publicação incremental (sem rebuild): renderiza só o artigo e as páginas afetadas. Ver docs/render-sob-demanda.md.
+  // Roda scripts/publicar-artigo.mjs / publicar-vencidos.mjs; a última linha do stdout é um JSON com o resultado.
+  const REPO_DIR = process.env.FASTVISTOS_DIR || '/home/edgar/Repos/fastvistos';
+  const SITE_RE = /^[a-z0-9_-]+$/i;
+  const SLUG_RE = /^[\p{L}\p{N}][\p{L}\p{N}-]*$/u; // há slugs com acento no banco
+  const emExecucao = new Set(); // um por site: duas publicações simultâneas disputariam o mesmo sitemap/lista
+
+  async function rodarScript(res, rotulo, site_id, args) {
+    if (emExecucao.has(site_id)) {
+      return res.status(409).json({ success: false, error: `já há uma publicação em andamento para ${site_id}` });
+    }
+    emExecucao.add(site_id);
+    try {
+      const { spawn } = await import('child_process');
+      const { code, stdout, stderr } = await new Promise((resolve, reject) => {
+        const child = spawn('node', args, { cwd: REPO_DIR, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+        let out = '';
+        let err = '';
+        child.stdout.on('data', (c) => { out = (out + c.toString()).slice(-50_000); });
+        child.stderr.on('data', (c) => { err = (err + c.toString()).slice(-50_000); });
+        const timer = setTimeout(() => child.kill('SIGKILL'), 10 * 60 * 1000);
+        child.on('error', reject);
+        child.on('close', (c) => { clearTimeout(timer); resolve({ code: c, stdout: out, stderr: err }); });
+      });
+      if (code !== 0) {
+        console.error(`[${rotulo}] site_id=${site_id} saiu com código ${code}\n${stderr}`);
+        return res.status(500).json({ success: false, error: `script saiu com código ${code}`, stderr: stderr.slice(-4000) });
+      }
+      let resultado = null;
+      try { resultado = JSON.parse(stdout.trim().split('\n').pop()); } catch { /* saída sem JSON */ }
+      res.status(200).json({ success: true, resultado });
+    } catch (error) {
+      console.error(`[${rotulo}] site_id=${site_id} falhou:`, error);
+      res.status(500).json({ success: false, error: error.message });
+    } finally {
+      emExecucao.delete(site_id);
+    }
+  }
+
+  // Publica, atualiza ou despublica UM artigo (o script decide pelo estado no banco).
+  router.post('/render-article', apiKeyAuth, async (req, res) => {
+    const { site_id, slug } = req.body || {};
+    if (!SITE_RE.test(site_id || '') || !SLUG_RE.test(slug || '')) {
+      return res.status(400).json({ success: false, error: 'site_id e slug são obrigatórios (formato inválido).' });
+    }
+    await rodarScript(res, 'render-article', site_id, ['scripts/publicar-artigo.mjs', site_id, slug]);
+  });
+
+  // Publica os agendados que já venceram e ainda não têm página.
+  router.post('/render-due', apiKeyAuth, async (req, res) => {
+    const { site_id } = req.body || {};
+    if (!SITE_RE.test(site_id || '')) {
+      return res.status(400).json({ success: false, error: 'site_id é obrigatório (formato inválido).' });
+    }
+    await rodarScript(res, 'render-due', site_id, ['scripts/publicar-vencidos.mjs', site_id]);
+  });
+
   return router;
 };

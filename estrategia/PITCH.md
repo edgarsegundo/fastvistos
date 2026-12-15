@@ -33,13 +33,15 @@ Objetivo da ligação: fazer a pessoa **abrir o link**. A venda vem depois.
 > fica mais fácil te encontrarem. Garantir que vão indicar, ninguém garante."
 
 **Artigos**
-> "Eu publico dois artigos por mês no seu site, respondendo dúvidas de pacientes. Você só aprova. É um
-> trabalho que acumula em meses, não em dias."
+> "Toda semana o seu site ganha um artigo novo, respondendo dúvidas de pacientes. É automático: eu uso
+> os assuntos que você escolher e as notícias do setor odontológico e da sua região. Você aprova antes
+> de publicar. É um trabalho que acumula em meses, não em dias."
 
 **A conta** (o argumento principal; diga antes do preço)
 > "Posso te fazer uma pergunta? Quanto um paciente novo costuma deixar no seu consultório?
-> [espere a resposta] O plano custa R$ 59,90 por mês, cerca de R$ 720 no ano. Então com [N] pacientes
-> em um ano inteiro ele já se pagou. O que vier depois é ganho. E o paciente que gosta volta e indica."
+> [espere a resposta] O plano custa R$ 29,90 por mês, cerca de R$ 360 no ano, em um Pix só. Então com
+> [N] pacientes em um ano inteiro ele já se pagou. O que vier depois é ganho. E o paciente que gosta
+> volta e indica."
 
 **Por que um ano**
 > "Isso não é anúncio, que some quando você para de pagar no dia. Cada artigo publicado continua no
@@ -48,7 +50,7 @@ Objetivo da ligação: fazer a pessoa **abrir o link**. A venda vem depois.
 
 **Um serviço vivo**
 > "Você não está comprando um site que fica parado. Ele fica no ar e monitorado, com cópia de
-> segurança, ganha conteúdo todo mês, e as melhorias do seu plano chegam sem custo extra. Você
+> segurança, ganha um artigo toda semana, e as melhorias do seu plano chegam sem custo extra. Você
 > recebe também o QR code para pedir avaliações, o link para a sua bio e mensagens prontas de
 > WhatsApp."
 
@@ -57,28 +59,24 @@ Objetivo da ligação: fazer a pessoa **abrir o link**. A venda vem depois.
 > função para você mesmo alterar o site."
 
 **Fechamento**
-> "São R$ 59,90 por mês, com o site no ar em um endereço nosso e dois artigos por mês, sem fidelidade:
-> cancela quando quiser. Se pagar o ano, sai por R$ 599, dois meses de graça. Um domínio só seu, como
-> seunome.com.br, é à parte. Na primeira semana eu faço os pequenos ajustes sem custo. Se depois
-> quiser algo novo, eu faço um orçamento. Posso colocar no ar esta semana?"
+> "São R$ 29,90 por mês, pagos uma vez por ano em um Pix só, R$ 358,80, com o site no ar em um
+> endereço nosso e um artigo por semana. Um domínio só seu, como seunome.com.br, é à parte. Na
+> primeira semana eu faço os pequenos ajustes sem custo; depois, se quiser algo novo, faço um
+> orçamento. Posso colocar no ar esta semana?"
 
 **Se disser que está caro** (plano Básico)
-> "Tem o Básico, por R$ 29,90: o site no ar e preparado para o Google, sem os artigos. Dá para mudar
-> de plano quando quiser."
-
-**Se perguntar como trazer mais pacientes** (plano Crescimento)
-> "No plano maior eu cuido também do seu cadastro no Google Maps, publico um artigo por semana e te
-> mando um relatório todo mês."
+> "Tem o Básico, por R$ 10,99 por mês, pago uma vez por ano: o site no ar e preparado para o Google,
+> sem os artigos e sem suporte. Dá para passar para o completo depois, pagando só a diferença."
 
 ### Como fazer a conta na hora
 
-N = R$ 720 ÷ o que um paciente deixa, arredondando para cima. Use o número que **ele** disser.
+N = R$ 359 ÷ o que um paciente deixa, arredondando para cima. Use o número que **ele** disser.
 
 | Paciente deixa | Para pagar o ano |
 |---|---|
-| R$ 200 | 4 pacientes |
-| R$ 300 | 3 pacientes |
-| R$ 720 ou mais | 1 paciente |
+| R$ 200 | 2 pacientes |
+| R$ 300 | 2 pacientes |
+| R$ 359 ou mais | 1 paciente |
 
 A conta usa o valor recebido, não o lucro: se ele levantar isso, refaça com o que sobra para ele.
 
@@ -106,7 +104,7 @@ A conta usa o valor recebido, não o lucro: se ele levantar isso, refaça com o 
 | "Já tenho Instagram." | "Ótimo, continue. O Instagram fala com quem já te segue; o Google alcança quem está procurando dentista agora." |
 | "Meus pacientes vêm por indicação." | "E quem recebe a indicação costuma pesquisar o seu nome. O site é o que essa pessoa encontra." |
 | "Vou aparecer em primeiro?" | "Não prometo posição, e desconfie de quem promete. Prometo o trabalho feito e mostrar os números." |
-| "Está caro." | "Temos o Básico, por R$ 29,90. E quanto vale um paciente novo para você? Poucos no ano já pagam." |
+| "Está caro." | "Temos o Básico, por R$ 10,99 por mês. E quanto vale um paciente novo para você? Poucos no ano já pagam." |
 | "Vou pensar." | "Claro. Posso te ligar [dia]? A prévia fica no ar até lá." |
 
 ## Nunca prometer
@@ -124,19 +122,66 @@ A conta usa o valor recebido, não o lucro: se ele levantar isso, refaça com o 
 | **Relatório mensal** no WhatsApp: buscas, cliques, ligações | Mostra valor e reduz cancelamento | Plano maior |
 | **Domínio próprio** (seunome.com.br) | Endereço que é do dentista | À parte |
 | **E-mail com o domínio próprio** (contato@...) | Passa profissionalismo | Adicional |
-| **Artigos** | Mais portas de entrada | 2 por mês no Conteúdo, 1 por semana no Crescimento |
+| **Artigos** | Mais portas de entrada | 1 por semana no Completo; mais que isso, plano maior no futuro |
 | **QR code e link para a bio** do Instagram e WhatsApp | Entrega imediata e visível | Incluir |
 | **Anúncios no Google** | Resultado mais rápido que o orgânico | À parte, só depois |
 
 ### Planos (valores a testar, sem pesquisa de mercado)
 
-| Plano | Mensal | Anual | O que entra |
-|---|---|---|---|
-| **Básico** | R$ 29,90 | R$ 299 | Site no ar em subdomínio nosso, ficha para o Google, Search Console, QR code de avaliação, link para a bio, mensagens prontas, monitoramento e cópia de segurança |
-| **Conteúdo** | R$ 59,90 | R$ 599 | Básico + 2 artigos por mês, feitos por você e aprovados pelo dentista |
-| **Crescimento** | R$ 149 | a definir | Conteúdo, com 1 artigo por semana, + Perfil no Google e relatório mensal |
+Cobrança sempre **anual, em um Pix só**. Em todos, o site sai preparado para o Google (ficha, Search
+Console, sitemap): quem não é encontrado cancela.
 
-- Em todos: pequenos ajustes na primeira semana, sem fidelidade no mensal, domínio próprio à parte.
+| | Básico | Completo |
+|---|---|---|
+| **Preço** | R$ 10,99/mês = R$ 131,88 por ano | R$ 29,90/mês = R$ 358,80 por ano (mensal R$ 39,90) |
+| Site no ar em subdomínio nosso, monitorado, com cópia de segurança | sim | sim |
+| QR code de avaliação, link para a bio, mensagens prontas | sim | sim |
+| Suporte por WhatsApp | não, só FAQ | sim |
+| Alterações | pelo dentista, quando a função existir | você faz; pequenos ajustes na 1ª semana |
+| **1 artigo por semana**, automático, aprovado pelo dentista | não | sim |
+| Relatório mensal | não | sim (em breve) |
+| Trabalho para ser encontrado pelas IAs | não | sim |
+
+- **Renovação:** avise 30 dias antes, com um resumo do que o site fez. Sem renovar, o site fica no
+  ar 15 dias e sai.
+- **Arrependimento:** 7 dias com devolução (CDC, art. 49); deixe claro na página de pagamento.
+- **Troca de plano:** do Básico para o Completo pagando só a diferença proporcional.
 - **Preço de fundador:** os 10 primeiros mantêm o valor por 12 meses.
-- Sem taxa de instalação no começo.
-- Ofereça o **Conteúdo** primeiro; o Básico só diante de "está caro".
+- Ofereça o **Completo** primeiro; o Básico só diante de "está caro".
+- Plano maior (artigos mais frequentes, Maps) só quando estiver automatizado.
+
+## Textos dos cards da página de pagamento
+
+Para a sessão que cuida da página. Sem jargão. O item "(em breve)" do Básico ainda não existe:
+mostrar com o selo "em breve".
+
+### Card 1: Completo (selo "Mais escolhido", já selecionado)
+
+- **Nome:** Site completo
+- **Subtítulo:** Feito para trazer pacientes novos pelo Google
+- **Frase de valor (abaixo do preço, em destaque):** "Poucos pacientes novos no ano já pagam todo o investimento. O site e os artigos trabalham por você, todos os dias."
+- **Preço anual:** R$ 29,90/mês · R$ 358,80 em um único Pix, para 12 meses · "Você economiza R$ 120,00 por ano" (mensal: R$ 39,90)
+- **Inclui:**
+  - Site profissional no ar, com hospedagem incluída
+  - Preparado para ser encontrado no Google
+  - Organizado para o ChatGPT, o Claude e o Gemini entenderem o seu consultório
+  - 1 artigo novo por semana, automático. Você aprova antes de publicar
+  - Relatório mensal: quantas vezes o seu consultório apareceu no Google
+  - QR code para os pacientes avaliarem você no Google
+  - Site sempre no ar e protegido
+  - Atendimento pelo WhatsApp. Na 1ª semana, ajustes de texto, horário e fotos
+- **Nota:** Melhorias do plano sem custo extra. Domínio próprio (seunome.com.br) é à parte. 7 dias para desistir.
+
+### Card 2: Básico (sem aba mensal; só anual)
+
+- **Nome:** Site no ar
+- **Subtítulo:** Só o site, sem acompanhamento
+- **Preço:** R$ 10,99/mês · R$ 131,88 em um único Pix, para 12 meses
+- **Inclui:**
+  - Site profissional no ar, com hospedagem incluída
+  - Preparado para ser encontrado no Google
+  - Site sempre no ar e protegido
+  - QR code para os pacientes avaliarem você no Google
+  - Você mesmo altera o site (em breve)
+- **Não inclui (cinza, com um traço):** artigo semanal · relatório mensal · atendimento pelo WhatsApp · trabalho para aparecer nas IAs
+- **Rodapé do card:** "Quer mais? Passe para o completo pagando só a diferença."

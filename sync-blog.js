@@ -137,6 +137,15 @@ async function copyDirectory(src, dest, siteId) {
     }
 }
 
+/** Em RENDER_MODE as páginas de blog são renderizadas sob demanda (prerender = false); no build estático ficam `true`.
+ *  O Astro só aceita valor literal em `export const prerender`, por isso a troca é feita aqui, no texto. */
+function prerenderPara(conteudo) {
+    return conteudo.replace(
+        /export const prerender = [^;]+;/,
+        `export const prerender = ${process.env.RENDER_MODE ? 'false' : 'true'};`
+    );
+}
+
 async function ensureDir(dirPath) {
     try {
         await fs.access(dirPath);
@@ -255,7 +264,7 @@ async function syncBlogToSite(siteId) {
     const prismaContent = await fs.readFile(join(CORE_LIB_DIR, 'prisma.js'), 'utf-8');
 
     // Replace core imports with local imports and make site-specific
-    const localizedIndexTemplate = indexTemplate
+    const localizedIndexTemplate = prerenderPara(indexTemplate)
         .replace(
             /import \{ BlogService \} from '\.\.\/\.\.\/lib\/multi-blog-service\.js';/,
             `import { BlogService } from '../../lib/blog-service.js';`
@@ -275,7 +284,7 @@ async function syncBlogToSite(siteId) {
         )
         .replace(/import '\.\.\/\.\.\/styles\/global\.css';/g, `import '../../styles/global.css';`);
 
-    const localizedPostTemplate = postTemplate
+    const localizedPostTemplate = prerenderPara(postTemplate)
         .replace(
             /import \{ BlogService \} from '\.\.\/\.\.\/lib\/blog-service\.ts';/,
             `import { BlogService } from '../../lib/blog-service.ts';`
@@ -472,10 +481,14 @@ async function syncBlogToSite(siteId) {
         console.error(`⚠️  Warning: Could not copy content-processor.ts to ${siteId}/lib/:`, contentProcessorErr);
     }
 
+    // Copy article-entry.ts (artigo do banco -> objeto da página) to site lib directory
+    const articleEntryContent = await fs.readFile(join(CORE_LIB_DIR, 'article-entry.ts'), 'utf-8');
+    await fs.writeFile(join(siteLibDir, 'article-entry.ts'), articleEntryContent);
+
     // Copy llms.txt.ts endpoint to site pages directory
     try {
         const llmsTxtContent = await fs.readFile(join(CORE_PAGES_DIR, 'llms.txt.ts'), 'utf-8');
-        await fs.writeFile(join(sitePagesDir, 'llms.txt.ts'), llmsTxtContent);
+        await fs.writeFile(join(sitePagesDir, 'llms.txt.ts'), prerenderPara(llmsTxtContent));
         console.log(`📄 Copied llms.txt.ts to ${siteId}/pages/`);
     } catch (llmsTxtErr) {
         console.error(`⚠️  Warning: Could not copy llms.txt.ts to ${siteId}/pages/:`, llmsTxtErr);

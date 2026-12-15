@@ -78,6 +78,8 @@ Abra `public/site-isca/<slug>/logo.png` com Read, confirme que é o logo certo, 
 `"logo": "logo.png"` e tire as cores dele. Sem logo (ou em dúvida): omita o campo e escolha uma paleta
 adequada ao ramo. `marca` e `marcaEscura` precisam ser escuras (texto branco por cima).
 O fundo do logo (claro ou escuro) é ajustado sozinho pelo template.
+Sem logo, mas com "Foto do dentista (arquivo)" no prompt: use a foto como logo
+(`node isca.mjs logo <slug> "<arquivo da foto>"`) e confira com Read que ficou legível.
 
 ## 4. Textos (`dados.json`)
 
@@ -162,7 +164,7 @@ subtítulo do hero) e acrescente os dados confirmados.
 - `profissional.nome` e `profissional.cro` (só números): preencha apenas se vieram no prompt ou de
   fonte que confira cidade e telefone, e anote em `fontes.md`. Na dúvida, omita. Nunca invente CRO.
   Sem eles a prévia funciona; o `promover` os exige.
-- `profissional.foto`: só se a pessoa enviou a foto (retrato 4:5, mínimo 600x750, em
+- `profissional.foto`: só se a pessoa enviou a foto (ou o prompt traz "Foto do dentista (arquivo)") (retrato 4:5, mínimo 600x750, em
   `public/site-isca/<slug>/`). Sem ela o site mostra as iniciais. Nunca use foto de banco ou da web.
 - Hero, cores: não rode `foto <slug> hero` e não troque as cores, a menos que o prompt peça ou haja logo.
 - Tratamentos: os 6 de `templates/dentista/tratamentos.json` → `padrao` já vêm. Itens de

@@ -16,5 +16,5 @@ const { negocio, profissional } = dados;
     <p>{negocio.categoria} em {negocio.cidade} - {negocio.uf}</p>
     <p class="mt-3"><a href={`/${slug}/privacidade/`} class="underline">Privacidade</a></p>
     <p class="mt-3">Prévia de demonstração, ainda não é o site oficial.</p>
-    <CtaAssinar slug={slug} />
+    <CtaAssinar slug={slug} nome={negocio.nome} />
 </footer>

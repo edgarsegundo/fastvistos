@@ -28,6 +28,19 @@ sem apresentar plano (o plano é só para o lote).
 7. Resposta curta, nesta ordem: **link clicável** (o público, se publicou, e o local), telefone para
    a ligação e no máximo 3 pontos a conferir.
 
+### Cor padrão pelo gênero do dentista
+Só vale quando o usuário indicar (por exemplo "dentista mulher", "Dra.", "ele"); sem indicação, não
+presuma pelo nome e mantenha a paleta sorteada pelo `criar`.
+- **Mulher:** use a paleta rosa `#b8326b`, que já está em `templates/dentista/paletas.json`. Copie os
+  5 valores dela para `cores` em `dados.json`: `marca` `#b8326b`, `marcaEscura` `#8a1f4c`, `destaque`
+  `#ffc2d4`, `textoDestaque` `#4a0c25`, `titulo` `#6a1a3d`.
+- **Homem:** use a paleta azul `#2b4c9b` (`marcaEscura` `#1a2f63`, `destaque` `#9cc9ff`,
+  `textoDestaque` `#0c1e44`, `titulo` `#17295a`).
+- Em ambos os casos o texto do site usa o gênero indicado ("Dra." / "Dr.", "sua dentista" / "seu
+  dentista"), sem inventar o nome.
+- **Logo com cor vence:** havendo logo colorido, as cores saem dele (seção abaixo) e o gênero só
+  decide se não houver logo ou se o logo for preto, branco ou cinza.
+
 ### Com logo
 - `node isca.mjs logo <slug> "<arquivo>"`, abra o `logo.png` gerado para conferir e preencha
   `negocio.logo: "logo.png"`. Se o anexo não tiver um caminho de arquivo acessível, peça o caminho.
@@ -36,6 +49,23 @@ sem apresentar plano (o plano é só para o lote).
   `titulo` são tons mais escuros dela; `destaque` é um tom claro que combine e `textoDestaque` é
   escuro, para ler sobre o `destaque`.
 - Logo sem cor (preto, branco ou cinza): mantenha a paleta sorteada e avise.
+
+### Logo que é avatar (foto de perfil redonda ou quadrada)
+Se a imagem for um avatar (quadrada ou já redonda, com o símbolo ou foto centralizado, sem texto
+largo), mostre-o **dentro de um círculo**. Em vez de `node isca.mjs logo`, gere o `logo.png`
+quadrado, recortado em círculo e com cantos transparentes (rode da raiz do repositório):
+
+```bash
+node -e "
+const sharp=require('sharp');const [o,d]=process.argv.slice(1);
+sharp(o).rotate().resize(256,256,{fit:'cover'})
+ .composite([{input:Buffer.from('<svg width=\"256\" height=\"256\"><circle cx=\"128\" cy=\"128\" r=\"128\"/></svg>'),blend:'dest-in'}])
+ .png().toFile(d).then(()=>console.log('ok'))" "<arquivo>" public/site-isca/<slug>/logo.png
+```
+
+Abra o resultado para conferir (rosto ou símbolo não pode ficar cortado; senão use `fit:'contain'` com
+fundo branco) e preencha `negocio.logo: "logo.png"`. Cores: mesma regra de "Com logo". Logo
+horizontal, com nome da marca escrito, continua sem círculo.
 
 ### Sem logo
 Nem sempre haverá. Não procure logo na web nem peça um: omita `negocio.logo` e mantenha as cores

@@ -325,20 +325,20 @@ def pesquisar(db, e):
                 return
 
 
-def escolher_logo():
-    """Devolve o caminho da imagem, ou "" para criar sem logo."""
+def escolher_logo(titulo="Achou o logo?", rotulo="o logo"):
+    """Devolve o caminho da imagem, ou "" para criar sem ela."""
     imagens = [f for f in (Path.home() / "Downloads").glob("*")
                if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".svg")]
     ultima = max(imagens, key=lambda f: f.stat().st_mtime, default=None)
-    opcoes = ["Sem logo", "Escolher o arquivo numa janela"]
+    opcoes = ["Não tenho", "Escolher o arquivo numa janela"]
     if ultima:
         opcoes.append(f"Usar a última imagem baixada: {ultima.name}")
-    i = escolher("Achou o logo? (Enter = sem logo)", opcoes)
+    i = escolher(f"{titulo} (Enter = não tenho)", opcoes)
     if i == 2:
         return str(ultima)
     if i == 1:  # janela do próprio macOS; cancelar volta vazio
         janela = subprocess.run(
-            ["osascript", "-e", 'POSIX path of (choose file with prompt "Escolha o logo")'],
+            ["osascript", "-e", f'POSIX path of (choose file with prompt "Escolha {rotulo}")'],
             capture_output=True, text=True)
         return janela.stdout.strip()
     return ""
@@ -349,6 +349,11 @@ def pedir_site(e):
     logo = escolher_logo()
     if logo:
         texto += f"\nLogo (arquivo): {logo}"
+    foto = escolher_logo("Tem a foto (avatar) do dentista?", "a foto do dentista")
+    if foto:
+        texto += f"\nFoto do dentista (arquivo): {foto}"
+        if not logo:
+            texto += "\nSem logo: use a foto do dentista como logo."
     notas = input("Alguma observação para o site? (Enter = nenhuma): ").strip()
     if notas:
         texto += f"\nObservações: {notas}"

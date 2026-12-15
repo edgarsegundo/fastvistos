@@ -146,7 +146,7 @@ function siteConfig({ id, dominio, businessId, dados, imagem, email }) {
     },
     analytics: { gtmId: '' },
     verification: { googleSiteVerification: '' },
-    features: { blog: true },
+    features: { blog: true, blogArticles: true },
   };
   const texto = JSON.stringify(config, null, 4).replace(/^(\s*)"([A-Za-z_]\w*)":/gm, '$1$2:');
   return `// Gerado por "isca.mjs promover". Pode editar.\nexport const siteConfig = ${texto};\n`;
@@ -614,7 +614,6 @@ Nada foi feito. Para executar, repita com --sim (com o túnel do banco aberto: s
   }
   if (!feito.conteudo) {
     rodar('sync-blog.js', id);
-    rodar('core/generate-blog-content.js', id, '--full');
     rodar('generate-responsive-images.js', id);
     marcar('conteudo');
     console.log('✅ Blog padrão sincronizado.');

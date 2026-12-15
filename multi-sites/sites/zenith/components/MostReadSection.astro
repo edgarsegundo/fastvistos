@@ -6,6 +6,7 @@
  */
 import { BlogService } from '../lib/blog-service.ts';
 import { siteConfig } from '../site-config.ts';
+import { blogImageUrl, blogImageSrcset } from '../lib/utils.ts';
 
 const [verticalArticle, mostReadArticles] = await Promise.all([
   BlogService.getArticleWithVerticalImage(),
@@ -38,9 +39,12 @@ const filteredArticles = verticalArticle
               <img
                 src={
                   verticalArticle.image_vertical
-                    ? `/assets/images/blog/${verticalArticle.image_vertical.replace(/^.*\//, '')}`
+                    ? blogImageUrl(verticalArticle.image_vertical, 640)
                     : 'https://via.placeholder.com/600x400'
                 }
+                srcset={verticalArticle.image_vertical ? blogImageSrcset(verticalArticle.image_vertical) : undefined}
+                sizes="(max-width: 1023px) 100vw, 400px"
+                loading="lazy"
                 alt={verticalArticle.title}
                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
@@ -66,7 +70,7 @@ const filteredArticles = verticalArticle
                 <img
                   src={
                     article.image
-                      ? `/assets/images/blog/${article.image.replace(/^.*\//, '')}`
+                      ? blogImageUrl(article.image, 320)
                       : 'https://via.placeholder.com/200x140'
                   }
                   alt={article.title}
@@ -106,7 +110,7 @@ const filteredArticles = verticalArticle
               <img
                 src={
                   article.image
-                    ? `/assets/images/blog/${article.image.replace(/^.*\//, '')}`
+                    ? blogImageUrl(article.image, 320)
                     : 'https://via.placeholder.com/200x140'
                 }
                 alt={article.title}

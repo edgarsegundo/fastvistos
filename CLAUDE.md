@@ -4,7 +4,7 @@
 Monorepo Astro **multi-site**: um único repo gera vários sites estáticos (um build por `SITE_ID`), com SEO/JSON-LD como prioridade. Sites em `multi-sites/sites/`: fastvistos, centraldevistos, revistadoturismo, zenith, zapsim, flyfred, criacurriculo, emprego, contratar, ea, site-isca (especial, ver seção Site-isca).
 
 ## Stack
-- Node 22 (`.nvmrc`), Astro 5 + MDX, Tailwind 4 (via `@tailwindcss/vite`), Prettier (+ plugin astro).
+- Node 22 (`.nvmrc`), Astro 5 + MDX (`@astrojs/node` 9.4.4 fixo: a 9.5 sobe o Astro para 5.18), Tailwind 4 (via `@tailwindcss/vite`), Prettier (+ plugin astro).
 - Prisma + better-sqlite3, Express (`app/`, `multi-sites/core/msitesapp/`), OpenAI e Pexels para conteúdo/imagens.
 - Deploy em VPS (nginx + rsync + PM2). Dados dinâmicos de emprego/blog vêm de um backend Django (ver `fetch-emprego-seo.js`, `sync-blog.js`).
 
@@ -12,21 +12,31 @@ Monorepo Astro **multi-site**: um único repo gera vários sites estáticos (um 
 Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 - `npm run dev:<site>` / `npm run dev:watch:<site>` (com auto-sync do blog)
 - `npm run build:<site>` → saída em `dist/<site>/`; `npm run preview:<site>`
-- `npm run download-images:<site>`; `node generate-responsive-images.js <site>`
+- `npm run download-images:<site>`; `node generate-responsive-images.js <site> [--arquivo x.jpg]` (blog: só WebP em 320/640/1280, sem ampliar, nome `<base>-<largura>.webp`; helpers `blogImageUrl`/`blogImageSrcset` em `multi-sites/core/lib/utils.ts`); `node scripts/limpar-imagens-antigas.mjs <site> [--apagar]` remove o formato antigo (`-<n>-<1|2>x.*`)
 - `node create-site.js` cria um site novo (depois adicione os scripts dev/build/preview ao package.json no mesmo padrão)
 - `npm run format:check` / `npm run format`
-- Publicar: `./publish-from-local.sh <site>` (fluxo completo); `node deploy-site.js <site>` só faz rsync do `dist/`.
+- Publicar: `./publish-from-local.sh <site>` (fluxo completo); `node deploy-site.js <site>` só faz rsync do `dist/<site>/client` (ou do `dist/<site>` em build estático). Um artigo só: `node scripts/publicar-artigo.mjs <site> <slug>` (ver Arquitetura → Blog).
 - Banco remoto: abra o túnel `ssh -N fv-db` (porta 3307) antes de trabalhar; `.vscode/tasks.json` faz isso ao abrir o projeto.
 
 ## Arquitetura
 - `astro.config.mjs`: `SITE_ID` (padrão `fastvistos`) define `srcDir=multi-sites/sites/<id>`, `publicDir=public/<id>`, `outDir=dist/<id>`. Sem `SITE_ID`, você builda o site errado.
-- `multi-sites/sites/<id>/`: `pages/`, `components/`, `layouts/`, `content/`, `site-config.ts` (domínio, nome; lido pelo astro.config).
+- `multi-sites/sites/<id>/`: `pages/`, `components/`, `layouts/`, `site-config.ts` (domínio, nome; lido pelo astro.config).
 - `multi-sites/core/`: componentes/layouts/libs compartilhados (SEO, OpenGraph, JSON-LD em `components/ld+json/`). Mudou o core → afeta todos os sites.
-- `sync-blog.js` roda antes de dev/build e traz os artigos para `content/blog/` de cada site.
+- `sync-blog.js` roda antes de dev/build e copia as páginas/componentes/libs do core para cada site. As páginas de artigo (`pages/blog/[...slug].astro`, só em site com `features.blogArticles: true` no `site-config.ts`: fastvistos, centraldevistos, emprego, ea, revistadoturismo e todo site-isca promovido) saem direto do banco via `core/lib/article-entry.ts` (`entryFromArticle`: mesmos campos do antigo frontmatter dos `.md`). Não existem mais `.md` de blog, coleção `content` nem `generate-blog-content.js`: artigo novo é só banco. Site novo com artigos próprios precisa de `blogArticles: true`; sem a flag a página não gera nada (zapsim divide o business_id com o fastvistos).
 - `scripts/emprego-*.sh`: rebuild semanal do emprego na VPS (+ IndexNow), pois `/candidatos/` e `/cidades/` dependem de dados do Django.
 - `docs/` e `specs/`: documentação; comece por `docs/⭐ README-multi-site.md` e `docs/⭐ README-multi-site-starting-a-new-site.md`.
 - Estilos/Tailwind: `docs/⭐ README-css-tailwind-no-projeto.md`.
 - `site-isca/`: documentos da linha de sites-isca (`plano.md`, `listas-blocos.md`).
+
+### Blog: do banco ao ar (sem rebuild por artigo)
+- Fonte única: o banco (`blog_article`). Não há mais `.md`, coleção `content` nem `generate-blog-content.js`; artigo novo é só banco.
+- Blog sob demanda (`RENDER_MODE=1`): `client/` estático + `server/` Astro que renderiza uma página por vez; `scripts/render-pages.mjs`, `ecosystem.render.config.cjs` e `core/render-config.mjs`. Renderize para dentro do `client/` ANTES do deploy (rsync `--delete`). Roteiro e regras em `docs/render-sob-demanda.md`.
+- Publicar UM artigo sem rebuild: `node scripts/publicar-artigo.mjs <site> <slug>` (imagem só dele, páginas afetadas, `sitemap-blog.xml`; despublica se removido) e `scripts/publicar-vencidos.mjs <site>` (agendados). O msitesapp expõe `POST /render-article {site_id,slug}` e `POST /render-due {site_id}` (API key; um por site por vez). Em RENDER_MODE o blog tem sitemap próprio (`core/sitemap-blog.mjs`, ligado por `customSitemaps`); o `/blog/` segue no sitemap-0.
+- Conferência: `node scripts/comparar-build.mjs <pastaA> <pastaB> [--so-ld]` compara o HTML/JSON-LD das páginas de blog de dois builds (ex.: build estático × `render-pages`).
+- Publicação completa (layout/CSS mudou): `publish-from-vps-v2.sh <site>` → download das imagens → build (`RENDER_MODE=1` se há `pm2 render-<site>`, senão estático) → `render-pages --todas` dentro de `dist/<site>/client` → `deploy-site.js` (recusa deploy sem o `client/` renderizado) → sync de imagens. O `msitesapp` chama este script em `POST /execute-publish-script`.
+- Em RENDER_MODE o `sitemap-index` lista o `sitemap-blog.xml` (`core/sitemap-blog.mjs`, gerado do banco com `lastmod`); o `/blog/` segue no `sitemap-0`.
+- Renderizadores (PM2, `127.0.0.1`): fastvistos 4100, centraldevistos 4101, emprego 4102, ea 4103 (`core/render-config.mjs`). Site novo com blog em RENDER_MODE entra aí e em `ecosystem.render.config.cjs`.
+- Imagens do blog: 3 WebP por imagem (320/640/1280) em `assets/images/blog/resized/`; a página do artigo, relacionados e "mais lidos" usam `srcset` dessas; `og:image` e JSON-LD continuam com o original. Limpeza das versões antigas: `scripts/limpar-imagens-antigas.mjs <site> [--apagar]`.
 
 ## Site-isca
 Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_ID` (`site-isca`) para todas as empresas. Plano e etapas em `site-isca/plano.md`.
@@ -37,7 +47,7 @@ Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_
 - `dentista` (um só profissional): `base.json`, `paletas.json`, `tratamentos.json` e `heros/` (cor e hero sorteados pelo slug; qualquer jpg/png/webp na pasta entra). Sem foto mostra iniciais; "Sua foto aqui" (`data-previa`) sai no `promover`, que exige `profissional.nome` e `profissional.cro` (`PARA_PROMOVER` no schema). Textos sem promessa de resultado ou preço (publicidade regulada pelo CFO). Os artigos de `exemplo/blog/` são o banco usado em toda isca; o `promover` avisa se continuarem iguais (conteúdo duplicado) e troca `BlogHome.astro` por um que lê os 3 mais recentes do banco.
 - CSS de template vai para todas as empresas (rota única): escope sob a classe do template (`.ea`, `.dentista`).
 - "Personalize seu site" (só `dentista`): foto, cor e hero ficam no navegador do visitante; ao salvar vão para `ferramentas/receber.mjs` (sem dependências; no VPS em container; o `dev` sobe um local na 3911). Nada salvo volta a ser exibido. `node isca.mjs escolhas <slug> [--aplicar] [--local]` traz e aplica; `remover` apaga; `promover` retira o painel. `vendasWhatsapp` no `site-config.ts` liga o botão de contato (botão, não link: a verificação recusa telefone diferente do da empresa).
-- Assinatura: o `dentista` convida a assinar (`CtaAssinar.astro` no rodapé e botão no painel) levando a `/assinar/?site=<slug>` (`assinaturaUrl` no `site-config.ts`; vazio esconde; `ISCA_ASSINAR_URL` troca em local). No clique, o link leva `&cor=<hex>` (cor na tela) e a página de assinatura usa-a como tema. `promover` remove; `assinar` é slug reservado e o único link fora de `/<slug>/` que a verificação aceita. A página (planos, Pix estático, avisos no Discord) é o app `assinaturas` do repo `microservicesadm`, com baixa manual no admin; fluxo e depuração em `site-isca/pagamento.md`, deploy em `site-isca/servidor.md`.
+- Assinatura: o `dentista` convida a assinar (`CtaAssinar.astro` no rodapé e botão no painel) levando a `/assinar/?site=<slug>` (`assinaturaUrl` no `site-config.ts`; vazio esconde; `ISCA_ASSINAR_URL` troca em local). O link leva `&empresa=<nome>` (título da página) e, no clique, `&cor=<hex>` (cor na tela, usada como tema). `promover` remove; `assinar` é slug reservado e o único link fora de `/<slug>/` que a verificação aceita. A página (planos, Pix estático, avisos no Discord) é o app `assinaturas` do repo `microservicesadm`, com baixa manual no admin; fluxo e depuração em `site-isca/pagamento.md`, deploy em `site-isca/servidor.md`.
 - O mapa busca por coordenadas ou endereço, nunca pelo nome (o Google listaria concorrentes).
 - Sempre `noindex`, sem sitemap, sem `aggregateRating`, formulário apenas de demonstração.
 - Tailwind usa `source(none)` + `@source`: classes só em `comum/`, `templates/` e `pages/`.
@@ -70,11 +80,17 @@ Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_
 
 ## Armadilhas
 - `.env` não é versionado (use `.env.example`/`.env.template`). Nunca commite segredos.
-- `multi-sites/sites/*/content/blog/` é gerado e está no `.gitignore`; não edite à mão nem versione.
 - `multi-sites.config.mjs` está vazio e `generate-site-registry` não existe; docs/READMEs antigos citam isso, além de `conceptvistos`, `vibecode` e `publish-from-remote.sh` (obsoletos).
 - `npm test` aponta para `test-blog-service.js` na raiz, mas o arquivo está em `test/`; não há suíte de testes confiável.
 - `lixo/`, `docs/*trash*`, `*temp*` e `*.deprecated.astro` são legado; não use como referência.
 - `dist/` e `.astro/` são artefatos de build.
+- Páginas de blog, `llms.txt` e imagens do blog: edite SEMPRE em `multi-sites/core/`; o `sync-blog.js` sobrescreve as cópias de cada site em todo build.
+- `export const prerender` nas páginas de blog tem de ser literal (o `sync-blog` troca o valor por site); `import.meta.env` ali não funciona.
+- O `rsync --delete` do deploy apaga o que não está em `dist/<site>/client`: nunca renderize páginas só no `/var/www` e depois rode um deploy; `client/` e `server/` precisam sair do mesmo build (hashes de `_astro/`).
+- `features.blogArticles` é obrigatório para o site gerar `/blog/<slug>/` (zapsim divide o `business_id` com o fastvistos e fica sem). Site com artigos no banco e sem a flag perde o blog no próximo build.
+- Após cada build, `git checkout -- multi-sites/sites/<site>/lib/updatable-editor.js` (o `postbuild-updatable.js` o esvazia).
+- Slugs podem ter acento; qualquer validação de slug deve aceitar letras Unicode.
+- Slug alterado: a pasta do slug antigo fica em `/var/www/<site>/blog/` até o próximo build completo.
 
 ## Como trabalhar aqui
 - Antes de codar: leia o CLAUDE.md, planeje em poucos passos e só então implemente. Em tarefas grandes, proponha o plano antes.

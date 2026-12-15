@@ -27,7 +27,7 @@ const fontes = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@
         <slot />
         <Rodape dados={dados} slug={slug} />
         {celular && <Whatsapp link={link} />}
-        <Personalizar slug={slug} />
+        <Personalizar slug={slug} nome={dados.negocio.nome} />
     </div>
 </Layout>
 

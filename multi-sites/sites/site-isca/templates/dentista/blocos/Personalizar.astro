@@ -4,7 +4,7 @@
 import { siteConfig } from '../../../site-config';
 import paletas from '../paletas.json';
 
-const { slug } = Astro.props as { slug: string };
+const { slug, nome } = Astro.props as { slug: string; nome: string };
 const arquivos = import.meta.glob('../heros/*.{webp,jpg,jpeg,png,JPG,JPEG,PNG}', {
     eager: true,
     query: '?url',
@@ -51,7 +51,7 @@ const config = { slug, paletas, heros, porta, vendas: siteConfig.vendasWhatsapp 
             <p class="font-bold">Quer mudar mais coisas?</p>
             <p class="mt-1">Na assinatura, ajustamos para você: textos, tratamentos, fotos do consultório, logo e novas seções. Seu site também ganha endereço próprio e pode ser encontrado no Google.</p>
             {assinar && (
-                <a data-assinar href={`${assinar}?site=${slug}`} class="mt-3 block rounded-full border-2 border-gray-900 bg-white px-4 py-2.5 text-center font-bold">Colocar meu site no ar</a>
+                <a data-assinar href={`${assinar}?site=${slug}&empresa=${encodeURIComponent(nome)}`} class="mt-3 block rounded-full border-2 border-gray-900 bg-white px-4 py-2.5 text-center font-bold">Colocar meu site no ar</a>
             )}
         </div>
         <p class="mt-3 text-xs text-gray-500">Ao salvar ou seguir para a assinatura, a foto e as escolhas são enviadas para prepararmos o seu site.</p>

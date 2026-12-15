@@ -2,6 +2,7 @@
 import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
+import { processarPastaBlog } from './core/responsive-images.mjs';
 
 export class ResponsiveImageProcessor {
     constructor({
@@ -114,6 +115,8 @@ export class ResponsiveImageProcessor {
 // CLI argument (optional usage)
 const args = process.argv.slice(2);
 const siteId = args[0] ?? null;
+const iArq = args.indexOf('--arquivo');
+const arquivo = iArq >= 0 ? args[iArq + 1] : null; // só esta imagem do blog (pula a tarefa base)
 
 // ----------------------------------------
 // MASTER TASK LIST (ADD AS MANY AS YOU WANT)
@@ -129,22 +132,23 @@ const tasks = [
         types: ['webp', 'jpeg'],
     },
 
-    {
-      id: "task-blog-images",
-      inputDir: `public/${siteId}/assets/images/blog`,
-      outputDir: `public/${siteId}/assets/images/blog/resized`,
-      jsonOutput: `multi-sites/sites/${siteId}/generated-blog-image-map.json`,
-      breakpoints: [1216, 608, 320],
-      scales: [1, 2],
-      types: ["jpeg", "webp"],
-    },
 ];
 
 // ----------------------------------------
 // RUN ALL TASKS IN SEQUENCE
 // ----------------------------------------
 (async () => {
+    // Blog: só WebP em 320/640/1280, sem ampliar (core/responsive-images.mjs). `--arquivo x.jpg` processa só ela.
+    const blogIn = `public/${siteId}/assets/images/blog`;
+    const r = await processarPastaBlog(blogIn, `${blogIn}/resized`, { arquivo });
+    console.log(`🖼️  Blog: ${r.imagens} imagem(ns), ${r.escritas} arquivo(s) gerado(s).`);
+    if (arquivo) return;
+
     for (const t of tasks) {
+        if (!fs.existsSync(t.inputDir)) {
+            console.log(`⏭️  ${t.id}: pasta ${t.inputDir} não existe, pulando.`);
+            continue;
+        }
         console.log(`\n🚀 Running ${t.id}...`);
 
         const processor = new ResponsiveImageProcessor({

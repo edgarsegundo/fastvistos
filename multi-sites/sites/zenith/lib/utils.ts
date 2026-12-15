@@ -9,6 +9,28 @@ export function estimateReadingTime(wordCount: number, wordsPerMinute: number = 
     return Math.max(1, Math.round(wordCount / wordsPerMinute));
 }
 
+/** Larguras geradas para cada imagem do blog (generate-responsive-images.js → core/responsive-images.mjs). */
+export const BLOG_IMG_WIDTHS = [320, 640, 1280];
+
+/** Nome da imagem sem pasta nem extensão (a base dos arquivos redimensionados). */
+export function blogImageBase(image?: string | null): string {
+    if (!image || typeof image !== 'string') return '';
+    return image.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
+}
+
+/** URL de uma versão redimensionada (WebP), ex.: /assets/images/blog/resized/capa-640.webp. */
+export function blogImageUrl(image: string | null | undefined, width = 640): string {
+    const base = blogImageBase(image);
+    return base ? `/assets/images/blog/resized/${base}-${width}.webp` : '';
+}
+
+/** srcset WebP com as 3 larguras. Vazio se não há imagem. */
+export function blogImageSrcset(image?: string | null): string {
+    const base = blogImageBase(image);
+    if (!base) return '';
+    return BLOG_IMG_WIDTHS.map((w) => `/assets/images/blog/resized/${base}-${w}.webp ${w}w`).join(', ');
+}
+
 // export function normalizeAssetsUrlBase(assetsUrlBase: string): string {
 //     let base = assetsUrlBase.replace(/\/$/, '');
 //     return base.startsWith('http') ? base : `https://${base}`;
