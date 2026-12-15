@@ -82,8 +82,8 @@ menu_local() {
     item 2 "Publicar UM artigo                 (alias: pubart)" "Só mudou conteúdo no banco. Renderiza só esse artigo (segundos, sem rebuild)."
     item 3 "Publicar artigos agendados vencidos" "Publica o que estava agendado e já passou da hora."
     section "🛠  DESENVOLVER"
-    item 4 "Abrir o site local (dev)" "Sincroniza o blog e sobe o Astro. Precisa do túnel do banco (opção 6 mostra/religa)."
-    item 5 "Preparar imagens + dev:watch        (alias: pubpre)" "Gera imagens responsivas, baixa, sincroniza na VPS e sobe o dev com auto-sync."
+    item 4 "Abrir o site local (dev)" "USE NO DIA A DIA: mexer em layout, CSS ou componente e ver na hora. Só local, não toca na produção."
+    item 5 "Dev com imagens novas             (alias: pubpre)" "USE QUANDO criou/editou artigo com imagem nova. ⚠ também ENVIA as imagens para a VPS (escreve em produção)."
     item 6 "Túnel do banco: ver estado / religar" "O VS Code já abre ao entrar no projeto; use se cair (Broken pipe). Religa em segundo plano."
     item 7 "Checar formatação (Prettier)" "Roda npm run format:check."
     section "🔎 CONFERIR PRODUÇÃO"
@@ -126,6 +126,13 @@ menu_local() {
 }
 
 cola_local() {
+  echo
+  echo "  ${B}Ver o site na minha máquina (dev):${R}"
+  echo "   ${G}4${R}  → só quero VER uma mudança de layout/código. Rápido, seguro, só local."
+  echo "   ${G}5${R}  → acabei de criar/editar ${B}artigo com imagem nova${R} e quero ver com as imagens."
+  echo "       Faz: gera imagens → baixa → ${Y}envia imagens para a VPS${R} → sobe o dev com auto-sync."
+  echo "       ${D}Não é só local: o passo da VPS escreve em produção. Hoje o pub/pubart já fazem isso${R}"
+  echo "       ${D}na VPS, então o 5 só vale para VER localmente antes de publicar.${R}"
   echo
   echo "  ${B}Qual usar?${R}"
   echo "   ${G}pubart${R}  → escrevi/editei um ${B}artigo${R} (está no banco). Não mexe em código."
