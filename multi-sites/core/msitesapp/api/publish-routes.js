@@ -371,5 +371,40 @@ export default (BlogService) => {
     await rodarScript(res, 'render-due', site_id, ['scripts/publicar-vencidos.mjs', site_id]);
   });
 
+  // Pré-visualização fiel: roda o MESMO pipeline da página do blog (scripts/preview-markdown.mjs) sobre o markdown enviado
+  // e devolve o HTML do corpo. Usado pelo editor do microservicesadm. Não grava nada; ContentBlock/RelatedArticle leem o banco.
+  router.post('/preview-markdown', apiKeyAuth, async (req, res) => {
+    const { site_id, markdown } = req.body || {};
+    if (!SITE_RE.test(site_id || '') || typeof markdown !== 'string' || markdown.length > 500_000) {
+      return res.status(400).json({ success: false, error: 'site_id e markdown (até 500 mil caracteres) são obrigatórios.' });
+    }
+    try {
+      const { spawn } = await import('child_process');
+      const { code, stdout, stderr } = await new Promise((resolve, reject) => {
+        const child = spawn('node', ['--import', 'tsx', 'scripts/preview-markdown.mjs', site_id], {
+          cwd: REPO_DIR, env: process.env, stdio: ['pipe', 'pipe', 'pipe'],
+        });
+        let out = '';
+        let err = '';
+        child.stdout.on('data', (c) => { out += c.toString(); });
+        child.stderr.on('data', (c) => { err = (err + c.toString()).slice(-4_000); });
+        const timer = setTimeout(() => child.kill('SIGKILL'), 30 * 1000);
+        child.on('error', reject);
+        child.on('close', (c) => { clearTimeout(timer); resolve({ code: c, stdout: out, stderr: err }); });
+        child.stdin.on('error', () => {}); // processo pode morrer antes de ler tudo
+        child.stdin.end(markdown);
+      });
+      if (code !== 0) {
+        console.error(`[preview-markdown] site_id=${site_id} saiu com código ${code}\n${stderr}`);
+        return res.status(500).json({ success: false, error: `preview saiu com código ${code}`, stderr: stderr.slice(-1000) });
+      }
+      const resultado = JSON.parse(stdout.trim().split('\n').pop());
+      res.status(200).json({ success: true, html: resultado.html });
+    } catch (error) {
+      console.error('[preview-markdown] falhou:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
   return router;
 };
