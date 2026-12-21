@@ -24,7 +24,7 @@
 
 /* Reading Experience Enhancements */
 .blog-content {
-    max-width: 750px;
+    max-width: 100%; /* a largura (800px) vem da coluna do artigo: título, subtítulo, capa e texto têm a mesma */
     /* margin: 0 auto;
     padding: 0 1rem; */
 }
