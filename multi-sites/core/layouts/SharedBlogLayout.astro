@@ -20,6 +20,7 @@ import AnalyticsBody from '../components/AnalyticsBody.astro';
 import BlogPageHeader from '../components/BlogPageHeader.astro';
 import BlogPageFooter from '../components/BlogPageFooter.astro';
 import FaleCom from '../components/FaleCom.astro';
+import WhatsAppDrawer from '../components/WhatsAppDrawer.astro';
 
 // Use full language tag (pt-BR) or just language (pt) based on site config
 const lang = siteConfig.site.language || siteConfig.site.locale || 'pt-BR';
@@ -108,5 +109,6 @@ const {
         <!-- Footer -->
         <BlogPageFooter />
         <FaleCom /> 
+        <WhatsAppDrawer phone={siteConfig.site?.whatsapp?.telephone} />
     </body>
 </html><script src="../lib/updatable-editor.js"></script>

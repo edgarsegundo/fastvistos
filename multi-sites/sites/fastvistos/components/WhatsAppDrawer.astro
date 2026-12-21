@@ -1,0 +1,235 @@
+---
+/**
+ * Gaveta do WhatsApp: uma aba vertical fixa na borda direita, no meio da tela. Ao clicar, abre uma gaveta com um convite
+ * e atalhos por assunto; cada atalho abre o WhatsApp já com a mensagem escrita.
+ *
+ * Sem `phone`, não renderiza nada (site sem WhatsApp configurado não ganha botão).
+ * Props (todas opcionais, menos o telefone): phone (só dígitos, com DDI), label, title, text, topics, siteName.
+ */
+interface Topic { label: string; message: string }
+interface Props {
+    phone?: string;
+    label?: string;
+    title?: string;
+    text?: string;
+    topics?: Topic[];
+}
+
+const {
+    phone: rawPhone,
+    label = 'Fale no WhatsApp',
+    title = 'Fale com um especialista',
+    text = 'Escolha o assunto e abra a conversa já com a mensagem pronta.',
+    topics = [
+        { label: 'Tirar uma dúvida', message: 'Olá! Tenho uma dúvida e gostaria de falar com um especialista.' },
+        { label: 'Quero contratar o serviço', message: 'Olá! Quero saber como contratar o serviço.' },
+    ],
+} = Astro.props;
+
+const phone = String(rawPhone ?? '').replace(/\D/g, '');
+const link = (message: string) => `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+---
+
+{
+    phone && (
+        <aside class="wa-drawer" data-open="false" aria-label="Atendimento por WhatsApp">
+            <button type="button" class="wa-tab" aria-expanded="false" aria-controls="wa-panel">
+                <span class="wa-icon" aria-hidden="true">
+                    <svg viewBox="0 0 1792 1792" width="22" height="22" fill="currentColor"><path d="M1113 974q13 0 97.5 44t89.5 53q2 5 2 15 0 33-17 76-16 39-71 65.5t-102 26.5q-57 0-190-62-98-45-170-118t-148-185q-72-107-71-194v-8q3-91 74-158 24-22 52-22 6 0 18 1.5t19 1.5q19 0 26.5 6.5t15.5 27.5q8 20 33 88t25 75q0 21-34.5 57.5t-34.5 46.5q0 7 5 15 34 73 102 137 56 53 151 101 12 7 22 7 15 0 54-48.5t52-48.5zm-203 530q127 0 243.5-50t200.5-134 134-200.5 50-243.5-50-243.5-134-200.5-200.5-134-243.5-50-243.5 50-200.5 134-134 200.5-50 243.5q0 203 120 368l-79 233 242-77q158 104 345 104zm0-1382q153 0 292.5 60t240.5 161 161 240.5 60 292.5-60 292.5-161 240.5-240.5 161-292.5 60q-195 0-365-94l-417 134 136-405q-108-178-108-389 0-153 60-292.5t161-240.5 240.5-161 292.5-60z" /></svg>
+                </span>
+                <span class="wa-label">{label}</span>
+            </button>
+
+            <div class="wa-panel" id="wa-panel" inert>
+                <button type="button" class="wa-close" aria-label="Fechar">×</button>
+                <p class="wa-title">{title}</p>
+                <p class="wa-text">{text}</p>
+                <ul class="wa-topics">
+                    {topics.map((t) => (
+                        <li>
+                            <a
+                                href={link(t.message)}
+                                target="_blank"
+                                rel="noopener"
+                                class="cta-whatsapp wa-topic"
+                                data-cta-tipo="gaveta_lateral"
+                            >
+                                <span>{t.label}</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </aside>
+    )
+}
+
+<style>
+    .wa-drawer {
+        --wa-w: min(18.5rem, calc(100vw - 3.5rem));
+        position: fixed;
+        top: 50%;
+        right: 0;
+        z-index: 9998;
+        display: flex;
+        align-items: stretch;
+        transform: translate(var(--wa-w), -50%);
+        transition: transform 0.32s cubic-bezier(0.22, 0.8, 0.3, 1);
+    }
+    .wa-drawer[data-open='true'] {
+        transform: translate(0, -50%);
+    }
+
+    /* Aba vertical: o texto lê de baixo para cima, como a lombada de um livro */
+    .wa-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.9rem 0.55rem;
+        border: 0;
+        border-radius: 1rem 0 0 1rem;
+        background: linear-gradient(160deg, #2bd46b 0%, #128c7e 100%);
+        color: #fff;
+        cursor: pointer;
+        box-shadow: -4px 6px 22px rgba(18, 140, 126, 0.35);
+        font: inherit;
+    }
+    .wa-tab:focus-visible,
+    .wa-close:focus-visible,
+    .wa-topic:focus-visible {
+        outline: 3px solid #0b3d91;
+        outline-offset: 2px;
+    }
+    .wa-label {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+    .wa-icon {
+        position: relative;
+        display: grid;
+        place-items: center;
+    }
+    /* Ponto de presença, discreto; só anima se o usuário não pediu menos movimento */
+    .wa-icon::after {
+        content: '';
+        position: absolute;
+        top: -3px;
+        right: -4px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 0 0 2px #128c7e;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .wa-drawer[data-open='false'] .wa-icon::after {
+            animation: wa-pulse 2.4s ease-out infinite;
+        }
+    }
+    @keyframes wa-pulse {
+        0% { box-shadow: 0 0 0 2px #128c7e, 0 0 0 2px rgba(255, 255, 255, 0.7); }
+        70% { box-shadow: 0 0 0 2px #128c7e, 0 0 0 9px rgba(255, 255, 255, 0); }
+        100% { box-shadow: 0 0 0 2px #128c7e, 0 0 0 9px rgba(255, 255, 255, 0); }
+    }
+
+    .wa-panel {
+        position: relative;
+        width: var(--wa-w);
+        box-sizing: border-box;
+        padding: 1.15rem 1.1rem 1.1rem;
+        background: #fff;
+        color: #1f2937;
+        border-left: 1px solid #e5e7eb;
+        box-shadow: -10px 8px 30px rgba(0, 0, 0, 0.18);
+        border-radius: 0 0 0 1rem;
+    }
+    .wa-close {
+        position: absolute;
+        top: 0.35rem;
+        right: 0.55rem;
+        border: 0;
+        background: none;
+        font-size: 1.5rem;
+        line-height: 1;
+        color: #6b7280;
+        cursor: pointer;
+    }
+    .wa-title {
+        margin: 0 1.5rem 0.25rem 0;
+        font-weight: 700;
+        font-size: 1.02rem;
+        color: #0f2c59;
+    }
+    .wa-text {
+        margin: 0 0 0.85rem;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        color: #4b5563;
+    }
+    .wa-topics {
+        display: grid;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .wa-topic {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.7rem 0.85rem;
+        border: 1px solid #d1fae5;
+        border-radius: 0.75rem;
+        background: #f0fdf4;
+        color: #065f46;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    }
+    .wa-topic:hover {
+        background: #dcfce7;
+        border-color: #86efac;
+        transform: translateX(-2px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .wa-drawer { transition: none; }
+        .wa-topic { transition: none; }
+    }
+    /* Impressão e telas muito baixas: sem a gaveta */
+    @media print { .wa-drawer { display: none; } }
+</style>
+
+<script>
+    document.querySelectorAll<HTMLElement>('.wa-drawer').forEach((root) => {
+        const tab = root.querySelector<HTMLButtonElement>('.wa-tab');
+        const panel = root.querySelector<HTMLElement>('.wa-panel');
+        const close = root.querySelector<HTMLButtonElement>('.wa-close');
+        if (!tab || !panel) return;
+
+        const setOpen = (open: boolean, focusTab = false) => {
+            root.dataset.open = String(open);
+            tab.setAttribute('aria-expanded', String(open));
+            if (open) panel.removeAttribute('inert');
+            else panel.setAttribute('inert', '');
+            if (!open && focusTab) tab.focus();
+        };
+
+        tab.addEventListener('click', () => setOpen(root.dataset.open !== 'true'));
+        close?.addEventListener('click', () => setOpen(false, true));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && root.dataset.open === 'true') setOpen(false, true);
+        });
+        // clicar fora fecha
+        document.addEventListener('click', (e) => {
+            if (root.dataset.open === 'true' && !root.contains(e.target as Node)) setOpen(false);
+        });
+    });
+</script>

@@ -135,6 +135,8 @@
     font-size: 1.125rem;
     line-height: 1.8;
     color: #374151;
+    text-align: justify;
+    hyphens: manual; /* listas: justificado, sem cortar palavras */
 }
 
 .blog-content ul li {
