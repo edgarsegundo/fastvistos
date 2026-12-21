@@ -1,5 +1,45 @@
 # Pitch: manter o site no ar (dentistas)
 
+## Escopo fechado
+
+**Dentro (plano Completo, R$ 29,90/mês, R$ 358,80 por ano em um Pix)**
+- Site profissional no ar, com hospedagem e proteção.
+- Preparado para o Google e para as IAs entenderem o consultório.
+- 5 artigos escritos por mim, aprovados pelo dentista antes de publicar.
+- Até 3 alterações pontuais por mês (textos, horários, fotos, cores). Na 1ª semana, à vontade.
+- Relatório mensal e QR code de avaliações.
+
+**Fora (diga já na venda):** anúncios pagos, redes sociais, fotos profissionais, páginas ou funções novas
+(orçamento), domínio próprio (à parte), garantia de posição ou de número de pacientes.
+
+## Fala para treinar (cerca de 90 segundos)
+
+> Dr(a). [nome], você viu a prévia que eu montei. Quero te explicar em um minuto por que vale a pena.
+>
+> Hoje, quem precisa de dentista procura no Google e, cada vez mais, pergunta para o ChatGPT. Quem
+> não tem um site bem feito quase não aparece, e quem aparece costuma ser quem tem as informações
+> organizadas.
+>
+> O que eu faço é colocar o seu site no ar e deixá-lo preparado para o Google e essas inteligências
+> artificiais entenderem o seu consultório: quem é você, onde fica, o que faz. Toda semana o site ganha
+> um artigo novo, respondendo dúvidas dos pacientes. É automático, e você só aprova antes de publicar.
+> Todo mês você pode me pedir até três ajustes, como trocar horário, foto ou texto, e recebe um
+> relatório de quantas vezes o consultório apareceu no Google.
+>
+> Agora a conta. O plano completo custa R$ 29,90 por mês, pagos uma vez por ano, R$ 358,80 num Pix só.
+> Me diz: quanto um paciente novo deixa no seu consultório? [pausa] Então com [dois ou três] pacientes
+> novos no ano, o site já se pagou. E ele continua trabalhando todos os dias.
+>
+> Não é garantia de paciente, ninguém pode prometer isso. É um trabalho constante, feito por mim, que
+> cresce com o tempo. E se você preferir só o site no ar, tenho uma opção mais simples, por R$ 10,99
+> por mês.
+>
+> Posso colocar no ar ainda esta semana?
+
+Regras: a pausa depois da pergunta é a parte mais importante; fale o preço depois da conta; o Básico
+só entra diante de "está caro"; ficha técnica, domínio e hospedagem só se ele perguntar. Evite "SEO",
+"schema" e "otimização": diga "aparecer no Google", "ser encontrado" e "ser indicado pelas IAs".
+
 ## Versão de 30 segundos (ligação)
 
 > "Dr(a). [nome], aqui é o Edgar. Montei uma prévia de site para o seu consultório. Posso mandar o
@@ -61,7 +101,7 @@ Objetivo da ligação: fazer a pessoa **abrir o link**. A venda vem depois.
 **Fechamento**
 > "São R$ 29,90 por mês, pagos uma vez por ano em um Pix só, R$ 358,80, com o site no ar em um
 > endereço nosso e um artigo por semana. Um domínio só seu, como seunome.com.br, é à parte. Na
-> primeira semana eu faço os pequenos ajustes sem custo; depois, se quiser algo novo, faço um
+> primeira semana os ajustes são à vontade; depois, até 3 alterações por mês, e se quiser algo novo, faço um
 > orçamento. Posso colocar no ar esta semana?"
 
 **Se disser que está caro** (plano Básico)
@@ -133,11 +173,11 @@ Console, sitemap): quem não é encontrado cancela.
 
 | | Básico | Completo |
 |---|---|---|
-| **Preço** | R$ 10,99/mês = R$ 131,88 por ano | R$ 29,90/mês = R$ 358,80 por ano (mensal R$ 39,90) |
+| **Preço** | R$ 10,99/mês = R$ 131,88 por ano | R$ 29,90/mês = R$ 358,80 por ano (sem plano mensal por enquanto) |
 | Site no ar em subdomínio nosso, monitorado, com cópia de segurança | sim | sim |
 | QR code de avaliação, link para a bio, mensagens prontas | sim | sim |
 | Suporte por WhatsApp | não, só FAQ | sim |
-| Alterações | pelo dentista, quando a função existir | você faz; pequenos ajustes na 1ª semana |
+| Alterações | pelo dentista, quando a função existir | você faz: até 3 por mês (ilimitado na 1ª semana) |
 | **1 artigo por semana**, automático, aprovado pelo dentista | não | sim |
 | Relatório mensal | não | sim (em breve) |
 | Trabalho para ser encontrado pelas IAs | não | sim |
@@ -160,7 +200,7 @@ mostrar com o selo "em breve".
 - **Nome:** Site completo
 - **Subtítulo:** Feito para trazer pacientes novos pelo Google
 - **Frase de valor (abaixo do preço, em destaque):** "Poucos pacientes novos no ano já pagam todo o investimento. O site e os artigos trabalham por você, todos os dias."
-- **Preço anual:** R$ 29,90/mês · R$ 358,80 em um único Pix, para 12 meses · "Você economiza R$ 120,00 por ano" (mensal: R$ 39,90)
+- **Preço anual:** R$ 29,90/mês · R$ 358,80 em um único Pix, para 12 meses (sem aba mensal por enquanto)
 - **Inclui:**
   - Site profissional no ar, com hospedagem incluída
   - Preparado para ser encontrado no Google
@@ -169,8 +209,8 @@ mostrar com o selo "em breve".
   - Relatório mensal: quantas vezes o seu consultório apareceu no Google
   - QR code para os pacientes avaliarem você no Google
   - Site sempre no ar e protegido
-  - Atendimento pelo WhatsApp. Na 1ª semana, ajustes de texto, horário e fotos
-- **Nota:** Melhorias do plano sem custo extra. Domínio próprio (seunome.com.br) é à parte. 7 dias para desistir.
+  - Atendimento pelo WhatsApp e alterações pontuais todo mês (textos, horários, fotos e cores)
+- **Nota:** Até 3 alterações por mês (novas páginas e funções, sob orçamento); na 1ª semana, ajustes à vontade. Melhorias do plano sem custo extra. Domínio próprio (seunome.com.br) é à parte. 7 dias para desistir.
 
 ### Card 2: Básico (sem aba mensal; só anual)
 
