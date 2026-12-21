@@ -180,23 +180,28 @@ const showUpdatedDate = updatedDate && updatedDate > pubDate;
             </span>
         </nav>
 
+        <!-- Article Container with Sidebar -->
+        <div class="w-full flex flex-col lg:flex-row gap-12">
+            <!-- Main Article Content -->
+            <article class="flex-1 min-w-0">
+                <!-- Cabeçalho do artigo (título, meta) dentro da coluna: a sidebar começa no topo, ao lado dele -->
         <!-- Title -->
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight mb-8 max-w-5xl">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight mb-6">
             {entry.data.title}
         </h1>
 
         <!-- Subtitle -->
-        <p class="text-lg sm:text-xl text-textSecondary mb-10 max-w-3xl">
+        <p class="text-lg sm:text-xl text-textSecondary mb-8">
             {entry.data.description && entry.data.description}
         </p>
 
         <!-- Category -->
-        <span class="inline-block text-sm font-medium mb-10">
+        <span class="inline-block text-sm font-medium mb-6">
             {entry.data.topic && <span class="article-topic">{entry.data.topic}</span>}
         </span>
 
         <!-- Meta -->
-        <div class="flex flex-wrap items-center gap-4 text-sm text-textSecondary mb-12">
+        <div class="flex flex-wrap items-center gap-4 text-sm text-textSecondary mb-8">
             <div class="flex items-center gap-1">
                 <span>⏱</span>
                 <span>{estimateReadingTime(Number(entry.data.wordCount))} minutos de leitura</span>
@@ -235,33 +240,29 @@ const showUpdatedDate = updatedDate && updatedDate > pubDate;
 
         </div>
 
-        <!-- Hero Image: mostra a imagem INTEIRA, seja qual for a proporção (faixa larga, 4:3, vertical). A altura segue a imagem até 620px;
-             o espaço que sobra nas laterais é preenchido por uma cópia pequena e desfocada da própria imagem. -->
-        {
-            entry.data.image && entry.data.image !== '/assets/images/blog/' && (
-                <div class="relative w-full overflow-hidden mb-24 bg-gray-100">
-                    <img
-                        src={blogImageUrl(entry.data.image, 320)}
-                        alt=""
-                        aria-hidden="true"
-                        class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70"
-                    />
-                    <img
-                        src={entry.data.image}
-                        srcset={blogImageSrcset(entry.data.image)}
-                        sizes="100vw"
-                        alt={entry.data.title}
-                        width="1280"
-                        class="relative block w-full h-auto max-h-[620px] object-contain"
-                    />
-                </div>
-            )
-        }
+                <!-- Hero Image: dentro da coluna do artigo, então a sidebar sobe e começa na altura da imagem.
+                     Mostra a imagem INTEIRA em qualquer proporção; as laterais que sobram são preenchidas por uma cópia desfocada dela. -->
+                {
+                    entry.data.image && entry.data.image !== '/assets/images/blog/' && (
+                        <div class="relative w-full overflow-hidden mb-10 bg-gray-100">
+                            <img
+                                src={blogImageUrl(entry.data.image, 320)}
+                                alt=""
+                                aria-hidden="true"
+                                class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70"
+                            />
+                            <img
+                                src={entry.data.image}
+                                srcset={blogImageSrcset(entry.data.image)}
+                                sizes="(min-width: 1024px) 750px, 100vw"
+                                alt={entry.data.title}
+                                width="1280"
+                                class="relative block w-full h-auto max-h-[560px] object-contain"
+                            />
+                        </div>
+                    )
+                }
 
-        <!-- Article Container with Sidebar -->
-        <div class="w-full flex flex-col lg:flex-row gap-12">
-            <!-- Main Article Content -->
-            <article class="flex-1 min-w-0">
                 <!-- Article Content -->
                 <div class="blog-content prose prose-lg max-w-none" set:html={processedHtml} />
 

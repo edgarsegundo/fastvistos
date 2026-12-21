@@ -181,22 +181,27 @@ const showUpdatedDate = updatedDate && updatedDate > pubDate;
         </nav>
 
         
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight mb-8 max-w-5xl">
+        <div class="w-full flex flex-col lg:flex-row gap-12">
+            
+            <article class="flex-1 min-w-0">
+                
+        
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight mb-6">
             {entry.data.title}
         </h1>
 
         
-        <p class="text-lg sm:text-xl text-textSecondary mb-10 max-w-3xl">
+        <p class="text-lg sm:text-xl text-textSecondary mb-8">
             {entry.data.description && entry.data.description}
         </p>
 
         
-        <span class="inline-block text-sm font-medium mb-10">
+        <span class="inline-block text-sm font-medium mb-6">
             {entry.data.topic && <span class="article-topic">{entry.data.topic}</span>}
         </span>
 
         
-        <div class="flex flex-wrap items-center gap-4 text-sm text-textSecondary mb-12">
+        <div class="flex flex-wrap items-center gap-4 text-sm text-textSecondary mb-8">
             <div class="flex items-center gap-1">
                 <span>⏱</span>
                 <span>{estimateReadingTime(Number(entry.data.wordCount))} minutos de leitura</span>
@@ -235,24 +240,28 @@ const showUpdatedDate = updatedDate && updatedDate > pubDate;
 
         </div>
 
-        
-        {
-            entry.data.image && entry.data.image !== '/assets/images/blog/' && (
-                <img
-                    src={entry.data.image}
-                    srcset={blogImageSrcset(entry.data.image)}
-                    sizes="100vw"
-                    alt={entry.data.title}
-                    width="1280"
-                    class="w-full h-[360px] sm:h-[460px] lg:h-[620px] object-cover mb-24"
-                />
-            )
-        }
+                
+                {
+                    entry.data.image && entry.data.image !== '/assets/images/blog/' && (
+                        <div class="relative w-full overflow-hidden mb-10 bg-gray-100">
+                            <img
+                                src={blogImageUrl(entry.data.image, 320)}
+                                alt=""
+                                aria-hidden="true"
+                                class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70"
+                            />
+                            <img
+                                src={entry.data.image}
+                                srcset={blogImageSrcset(entry.data.image)}
+                                sizes="(min-width: 1024px) 750px, 100vw"
+                                alt={entry.data.title}
+                                width="1280"
+                                class="relative block w-full h-auto max-h-[560px] object-contain"
+                            />
+                        </div>
+                    )
+                }
 
-        
-        <div class="w-full flex flex-col lg:flex-row gap-12">
-            
-            <article class="flex-1 min-w-0">
                 
                 <div class="blog-content prose prose-lg max-w-none" set:html={processedHtml} />
 
