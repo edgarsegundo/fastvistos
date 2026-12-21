@@ -235,17 +235,26 @@ const showUpdatedDate = updatedDate && updatedDate > pubDate;
 
         </div>
 
-        <!-- Hero Image -->
+        <!-- Hero Image: mostra a imagem INTEIRA, seja qual for a proporção (faixa larga, 4:3, vertical). A altura segue a imagem até 620px;
+             o espaço que sobra nas laterais é preenchido por uma cópia pequena e desfocada da própria imagem. -->
         {
             entry.data.image && entry.data.image !== '/assets/images/blog/' && (
-                <img
-                    src={entry.data.image}
-                    srcset={blogImageSrcset(entry.data.image)}
-                    sizes="100vw"
-                    alt={entry.data.title}
-                    width="1280"
-                    class="w-full h-auto aspect-[930/320] object-cover mb-24"
-                />
+                <div class="relative w-full overflow-hidden mb-24 bg-gray-100">
+                    <img
+                        src={blogImageUrl(entry.data.image, 320)}
+                        alt=""
+                        aria-hidden="true"
+                        class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70"
+                    />
+                    <img
+                        src={entry.data.image}
+                        srcset={blogImageSrcset(entry.data.image)}
+                        sizes="100vw"
+                        alt={entry.data.title}
+                        width="1280"
+                        class="relative block w-full h-auto max-h-[620px] object-contain"
+                    />
+                </div>
             )
         }
 
