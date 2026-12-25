@@ -1,0 +1,15 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import TextoPrivacidade from '../../../comum/TextoPrivacidade.astro';
+import Base from './Base.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+---
+
+<Base dados={dados} slug={slug} titulo={`Privacidade | ${dados.negocio.nome}`} descricao="Política de privacidade deste site." imagem={dados.hero.imagem}>
+    <main class="d2-lado">
+        <div class="max-w-[62ch]">
+            <TextoPrivacidade />
+        </div>
+    </main>
+</Base>

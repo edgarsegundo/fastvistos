@@ -32,7 +32,7 @@ node isca.mjs criar <slug> --template <template>
 branco, cantos retos, visual de tecnologia) ou `dentista` (um único cirurgião-dentista). Sem
 indicação, use `dentista` para consultório de um só profissional e `fastvistos` para o resto.
 
-**Template `dentista`:** leia a seção "Dentista" no fim antes de continuar; ela muda os passos 2 a 5.
+**Template `dentista`:** leia a seção "Dentista" no fim antes de continuar; ela muda os passos 2 a 5. O `dentista2` (versão 2, visual novo) segue exatamente os mesmos passos e dados: só troque o nome em `--template dentista2` (o padrão continua `dentista` até o dono aprovar o v2).
 
 Se o slug já existir, não sobrescreva: avise e pergunte. Nunca use `--demo`, `create-site.js` nem
 `sync-blog.js`.

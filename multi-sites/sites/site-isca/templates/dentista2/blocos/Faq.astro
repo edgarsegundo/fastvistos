@@ -1,0 +1,22 @@
+---
+import type { Dados } from '../../../comum/tipos';
+
+const { faq } = Astro.props as { faq: NonNullable<Dados['faq']> };
+---
+
+<section class="d2-lado d2-secao grid gap-10 md:grid-cols-[minmax(0,.8fr)_minmax(0,1.5fr)] md:gap-16" id="faq">
+    <h2 class="text-[min(clamp(2rem,4vw,3.4rem),10.5vw)] md:max-w-[10ch]">Perguntas frequentes</h2>
+    <div>
+        {
+            faq.map((item) => (
+                <details class="group border-t py-1 last:border-b">
+                    <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-4 text-xl font-medium text-titulo">
+                        <span class="min-w-0 [overflow-wrap:anywhere]">{item.pergunta}</span>
+                        <span class="shrink-0 text-3xl leading-none" aria-hidden="true"><span class="group-open:hidden">+</span><span class="hidden group-open:inline">&minus;</span></span>
+                    </summary>
+                    <p class="max-w-[60ch] pb-5 text-base">{item.resposta}</p>
+                </details>
+            ))
+        }
+    </div>
+</section>

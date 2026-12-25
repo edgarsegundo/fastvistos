@@ -1,0 +1,27 @@
+---
+// Lista em linhas, sem cartões: o ícone do tratamento fica ao lado do título, não em cima.
+import type { Dados } from '../../../comum/tipos';
+import Icone from './Icone.astro';
+
+const { dados } = Astro.props as { dados: Dados };
+---
+
+<section class="d2-lado d2-secao grid gap-10 md:grid-cols-[minmax(0,.8fr)_minmax(0,1.5fr)] md:gap-16" id="tratamentos">
+    <div class="md:sticky md:top-8 md:self-start">
+        <h2 class="text-[min(clamp(2rem,4vw,3.4rem),10.5vw)]">{dados.servicos.titulo}</h2>
+        <p class="mt-4 max-w-[28ch]">Todo tratamento começa com uma avaliação, para indicar o que faz sentido no seu caso.</p>
+    </div>
+    <ul>
+        {
+            dados.servicos.itens.map((item, i) => (
+                <li data-revelar style={`--atraso:${(i % 3) * 70}ms`} class="grid gap-x-6 gap-y-2 border-t py-6 last:border-b sm:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+                    <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+                        <span class="shrink-0 text-marca"><Icone nome={item.icone!} /></span>
+                        <h3 class="text-[1.45rem]">{item.titulo}</h3>
+                    </div>
+                    <p class="min-w-0 text-base sm:pt-1">{item.texto}</p>
+                </li>
+            ))
+        }
+    </ul>
+</section>

@@ -97,7 +97,12 @@ function linksQuebrados(slug, origem, atual, hrefs, ids) {
     if (url.origin !== origem && url.hostname !== 'site.ea.tv.br') continue;
     const caminho = decodeURIComponent(url.pathname);
     // única saída permitida: a página de planos (Django), já com a empresa certa
-    if (caminho === '/assinar/' && url.search === `?site=${slug}`) continue;
+    // aceita só site=<slug> e, opcionais, empresa (nome) e cor (#hex); qualquer outro parâmetro reprova
+    if (caminho === '/assinar/') {
+      const q = url.searchParams;
+      const extras = [...q.keys()].filter((k) => !['site', 'empresa', 'cor'].includes(k));
+      if (q.get('site') === slug && !extras.length) continue;
+    }
     let arquivo = path.join(DIST, caminho);
     if (fs.existsSync(arquivo) && fs.statSync(arquivo).isDirectory())
       arquivo = path.join(arquivo, 'index.html');

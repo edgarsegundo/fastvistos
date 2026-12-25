@@ -1,0 +1,52 @@
+---
+// Endereço, horários e mapa. A nota do Google já aparece na abertura; aqui só se o hero não a mostrou.
+import type { Dados } from '../../../comum/tipos';
+import { contato, endereco, mapaEmbed, DIAS } from '../../../comum/util';
+
+const { dados } = Astro.props as { dados: Dados };
+const { negocio } = dados;
+const { formatado, tel } = contato(dados);
+---
+
+<section class="fundo-suave" id="onde-estamos">
+    <div class="d2-lado d2-secao grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-16">
+        <div class="min-w-0">
+            <h2 class="text-[min(clamp(2rem,4vw,3.4rem),10.5vw)]">Onde fica em {negocio.cidade}</h2>
+            <address class="mt-8 not-italic">
+                <p class="text-xl font-semibold text-titulo">{negocio.nome}</p>
+                <p>{endereco(dados)}</p>
+                <p class="mt-1"><a href={tel} class="font-semibold text-marca underline">{formatado}</a></p>
+            </address>
+            {
+                negocio.horarios && (
+                    <table class="mt-8 w-full max-w-md text-left text-base [overflow-wrap:anywhere]">
+                        <caption class="mb-2 text-left font-semibold text-titulo">Horário de atendimento</caption>
+                        <tbody>
+                            {DIAS.map(([dia, nome]) => (
+                                <tr class="border-b border-titulo/15">
+                                    <th scope="row" class="py-2 pr-4 font-medium">{nome}</th>
+                                    <td class="py-2 text-right">
+                                        {negocio.horarios?.[dia]?.map(([a, f]) => `${a} às ${f}`).join(' e ') || 'Fechado'}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )
+            }
+            {
+                negocio.mapsUrl && (
+                    <a href={negocio.mapsUrl} target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex min-h-12 items-center rounded-full border-2 border-marca px-6 font-semibold text-marca">
+                        Abrir no Google Maps
+                    </a>
+                )
+            }
+        </div>
+        <iframe
+            title={`Mapa de ${negocio.nome}`}
+            src={mapaEmbed(dados)}
+            class="d2-canto h-80 w-full border-0 md:h-full md:min-h-[28rem]"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+</section>

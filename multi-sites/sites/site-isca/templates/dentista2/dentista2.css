@@ -1,0 +1,136 @@
+/* Template dentista2 (direção Taste). Tudo sob .dentista2: a rota é única e este CSS chega às páginas
+   dos outros templates. Títulos em Bricolage Grotesque, texto em Albert Sans (carregadas pelo Base). */
+.dentista2 {
+  --d2-lado: clamp(1.25rem, 4vw, 5rem);
+  font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: #3d383b;
+}
+.dentista2 :is(h1, h2, h3) {
+  font-family: 'Bricolage Grotesque', 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 450;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--color-titulo);
+  text-wrap: balance;
+  /* só quebra no meio da palavra quando ela não cabe na coluna (nomes muito longos) */
+  overflow-wrap: anywhere;
+}
+.dentista2 p {
+  text-wrap: pretty;
+}
+.dentista2 .fundo-suave {
+  background-color: color-mix(in srgb, var(--color-marca) 7%, white);
+}
+/* Margem lateral comum a todas as seções, com largura máxima. */
+.dentista2 .d2-lado {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--d2-lado);
+}
+.dentista2 .d2-secao {
+  padding-block: clamp(3.5rem, 8vw, 8rem);
+}
+.dentista2 :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--color-marca);
+  outline-offset: 3px;
+}
+/* Botão principal: 48px de altura mínima, texto branco sobre a cor da marca (contraste checado no schema). */
+.dentista2 .d2-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.85rem min(2rem, 6vw);
+  text-align: center;
+  border-radius: 999px;
+  background: var(--color-marca);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+.dentista2 .d2-botao:hover {
+  background: var(--color-marca-escura);
+}
+.dentista2 .d2-botao-claro {
+  background: var(--color-destaque);
+  color: var(--color-texto-destaque);
+}
+.dentista2 .d2-botao-claro:hover {
+  background: #fff;
+}
+/* Canto assimétrico das fotos: a marca visual do template. */
+.dentista2 .d2-canto {
+  border-radius: 0.375rem 5rem 0.375rem 0.375rem;
+}
+.dentista2 .d2-canto-inverso {
+  border-radius: 5rem 0.375rem 0.375rem 0.375rem;
+}
+@media (max-width: 640px) {
+  .dentista2 .d2-canto {
+    border-radius: 0.375rem 3rem 0.375rem 0.375rem;
+  }
+  .dentista2 .d2-canto-inverso {
+    border-radius: 3rem 0.375rem 0.375rem 0.375rem;
+  }
+}
+
+/* Movimento: no máximo dois elementos por vez (o título que sobe e a foto que aparece);
+   nada acontece com "reduzir movimento". */
+@media (prefers-reduced-motion: no-preference) {
+  .dentista2 .d2-entra {
+    animation: d2-entra 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--ordem, 0) * 110ms + 80ms);
+  }
+  .dentista2 .d2-foto {
+    animation: d2-fade 1.3s ease-out both;
+    animation-delay: 200ms;
+  }
+}
+@keyframes d2-entra {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes d2-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Revelar ao rolar: só esconde se o JS rodou (revelar-ativo); sem JS tudo aparece. */
+.dentista2.revelar-ativo [data-revelar] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--atraso, 0ms);
+}
+.dentista2.revelar-ativo [data-revelar].revelado {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dentista2.revelar-ativo [data-revelar] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Título da abertura: cabe em duas linhas até 320 px e não estoura com a letra do sistema ampliada. */
+.dentista2 .d2-h1 {
+  font-size: min(clamp(1.9rem, 9vw, 3.2rem), 11vw);
+}
+@media (min-width: 1024px) {
+  .dentista2 .d2-h1 {
+    font-size: clamp(2.5rem, 4.7vw, 4.1rem);
+  }
+}

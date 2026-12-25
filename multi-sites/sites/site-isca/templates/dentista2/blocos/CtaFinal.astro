@@ -1,0 +1,17 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link, externo } = contato(dados);
+---
+
+<section class="bg-marca-escura text-white">
+    <div class="d2-lado d2-secao grid items-end gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16">
+        <h2 class="text-[min(clamp(2.2rem,4.2vw,3.8rem),10.5vw)] [overflow-wrap:anywhere] !text-white">{dados.cta.titulo}</h2>
+        <div>
+            <p class="max-w-[34ch] text-xl text-white/90">{dados.cta.texto}</p>
+            <a href={link} {...externo} class="d2-botao d2-botao-claro mt-8">{dados.cta.botao}</a>
+        </div>
+    </div>
+</section>

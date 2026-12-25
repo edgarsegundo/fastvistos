@@ -43,7 +43,7 @@ export function contato(dados: Dados) {
     ? `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`
     : `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`;
   const mensagem = encodeURIComponent(
-    dados.template === 'dentista'
+    dados.template.startsWith('dentista')
       ? 'Olá! Vim pelo site e gostaria de agendar uma consulta.'
       : `Olá! Vi o site da ${dados.negocio.nome} e quero mais informações.`
   );
