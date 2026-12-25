@@ -42,7 +42,7 @@ Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 
 ## Site-isca
 Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_ID` (`site-isca`) para todas as empresas. Plano e etapas em `site-isca/plano.md`.
-- `node isca.mjs criar <slug> [--template fastvistos|ea|dentista|dentista2] [--demo]` (sem `--demo` nasce em branco, ou dos textos de `base.json`, e o build recusa campo `PREENCHER`; `--demo` traz conteúdo fictício), `npm run dev:site-isca`, `node isca.mjs build <slug>`.
+- `node isca.mjs criar <slug> [--template dentista2|dentista|fastvistos|ea] [--demo]` (sem `--template` abre o `dentista2`; para outro negócio indique o template) (sem `--demo` nasce em branco, ou dos textos de `base.json`, e o build recusa campo `PREENCHER`; `--demo` traz conteúdo fictício), `npm run dev:site-isca`, `node isca.mjs build <slug>`.
 - Não use `create-site.js` nem `sync-blog.js` aqui; nada vai para o banco até o cliente pagar (blog em `empresas/<slug>/blog/*.md`).
 - `empresas/<slug>/dados.json` (formato em `comum/tipos.ts`) e `public/site-isca/<slug>/` ficam fora do Git.
 - Templates em `multi-sites/sites/site-isca/templates/<nome>/` (`fastvistos`, `ea`, `dentista`, `dentista2`; registrar em `templates/index.ts`); links sempre com `/<slug>/`. O `ea` reaproveita o schema do `fastvistos` e é uma cópia adaptada do site `ea` (não importa dele).

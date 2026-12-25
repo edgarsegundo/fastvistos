@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Sites-isca (site.ea.tv.br/<empresa>/). Plano completo em site-isca/plano.md.
-//   node isca.mjs criar <slug> [--template fastvistos] [--demo]
+//   node isca.mjs criar <slug> [--template dentista2|dentista|fastvistos|ea] [--demo]   (padrão: dentista2)
 //   node isca.mjs dev
 //   node isca.mjs build <slug>
 //   node isca.mjs verificar <slug>        conteúdo + build + navegador + screenshots
@@ -203,7 +203,7 @@ async function verificar(empresa, opcoes) {
 if (comando === 'criar') {
   validarSlug();
   const i = resto.indexOf('--template');
-  const template = i >= 0 ? resto[i + 1] : 'fastvistos';
+  const template = i >= 0 ? resto[i + 1] : 'dentista2';
   const pastaTemplate = path.join(SITE, 'templates', String(template));
   const exemplo = path.join(pastaTemplate, 'exemplo');
   if (!fs.existsSync(exemplo)) sair(`Template sem exemplo: ${template}`);

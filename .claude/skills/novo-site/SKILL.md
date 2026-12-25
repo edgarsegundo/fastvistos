@@ -30,7 +30,8 @@ node isca.mjs criar <slug> --template <template>
 
 `<template>` é o do prompt: `fastvistos` (topo na cor da marca, formas arredondadas) ou `ea` (topo
 branco, cantos retos, visual de tecnologia) ou `dentista2` (um único cirurgião-dentista; o `dentista`, versão 1, só se o dono pedir). Sem
-indicação, use `dentista2` para consultório de um só profissional e `fastvistos` para o resto.
+indicação, use `dentista2` para consultório de um só profissional e `fastvistos` para o resto
+(o `criar` sem `--template` já abre o `dentista2`: para qualquer outro negócio, passe `--template` sempre).
 
 **Templates `dentista2` e `dentista`:** leia a seção "Dentista" no fim antes de continuar; ela muda os passos 2 a 5. Os dois têm os mesmos passos e dados; o `dentista2` é o padrão (visual novo, aprovado pelo dono).
 
