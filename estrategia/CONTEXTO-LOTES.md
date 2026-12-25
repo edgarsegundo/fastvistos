@@ -28,6 +28,16 @@ sem apresentar plano (o plano é só para o lote).
 7. Resposta curta, nesta ordem: **link clicável** (o público, se publicou, e o local), telefone para
    a ligação e no máximo 3 pontos a conferir.
 
+### Recriar um site que já existe
+Pedido "Recrie o site do cliente X (slug Y)" (menu `vender`, opção de recriar). O pedido já autoriza
+substituir, sem perguntar:
+1. **Não use `remover`** (tira do ar). Mova `empresas/<slug>/` e `public/site-isca/<slug>/` para uma
+   pasta de cópia no scratchpad e rode `node isca.mjs criar <slug> --template <modelo do pedido>`
+   ("manter o atual" = o `template` do `dados.json` antigo).
+2. Traga da cópia o que já foi conferido: dados do negócio, `fontes.md`, cores, logo, foto e blog
+   próprio. Logo, foto ou mudanças do pedido valem sobre a cópia.
+3. Siga os passos 4 a 7 acima. Se falhar, devolva a cópia ao lugar.
+
 ### Cor padrão pelo gênero do dentista
 Só vale quando o usuário indicar (por exemplo "dentista mulher", "Dra.", "ele"); sem indicação, não
 presuma pelo nome e mantenha a paleta sorteada pelo `criar`.

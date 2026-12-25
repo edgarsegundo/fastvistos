@@ -164,6 +164,9 @@ def atender(db, empresa_id):
         print(f"Histórico:\n{e['anotacoes']}")
     input("Aperte Enter para abrir o site. Confira nome e telefone.")
     subprocess.run(["open", link], check=False)
+    if input("Enter = está certo, ligar · r = recriar o site: ").strip().lower() == "r":
+        pedir_recriacao(e)
+        return
 
     passo(2, "ligue")
     print(f"Disque: {p.telefone_legivel(e['telefone'] or e['whatsapp'])}\n")
@@ -364,6 +367,41 @@ def pedir_site(e):
           "Espere o Claude dizer que publicou. Depois volte aqui: o próximo passo é ligar.")
 
 
+def pedir_recriacao(e):
+    """Mesmo endereço, site refeito. Quem refaz é o Claude, com o pedido copiado aqui."""
+    texto = (f"@estrategia/CONTEXTO-LOTES.md\nRecrie o site do cliente {e['id']} "
+             f"(slug {e['slug']}) e publique.")
+    if escolher("Qual modelo?", ["dentista2 (o novo)", "Manter o modelo atual"]) == 1:
+        texto += "\nModelo: manter o atual."
+    else:
+        texto += "\nModelo: dentista2."
+    logo = escolher_logo("Trocar o logo? (Enter = manter)", "o logo")
+    if logo:
+        texto += f"\nLogo novo (arquivo): {logo}"
+    foto = escolher_logo("Trocar a foto do dentista? (Enter = manter)", "a foto do dentista")
+    if foto:
+        texto += f"\nFoto nova do dentista (arquivo): {foto}"
+    mudar = input("O que está errado ou precisa mudar? (Enter = nada): ").strip()
+    if mudar:
+        texto += f"\nMudar: {mudar}"
+    subprocess.run(["pbcopy"], input=texto.encode(), check=False)
+    print(f"\nCopiado. Cole (Cmd+V) numa conversa nova do Claude Code:\n\n{texto}\n\n"
+          "O site atual continua no ar até o Claude publicar o novo.")
+
+
+def recriar_site(db):
+    sincronizar(db)
+    lista = db.execute("SELECT * FROM empresas WHERE slug IS NOT NULL AND slug != '' "
+                       "AND situacao NOT IN ('encerrada', 'nao_contatar') "
+                       "ORDER BY atualizada DESC").fetchall()
+    if not lista:
+        print("\nNenhum site criado ainda. Use a opção 3.")
+        return
+    i = escolher("Recriar qual site?", [f"{e['nome'][:40]:<40} /{e['slug']}/" for e in lista])
+    if i is not None:
+        pedir_recriacao(lista[i])
+
+
 def colar(db):
     input("Copie a lista inteira (Cmd+C), volte aqui e aperte Enter.")
     p.importar(db, subprocess.run(["pbpaste"], capture_output=True, text=True).stdout)
@@ -415,7 +453,8 @@ def main():
               ("Ligar: escolher da lista", ligar),
               ("Preparar site: escolher da fila", criar_site),
               ("Colar lista nova na fila", colar),
-              ("Ver minha rotina do dia", roteiro)]
+              ("Ver minha rotina do dia", roteiro),
+              ("Recriar um site já criado", recriar_site)]
     try:
         while True:
             i = escolher("==== O que você quer fazer? ====", [o[0] for o in opcoes])
