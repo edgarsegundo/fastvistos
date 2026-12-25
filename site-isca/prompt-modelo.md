@@ -5,7 +5,7 @@ Copie o bloco, preencha e cole no Claude Code aberto neste repositório.
 ```
 /novo-site
 
-Template: fastvistos          (ou ea, dentista)
+Template: fastvistos          (ou ea, dentista2; dentista = versão 1)
 Slug:                         (vira site.ea.tv.br/<slug>/; em branco = gerar do nome)
 Publicar: sim                 (não = só gerar e me mostrar)
 

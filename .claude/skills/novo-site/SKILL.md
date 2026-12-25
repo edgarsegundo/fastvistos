@@ -29,10 +29,10 @@ node isca.mjs criar <slug> --template <template>
 ```
 
 `<template>` é o do prompt: `fastvistos` (topo na cor da marca, formas arredondadas) ou `ea` (topo
-branco, cantos retos, visual de tecnologia) ou `dentista` (um único cirurgião-dentista). Sem
-indicação, use `dentista` para consultório de um só profissional e `fastvistos` para o resto.
+branco, cantos retos, visual de tecnologia) ou `dentista2` (um único cirurgião-dentista; o `dentista`, versão 1, só se o dono pedir). Sem
+indicação, use `dentista2` para consultório de um só profissional e `fastvistos` para o resto.
 
-**Template `dentista`:** leia a seção "Dentista" no fim antes de continuar; ela muda os passos 2 a 5. O `dentista2` (versão 2, visual novo) segue exatamente os mesmos passos e dados: só troque o nome em `--template dentista2` (o padrão continua `dentista` até o dono aprovar o v2).
+**Templates `dentista2` e `dentista`:** leia a seção "Dentista" no fim antes de continuar; ela muda os passos 2 a 5. Os dois têm os mesmos passos e dados; o `dentista2` é o padrão (visual novo, aprovado pelo dono).
 
 Se o slug já existir, não sobrescreva: avise e pergunte. Nunca use `--demo`, `create-site.js` nem
 `sync-blog.js`.
@@ -157,7 +157,7 @@ Curto, nesta ordem:
 
 ## Dentista
 
-O `criar --template dentista` já entrega tratamentos, FAQ, textos, cores e a imagem do hero. Não
+O `criar --template dentista2` já entrega tratamentos, FAQ, textos, cores e a imagem do hero. Não
 reescreva o que veio pronto; troque os `PREENCHER` (nome, cidade, UF, telefone, SEO, título e
 subtítulo do hero) e acrescente os dados confirmados.
 
@@ -167,7 +167,7 @@ subtítulo do hero) e acrescente os dados confirmados.
 - `profissional.foto`: só se a pessoa enviou a foto (ou o prompt traz "Foto do dentista (arquivo)") (retrato 4:5, mínimo 600x750, em
   `public/site-isca/<slug>/`). Sem ela o site mostra as iniciais. Nunca use foto de banco ou da web.
 - Hero, cores: não rode `foto <slug> hero` e não troque as cores, a menos que o prompt peça ou haja logo.
-- Tratamentos: os 6 de `templates/dentista/tratamentos.json` → `padrao` já vêm. Itens de
+- Tratamentos: os 6 de `templates/dentista2/tratamentos.json` → `padrao` já vêm. Itens de
   `soSeConfirmado` (implante, aparelho, odontopediatria) só entram com fonte, substituindo um padrão
   (use 3 ou 6 itens).
 - Publicidade odontológica é regulada: sem preço, "grátis", promessa de resultado, "sem dor",
