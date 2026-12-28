@@ -15,12 +15,17 @@ import D2Home from './dentista2/paginas/Home.astro';
 import D2Blog from './dentista2/paginas/Blog.astro';
 import D2Artigo from './dentista2/paginas/Artigo.astro';
 import D2Privacidade from './dentista2/paginas/Privacidade.astro';
+import D3Home from './dentista3/paginas/Home.astro';
+import D3Blog from './dentista3/paginas/Blog.astro';
+import D3Artigo from './dentista3/paginas/Artigo.astro';
+import D3Privacidade from './dentista3/paginas/Privacidade.astro';
 
 const REGISTRO = {
   fastvistos: { Home: FvHome, Blog: FvBlog, Artigo: FvArtigo, Privacidade: FvPrivacidade },
     ea: { Home: EaHome, Blog: EaBlog, Artigo: EaArtigo, Privacidade: EaPrivacidade },
   dentista: { Home: DeHome, Blog: DeBlog, Artigo: DeArtigo, Privacidade: DePrivacidade },
   dentista2: { Home: D2Home, Blog: D2Blog, Artigo: D2Artigo, Privacidade: D2Privacidade },
+  dentista3: { Home: D3Home, Blog: D3Blog, Artigo: D3Artigo, Privacidade: D3Privacidade },
 };
 
 export function templates(nome: string) {

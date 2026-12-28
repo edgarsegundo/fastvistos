@@ -1,0 +1,154 @@
+/* Template dentista3 (direção Taste). Tudo sob .dentista3: a rota é única e este CSS chega às páginas
+   dos outros templates. Títulos em Bricolage Grotesque, texto em Albert Sans (carregadas pelo Base). */
+.dentista3 {
+  --d3-lado: clamp(1.25rem, 4vw, 5rem);
+  font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: #241d23; /* texto do tema extraído (Avelune): tinta quente, não cinza neutro */
+}
+.dentista3 :is(h1, h2, h3) {
+  font-family: 'Newsreader', 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  color: var(--color-titulo);
+  text-wrap: balance;
+  /* só quebra no meio da palavra quando ela não cabe na coluna (nomes muito longos) */
+  overflow-wrap: anywhere;
+}
+.dentista3 p {
+  text-wrap: pretty;
+}
+.dentista3 .fundo-suave {
+  background-color: color-mix(in srgb, var(--color-marca) 5%, #fbf8f4);
+}
+/* Margem lateral comum a todas as seções, com largura máxima. */
+.dentista3 .d3-lado {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--d3-lado);
+}
+.dentista3 .d3-secao {
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+.dentista3 :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--color-marca);
+  outline-offset: 3px;
+}
+/* Botão principal: 48px de altura mínima, texto branco sobre a cor da marca (contraste checado no schema). */
+.dentista3 .d3-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.85rem min(2rem, 6vw);
+  text-align: center;
+  border-radius: 999px;
+  background: var(--color-marca);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 12px 40px -12px color-mix(in srgb, var(--color-marca-escura) 45%, transparent);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.dentista3 .d3-botao:hover {
+  background: var(--color-marca-escura);
+}
+.dentista3 .d3-botao-claro {
+  background: var(--color-destaque);
+  color: var(--color-texto-destaque);
+}
+.dentista3 .d3-botao-claro:hover {
+  background: #fff;
+}
+/* Canto assimétrico das fotos: a marca visual do template. */
+.dentista3 .d3-canto {
+  border-radius: 0.375rem 5rem 0.375rem 0.375rem;
+}
+.dentista3 .d3-canto-inverso {
+  border-radius: 5rem 0.375rem 0.375rem 0.375rem;
+}
+@media (max-width: 640px) {
+  .dentista3 .d3-canto {
+    border-radius: 0.375rem 3rem 0.375rem 0.375rem;
+  }
+  .dentista3 .d3-canto-inverso {
+    border-radius: 3rem 0.375rem 0.375rem 0.375rem;
+  }
+}
+
+/* Movimento: no máximo dois elementos por vez (o título que sobe e a foto que aparece);
+   nada acontece com "reduzir movimento". */
+@media (prefers-reduced-motion: no-preference) {
+  .dentista3 .d3-entra {
+    animation: d3-entra 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--ordem, 0) * 110ms + 80ms);
+  }
+  .dentista3 .d3-foto {
+    animation: d3-fade 1.3s ease-out both;
+    animation-delay: 200ms;
+  }
+}
+@keyframes d3-entra {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes d3-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Revelar ao rolar: só esconde se o JS rodou (revelar-ativo); sem JS tudo aparece. */
+.dentista3.revelar-ativo [data-revelar] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--atraso, 0ms);
+}
+.dentista3.revelar-ativo [data-revelar].revelado {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dentista3.revelar-ativo [data-revelar] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Título da abertura: cabe em duas linhas até 320 px e não estoura com a letra do sistema ampliada. */
+.dentista3 .d3-h1 {
+  font-size: min(clamp(1.9rem, 9vw, 3.2rem), 11vw);
+}
+@media (min-width: 1024px) {
+  .dentista3 .d3-h1 {
+    font-size: clamp(2.5rem, 4.7vw, 4.1rem);
+  }
+}
+
+/* Tema Avelune (designlang): cartões grandes, sombra com tom quente, superfície creme. */
+.dentista3 .d3-cartao {
+  background: #fff;
+  border-radius: 1.75rem;
+  border: 1px solid #e6ddd8;
+  box-shadow: 0 12px 40px rgba(55, 27, 48, 0.09);
+}
+.dentista3 .d3-num {
+  font-family: 'Newsreader', serif;
+  font-size: 3.5rem;
+  line-height: 1;
+  color: color-mix(in srgb, var(--color-marca) 75%, white);
+}
+.dentista3 .fundo-suave {
+  background-color: #fbf8f4;
+}

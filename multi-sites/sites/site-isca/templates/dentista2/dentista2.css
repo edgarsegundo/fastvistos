@@ -5,7 +5,7 @@
   font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
   font-size: 1.125rem;
   line-height: 1.6;
-  color: #3d383b;
+  color: #241d23; /* texto do tema extraído (Avelune): tinta quente, não cinza neutro */
 }
 .dentista2 :is(h1, h2, h3) {
   font-family: 'Bricolage Grotesque', 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
@@ -21,7 +21,7 @@
   text-wrap: pretty;
 }
 .dentista2 .fundo-suave {
-  background-color: color-mix(in srgb, var(--color-marca) 7%, white);
+  background-color: color-mix(in srgb, var(--color-marca) 5%, #fbf8f4);
 }
 /* Margem lateral comum a todas as seções, com largura máxima. */
 .dentista2 .d2-lado {
@@ -53,7 +53,8 @@
   color: #fff;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.2s;
+  box-shadow: 0 12px 40px -12px color-mix(in srgb, var(--color-marca-escura) 45%, transparent);
+  transition: background-color 0.2s, box-shadow 0.2s;
 }
 .dentista2 .d2-botao:hover {
   background: var(--color-marca-escura);
