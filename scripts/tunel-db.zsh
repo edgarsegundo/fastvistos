@@ -5,11 +5,19 @@
 _fv_raiz=${${(%):-%x}:A:h:h}
 
 _fv_tunel() {
-  [[ ${PWD:A}/ == $_fv_raiz/* ]] || return 0
-  lsof -iTCP:3307 -sTCP:LISTEN >/dev/null 2>&1 && return 0
+  if [[ ${PWD:A}/ != $_fv_raiz/* ]]; then
+    _fv_avisado=
+    return 0
+  fi
+  if lsof -iTCP:3307 -sTCP:LISTEN >/dev/null 2>&1; then
+    # avisa uma vez por entrada no projeto, não a cada subpasta
+    [[ -n $_fv_avisado ]] || echo '✓ Túnel fv-db ativo na 3307'
+    _fv_avisado=1
+    return 0
+  fi
   # ServerAlive: um túnel travado (Mac dormiu, rede caiu) se encerra sozinho
   ssh -fN -o ServerAliveInterval=30 -o ServerAliveCountMax=3 fv-db &&
-    echo 'Túnel fv-db aberto na 3307'
+    { _fv_avisado=1; echo '✓ Túnel fv-db aberto na 3307'; }
 }
 
 autoload -Uz add-zsh-hook
