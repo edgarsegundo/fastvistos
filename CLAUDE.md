@@ -16,7 +16,7 @@ Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 - `node create-site.js` cria um site novo (depois adicione os scripts dev/build/preview ao package.json no mesmo padrão)
 - `npm run format:check` / `npm run format`
 - Publicar: `./publish-from-local.sh <site>` (alias `pub`): push, espelha o `origin/main` na VPS (`reset --hard` + `clean -fd`, registra o `git status` no log) e roda `publish-from-vps-v2.sh`, que decide RENDER_MODE × estático. Um artigo só (conteúdo, sem código): `./publish-article-from-local.sh <site> <slug>` (alias `pubart`) ou, na VPS, `node scripts/publicar-artigo.mjs <site> <slug>`. `node deploy-site.js <site>` só faz rsync do `dist/<site>/client` (ou do `dist/<site>` em build estático). Logs em `~/deploy_logs/`.
-- Banco remoto: abra o túnel `ssh -N fv-db` (porta 3307) antes de trabalhar; `.vscode/tasks.json` faz isso ao abrir o projeto.
+- Banco remoto: abra o túnel `ssh -N fv-db` (porta 3307) antes de trabalhar; `.vscode/tasks.json` faz isso ao abrir o projeto; no terminal (Ghostty), `scripts/tunel-db.zsh`, carregado pelo `~/.zshrc`, faz ao entrar na pasta.
 
 ## Arquitetura
 - `astro.config.mjs`: `SITE_ID` (padrão `fastvistos`) define `srcDir=multi-sites/sites/<id>`, `publicDir=public/<id>`, `outDir=dist/<id>`. Sem `SITE_ID`, você builda o site errado.
