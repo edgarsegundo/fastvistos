@@ -371,10 +371,11 @@ def pedir_recriacao(e):
     """Mesmo endereço, site refeito. Quem refaz é o Claude, com o pedido copiado aqui."""
     texto = (f"@estrategia/CONTEXTO-LOTES.md\nRecrie o site do cliente {e['id']} "
              f"(slug {e['slug']}) e publique.")
-    if escolher("Qual modelo?", ["dentista2 (o novo)", "Manter o modelo atual"]) == 1:
+    modelo = escolher("Qual modelo?", ["dentista3 (o mais novo)", "dentista2", "Manter o modelo atual"])
+    if modelo == 2:
         texto += "\nModelo: manter o atual."
     else:
-        texto += "\nModelo: dentista2."
+        texto += f"\nModelo: {'dentista2' if modelo == 1 else 'dentista3'}."
     logo = escolher_logo("Trocar o logo? (Enter = manter)", "o logo")
     if logo:
         texto += f"\nLogo novo (arquivo): {logo}"
