@@ -83,7 +83,7 @@ Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_
 - **Stay22** (afiliados): `core/components/Stay22Head.astro`, usado só no `SharedBlogLayout`; liga por site com `analytics.stay22LmaId` no `site-config.ts` (hoje só fastvistos).
 
 ## Armadilhas
-- msitesapp: toda rota exige `MYSITESAPP_API_KEY` (`x-api-key` ou `?token=`), menos a lista em `msitesapp/api/auth.js`. Rota pública nova entra nessa lista. A mesma chave vai no `.env` do msitesapp, do Django (web e worker) e do `cron-manager`; sem ela, nada passa. O `index_updatable.html` também precisa de `?token=`.
+- msitesapp: toda rota exige `MYSITESAPP_API_KEY` (`x-api-key` ou `?token=`), menos a lista em `msitesapp/api/auth.js`. Rota pública nova entra nessa lista. A mesma chave vai no `.env` do msitesapp e do Django (web e worker); sem ela, nada passa. O `index_updatable.html` também precisa de `?token=`.
 - `.env` não é versionado (use `.env.example`/`.env.template`). Nunca commite segredos.
 - `multi-sites.config.mjs` está vazio e `generate-site-registry` não existe; docs/READMEs antigos citam isso, além de `conceptvistos`, `vibecode` e `publish-from-remote.sh` (obsoletos).
 - `npm test` aponta para `test-blog-service.js` na raiz, mas o arquivo está em `test/`; não há suíte de testes confiável.
