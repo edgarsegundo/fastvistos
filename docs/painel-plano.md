@@ -17,7 +17,7 @@ O Vitrine usa **React** (editor Puck). O padrão em **Preact** é o do `radar-pw
 
 ## Desenho
 
-- **Tudo do painel no `microservicesadm`:** tela Preact em `painel-pwa/` (mesmo padrão do `radar-pwa`), API e fila de tarefas num app Django `painel/`. O Django é a peça central e continua.
+- **Tudo do painel no `microservicesadm`:** tela Preact em `painel-multi-sites-pwa/` (mesmo padrão do `radar-pwa`), API e fila de tarefas num app Django `painel/`. O Django é a peça central e continua.
 - **`fastvistos` é a fábrica dos sites:** templates Astro, site-isca, build e publicação. Sem tela nova.
 - **Execução na VPS:** `painel → Django → msitesapp → scripts do fastvistos`. A chave do msitesapp nunca vai ao navegador; só rodam ações de uma lista fixa.
 - **Promover na VPS:** o executor trabalha numa cópia separada do repo, faz commit e push e publica pelo caminho normal (o `pub` apaga o que não está no Git).
@@ -130,7 +130,7 @@ vender · agentes na VPS (sem site, site ruim, site quebrado) · cadastro manual
 ## Fases
 
 0. **Fechar a API pública.** `/msitesapp/api/` é exposta pelo nginx e várias rotas não pedem chave (excluir e salvar artigo, `publish-article`, `execute-publish-script`, seções). No Django, `/api/blogimage/upload/` também está aberta. Antes de fechar, mapear quem chama cada rota (o uploader de imagens depende de algumas). Verificado só no código, não em produção.
-1. **Base:** login, `Lead` mínimo, lista de negócios, gestão de usuários e papéis, lista de artigos com busca e filtro por negócio.
+1. **Base:** login, `Lead` mínimo, lista de negócios, gestão de usuários e papéis, lista de artigos com busca e filtro por negócio. **Feita no código (falta publicar).** Pendências: troca de senha no primeiro acesso; fazer as permissões de colaborador valerem (quando o cliente usar o editor, fase 2); deploy (domínio, nginx e script; os links para o admin precisam do mesmo domínio ou de proxy de `/admin`).
 2. **Editor:** o Milkdown atual montado dentro do Preact (sem reescrever), com imagens, capa, IA, revisões, publicar e gerar artigo. Depois, tópicos, configurações, blocos e páginas; até lá o admin continua servindo.
 3. **Configuração do site:** modelo `Site`, migração, schema e formulário.
 4. **Ações do `help.sh`:** publicar, agendados, testar site no ar, `pm2`, último log. `dev` local e túnel ficam no terminal.

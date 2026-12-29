@@ -391,7 +391,7 @@ async function createSite() {
                 } else {
                     console.log(`✅ User created: ${result.username} (ID: ${result.user_id})`);
                     console.log(`✅ Profile created (ID: ${result.profile_id})`);
-                    console.log(`🔑 Temporary password: ${result.username}`);
+                    console.log(`🔑 Senha provisória (anote, não será mostrada de novo): ${result.password || result.username}`);
                 }
             }
         } catch (error) {

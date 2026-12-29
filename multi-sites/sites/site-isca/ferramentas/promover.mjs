@@ -504,6 +504,7 @@ async function criarUsuario({ id, businessId, email }) {
   if (!resposta.ok || !corpo?.success) {
     throw new Error(corpo?.error ?? `a API respondeu ${resposta.status}`);
   }
+  return corpo.password || id; // a API antiga não devolve a senha: era igual ao usuário
 }
 
 const rodar = (script, ...args) =>
@@ -620,10 +621,10 @@ Nada foi feito. Para executar, repita com --sim (com o túnel do banco aberto: s
   }
   if (!feito.usuario) {
     try {
-      await criarUsuario(contexto);
+      const senha = await criarUsuario(contexto);
       marcar('usuario');
       console.log(`✅ Usuário criado: ${id}`);
-      console.log(`⚠️  A senha inicial é igual ao usuário ("${id}"). Troque antes de entregar.`);
+      console.log(`🔑 Senha provisória (anote, não será mostrada de novo): ${senha}`);
     } catch (erro) {
       console.log(
         `⚠️  Usuário não criado (${erro.message}). Rode o promover de novo para tentar` +
