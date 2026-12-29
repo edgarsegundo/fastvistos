@@ -12,23 +12,6 @@ const router = express.Router();
 
 export default (BlogService) => {
 
-  // Middleware de autenticação para /admin
-  router.use('/admin', (req, res, next) => {
-      // Libera arquivos estáticos (js, css, imagens, mapas de source, etc)
-      if (req.path.match(/\.(js|css|png|jpg|jpeg|gif|svg|ico|map)$/i)) {
-          return next();
-      }
-      const token = req.query.token || req.headers['x-api-key'];
-      console.log(`* token received: ${token}`);
-      console.log(`* expected token: ${process.env.MYSITESAPP_API_KEY}`);
-      if (token !== process.env.MYSITESAPP_API_KEY) {
-          console.log('* access denied');
-          return res.status(401).send('<h1>401 — Acesso negado</h1>');
-      }
-      console.log('* access granted');
-      next();
-  });
-
   // Rota para servir o uploader
   router.get('/admin/image-uploader', (req, res) => {
       const htmlPath = path.join(__dirname, '../admin/image-uploader.html');

@@ -1,3 +1,18 @@
+// A API exige a chave: abra a página com ?token=<MYSITESAPP_API_KEY>.
+(() => {
+    const token = new URLSearchParams(location.search).get('token');
+    if (!token) return;
+    const original = window.fetch.bind(window);
+    window.fetch = (entrada, opcoes) => {
+        if (typeof entrada === 'string' && entrada.startsWith('https://fastvistos.com.br/msitesapp/api/')) {
+            const u = new URL(entrada);
+            u.searchParams.set('token', token);
+            return original(u.href, opcoes);
+        }
+        return original(entrada, opcoes);
+    };
+})();
+
 // updatable-editor.js
 // This script enables in-place editing of divs with [updatable-section-uuid] using a modal UI.
 // Usage: Inject this script into your HTML (e.g., via <script src="/path/to/updatable-editor.js"></script>)

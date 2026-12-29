@@ -1,5 +1,5 @@
 import express from 'express';
-import { apiKeyAuth } from './api.js';
+import { apiKeyAuth } from './auth.js';
 import rateLimit from 'express-rate-limit';
 
 const router = express.Router();
@@ -280,6 +280,9 @@ export default (BlogService) => {
     const { site_id } = req.body;
     if (!site_id) {
       return res.status(400).json({ success: false, error: 'site_id é obrigatório.' });
+    }
+    if (typeof site_id !== 'string' || !/^[a-z0-9_-]+$/i.test(site_id)) {
+      return res.status(400).json({ success: false, error: 'site_id inválido.' });
     }
     const scriptPath = '/home/edgar/Repos/fastvistos/publish-from-vps-v2.sh';
     try {

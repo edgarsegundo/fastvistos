@@ -21,8 +21,10 @@ import publishRoutes from './publish-routes.js';
 import blogArticleRoutes from './blog-article-routes.js';
 import imageRoutes from './image-routes.js';
 import stockRoutes from './stock-routes.js';
+import { exigirChave } from './auth.js';
 
 const app = express();
+app.use(exigirChave); // antes de tudo, inclusive de ler o corpo
 app.use(bodyParser.json());
 
 // Request logging
@@ -50,15 +52,5 @@ app.get('/ping', (req, res) => {
         timestamp: new Date().toISOString(),
     });
 });
-
-// Middleware para autenticação por chave de API
-export function apiKeyAuth(req, res, next) {
-    const apiKey = req.header('x-api-key') || req.query.api_key;
-    const validKey = process.env.MYSITESAPP_API_KEY || 'minha-chave-secreta';
-    if (apiKey !== validKey) {
-        return res.status(403).json({ error: 'Acesso negado: chave de API inválida.' });
-    }
-    next();
-}
 
 export default app;
