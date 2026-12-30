@@ -28,6 +28,7 @@ Troque `<site>` pelo ID da pasta em `multi-sites/sites/`.
 - **Configuração pelo painel:** se `painel_site.config` tem JSON, o `publish-from-vps-v2.sh` gera o `site-config.ts` (`scripts/site-config.mjs aplicar`) só para aquele build e devolve o do Git no fim; editar o arquivo no repo não muda esse site. Vazio, vale o arquivo. O gerado continua TypeScript porque vários scripts o leem por regex. Mudou o script: `node scripts/site-config.mjs conferir`.
 - Estilos/Tailwind: `docs/⭐ README-css-tailwind-no-projeto.md`.
 - `site-isca/`: documentos da linha de sites-isca (`plano.md`, `listas-blocos.md`).
+- `docs/fabrica-de-sites-fluxo.html`: plano (ainda não implementado) para unir o `~/Repos/templates-lab` e o site-isca numa skill `/novo-site`; leia antes de mexer nisso.
 
 ### Blog: do banco ao ar (sem rebuild por artigo)
 - Fonte única: o banco (`blog_article`). Não há mais `.md`, coleção `content` nem `generate-blog-content.js`; artigo novo é só banco.
