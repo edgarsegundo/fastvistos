@@ -46,7 +46,7 @@ O painel é só seu (`is_superuser`, todas as rotas). Ele **cria e gerencia** os
 
 - Papéis são **grupos do Django** e o vínculo é o `Profile.business` que já existe: sem tabelas novas. Cada usuário pertence a um negócio.
 - Telas: criar, editar papel e permissões, desativar, redefinir senha. O pedido do dono ("crie um login para meu funcionário") é feito por você aqui.
-- Senha: link de uso único para a pessoa definir a dela (ou provisória mostrada uma vez, com troca no primeiro acesso). Nunca igual ao nome de usuário; isso também corrige o `create-user-for-business`.
+- Senha: link de uso único para a pessoa definir a dela (ou provisória mostrada uma vez; sem troca obrigatória no primeiro acesso). Nunca igual ao nome de usuário; isso também corrige o `create-user-for-business`.
 - As regras são aplicadas no Django, para valerem no futuro dashboard do cliente.
 - Até esse dashboard existir, o cliente usa o admin do Django. O editor já restringe por negócio; **as demais telas do admin precisam ser conferidas antes de liberar logins**.
 - No painel, o negócio de cada operação vem do objeto aberto (artigo, tópico), não do `Profile` de quem está logado. As rotas atuais do editor filtram pelo `Profile` e precisam liberar o super usuário.
@@ -130,7 +130,7 @@ vender · agentes na VPS (sem site, site ruim, site quebrado) · cadastro manual
 ## Fases
 
 0. **Fechar a API pública.** `/msitesapp/api/` é exposta pelo nginx e várias rotas não pedem chave (excluir e salvar artigo, `publish-article`, `execute-publish-script`, seções). No Django, `/api/blogimage/upload/` também está aberta. Antes de fechar, mapear quem chama cada rota (o uploader de imagens depende de algumas). Verificado só no código, não em produção.
-1. **Base:** login, `Lead` mínimo, lista de negócios, gestão de usuários e papéis, lista de artigos com busca e filtro por negócio. **Feita no código (falta publicar).** Pendências: troca de senha no primeiro acesso; fazer as permissões de colaborador valerem (quando o cliente usar o editor, fase 2); colocar no ar em `painel.fastvistos.com.br` (arquivos prontos).
+1. **Base:** login, `Lead` mínimo, lista de negócios, gestão de usuários e papéis, lista de artigos com busca e filtro por negócio. **Concluída e no ar em painel.fastvistos.com.br.** Pendências: fazer as permissões de colaborador valerem (quando o cliente usar o editor, fase 2).
 2. **Editor:** o Milkdown atual montado dentro do Preact (sem reescrever), com imagens, capa, IA, revisões, publicar e gerar artigo. Depois, tópicos, configurações, blocos e páginas; até lá o admin continua servindo.
 3. **Configuração do site:** modelo `Site`, migração, schema e formulário.
 4. **Ações do `help.sh`:** publicar, agendados, testar site no ar, `pm2`, último log. `dev` local e túnel ficam no terminal.
