@@ -276,6 +276,8 @@ export default (BlogService) => {
   // process died with zero error output, since Node kills it before the
   // script can log anything about it. Only stderr is kept (capped) for
   // diagnostics; success/failure is judged by the exit code alone.
+  const emExecucao = new Set(); // publicações em andamento, uma por site: duas juntas disputariam o mesmo dist/ e sitemap
+
   router.post('/execute-publish-script', async (req, res) => {
     const { site_id } = req.body;
     if (!site_id) {
@@ -285,6 +287,10 @@ export default (BlogService) => {
       return res.status(400).json({ success: false, error: 'site_id inválido.' });
     }
     const scriptPath = '/home/edgar/Repos/fastvistos/publish-from-vps-v2.sh';
+    if (emExecucao.has(site_id)) {
+      return res.status(409).json({ success: false, error: `já há uma publicação em andamento para ${site_id}` });
+    }
+    emExecucao.add(site_id);
     try {
       const { spawn } = await import('child_process');
       const { code, stderr } = await new Promise((resolve, reject) => {
@@ -314,6 +320,8 @@ export default (BlogService) => {
     } catch (error) {
       console.error(`[execute-publish-script] site_id=${site_id} failed to start:`, error);
       res.status(500).json({ success: false, error: error.message });
+    } finally {
+      emExecucao.delete(site_id);
     }
   });
 
@@ -322,8 +330,6 @@ export default (BlogService) => {
   const REPO_DIR = process.env.FASTVISTOS_DIR || '/home/edgar/Repos/fastvistos';
   const SITE_RE = /^[a-z0-9_-]+$/i;
   const SLUG_RE = /^[\p{L}\p{N}][\p{L}\p{N}-]*$/u; // há slugs com acento no banco
-  const emExecucao = new Set(); // um por site: duas publicações simultâneas disputariam o mesmo sitemap/lista
-
   async function rodarScript(res, rotulo, site_id, args) {
     if (emExecucao.has(site_id)) {
       return res.status(409).json({ success: false, error: `já há uma publicação em andamento para ${site_id}` });
@@ -372,6 +378,64 @@ export default (BlogService) => {
       return res.status(400).json({ success: false, error: 'site_id é obrigatório (formato inválido).' });
     }
     await rodarScript(res, 'render-due', site_id, ['scripts/publicar-vencidos.mjs', site_id]);
+  });
+
+  // --- Só leitura, para o painel (mesmo que as opções "pm2" e "último log" do help.sh) ---
+  router.get('/ops/pm2', apiKeyAuth, async (req, res) => {
+    try {
+      const { execFile } = await import('child_process');
+      const saida = await new Promise((resolve, reject) => {
+        execFile('pm2', ['jlist'], { timeout: 20_000, maxBuffer: 20 * 1024 * 1024 }, (erro, out) => (erro ? reject(erro) : resolve(out)));
+      });
+      const inicio = saida.indexOf('[{'); // o pm2 às vezes escreve avisos antes do JSON
+      const processos = (inicio < 0 ? [] : JSON.parse(saida.slice(inicio))).map((p) => ({
+        nome: p.name,
+        estado: p.pm2_env.status,
+        mb: Math.round((p.monit?.memory || 0) / 1048576),
+        reinicios: p.pm2_env.restart_time,
+      }));
+      res.json({ processos });
+    } catch (error) {
+      console.error('[ops/pm2]', error);
+      res.status(500).json({ error: 'não consegui consultar o pm2' });
+    }
+  });
+
+  // site-config.ts em JSON, para o painel importar.
+  router.get('/ops/site-config', apiKeyAuth, async (req, res) => {
+    const site = String(req.query.site_id || '');
+    if (!SITE_RE.test(site)) return res.status(400).json({ error: 'site_id inválido' });
+    try {
+      const { execFile } = await import('child_process');
+      const saida = await new Promise((resolve, reject) => {
+        execFile('node', ['scripts/site-config.mjs', 'exportar', site], { cwd: REPO_DIR, timeout: 30_000 }, (erro, out) =>
+          erro ? reject(erro) : resolve(out));
+      });
+      res.json({ config: JSON.parse(saida.trim().split('\n').pop()) });
+    } catch (error) {
+      console.error('[ops/site-config]', error);
+      res.status(500).json({ error: 'não consegui ler o site-config.ts' });
+    }
+  });
+
+  router.get('/ops/deploy-log', apiKeyAuth, async (req, res) => {
+    const site = String(req.query.site_id || '');
+    if (!SITE_RE.test(site)) return res.status(400).json({ error: 'site_id inválido' });
+    try {
+      const fs = await import('fs/promises');
+      const pasta = `${process.env.HOME}/deploy_logs`;
+      const nomes = await fs.readdir(pasta).catch(() => []);
+      // deploy_<site>_AAAAMMDD_HHMMSS.log: a ordem alfabética é a cronológica
+      const ultimo = nomes.filter((n) => new RegExp(`^deploy_${site}_\\d{8}_\\d{6}\\.log$`).test(n)).sort().pop();
+      if (!ultimo) return res.json({ arquivo: null, linhas: '' });
+      const texto = await fs.readFile(`${pasta}/${ultimo}`, 'utf8');
+      // eslint-disable-next-line no-control-regex
+      const linhas = texto.replace(/\u001b\[[0-9;]*m/g, '').split('\n').slice(-80).join('\n');
+      res.json({ arquivo: ultimo, linhas });
+    } catch (error) {
+      console.error('[ops/deploy-log]', error);
+      res.status(500).json({ error: 'não consegui ler o log' });
+    }
   });
 
   // Pré-visualização fiel: roda o MESMO pipeline da página do blog (scripts/preview-markdown.mjs) sobre o markdown enviado

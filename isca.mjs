@@ -7,6 +7,8 @@
 //   node isca.mjs promover <slug> --dominio <d> [--sim]  cliente pagou: site próprio + banco
 //   node isca.mjs testar-template [nome]  prova o layout nos limites mínimo e máximo
 //   node isca.mjs publicar <slug> [--ensaio]  verifica e envia para o VPS
+//   node isca.mjs redirecionar <slug>     prévia vendida passa a levar ao domínio do cliente
+//   node isca.mjs retirar <slug>          tira do ar, mantendo os arquivos
 //   node isca.mjs foto <slug> <nome> "busca" [índice] | logo <slug> <arquivo|url>
 //   node isca.mjs escolhas <slug> [--aplicar] [--local]  o que o cliente salvou na prévia
 //   node isca.mjs listar | remover <slug> --sim
@@ -32,12 +34,14 @@ import {
   URL_BASE,
   confirmarNoAr,
   enviar,
+  redirecionar,
   retirarDoAr,
 } from './multi-sites/sites/site-isca/ferramentas/publicar.mjs';
 import { baixarFoto, prepararLogo } from './multi-sites/sites/site-isca/ferramentas/imagens.mjs';
 import { criarExtremo } from './multi-sites/sites/site-isca/ferramentas/extremos.mjs';
 import { ENVIOS_LOCAL, escolhas } from './multi-sites/sites/site-isca/ferramentas/escolhas.mjs';
 import { promover } from './multi-sites/sites/site-isca/ferramentas/promover.mjs';
+import { editarDados, trocarImagem } from './multi-sites/sites/site-isca/ferramentas/editar.mjs';
 
 const [comando, slug, ...resto] = process.argv.slice(2);
 
@@ -244,6 +248,8 @@ if (comando === 'criar') {
   const ensaio = resto.includes('--ensaio');
   if (lerMeta(slug).demo)
     sair(`"${slug}" é uma demonstração com conteúdo fictício: não pode ser publicada.`);
+  if (lerMeta(slug).redirecionada)
+    sair(`A prévia de "${slug}" leva ao domínio do cliente. Para voltar a mostrá-la, tire do ar antes.`);
   if (!(await verificar(slug))) process.exit(1);
   try {
     // marca antes de enviar: um envio interrompido deixa arquivos que o "remover" precisa apagar
@@ -255,6 +261,37 @@ if (comando === 'criar') {
   } catch (erro) {
     sair(`Publicação de ${URL_BASE}/${slug}/ falhou: ${erro.message}`);
   }
+} else if (comando === 'redirecionar') {
+  existente();
+  const arquivo = path.join(pastaDados(slug), 'promocao.json');
+  const dominio = fs.existsSync(arquivo) && JSON.parse(fs.readFileSync(arquivo, 'utf-8')).dominio;
+  if (!dominio) sair(`"${slug}" ainda não foi promovida: não há domínio para onde levar.`);
+  const url = process.env.ISCA_DOMINIO_URL || `https://${dominio}/`;
+  try {
+    // só troca a prévia por um redirecionamento se o site do cliente já responde
+    const resposta = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (!resposta.ok) throw new Error(`respondeu ${resposta.status}`);
+  } catch (erro) {
+    sair(`${url} ainda não está no ar (${erro.message}). Publique no domínio primeiro.`);
+  }
+  try {
+    const agora = new Date().toISOString();
+    // marca antes: um envio interrompido deixa arquivos que o "remover" precisa apagar
+    gravarMeta(slug, { publicada: lerMeta(slug).publicada || agora, redirecionada: agora });
+    redirecionar(slug, url);
+  } catch (erro) {
+    sair(`Não consegui redirecionar: ${erro.message}`);
+  }
+  console.log(`✅ a prévia de "${slug}" agora leva para ${url}`);
+} else if (comando === 'retirar') {
+  existente();
+  try {
+    retirarDoAr(slug);
+  } catch (erro) {
+    sair(`Não consegui tirar do ar: ${erro.message}`);
+  }
+  gravarMeta(slug, { publicada: undefined, redirecionada: undefined });
+  console.log(`✅ "${slug}" retirada do ar. Os arquivos continuam nesta máquina.`);
 } else if (comando === 'foto' || comando === 'logo') {
   existente();
   try {
@@ -264,6 +301,15 @@ if (comando === 'criar') {
     } else {
       console.log(`✅ ${path.relative(RAIZ, await prepararLogo(slug, resto[0]))}`);
     }
+  } catch (erro) {
+    sair(erro.message);
+  }
+} else if (comando === 'editar' || comando === 'imagem') {
+  existente();
+  try {
+    if (comando === 'editar') await editarDados(slug, resto[0]);
+    else await trocarImagem(slug, resto[0], resto[1]);
+    console.log('✅ Gravado no Mac. Para valer na prévia, publique de novo.');
   } catch (erro) {
     sair(erro.message);
   }
@@ -334,6 +380,6 @@ if (comando === 'criar') {
   console.log(`✅ "${slug}" removida desta máquina.`);
 } else {
   sair(
-    'Uso: node isca.mjs criar|build|verificar <slug> | publicar <slug> | foto | logo | dev | listar | remover <slug> --sim | promover <slug> --dominio <d> [--site-id <id>] [--email <e>] [--sim] | testar-template [nome]'
+    'Uso: node isca.mjs criar|build|verificar <slug> | publicar <slug> | redirecionar <slug> | retirar <slug> | editar <slug> <dados.json> | imagem <slug> <campo> <arquivo> | foto | logo | dev | listar | remover <slug> --sim | promover <slug> --dominio <d> [--site-id <id>] [--email <e>] [--sim] | testar-template [nome]'
   );
 }

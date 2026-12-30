@@ -154,7 +154,7 @@ deploy_to_server() {
     # Step 2: Rsync files
     echo ""
     echo -e "${YELLOW}📤 Syncing files...${NC}"
-    local rsync_command="rsync -avz --delete ${site_dist_path} ${SERVER_USER}@${SERVER_HOST}:${remote_path}"
+    local rsync_command="rsync -avz --delete --exclude=/webpage_sections/ ${site_dist_path} ${SERVER_USER}@${SERVER_HOST}:${remote_path}"
     echo "Running: $rsync_command"
     
     if $rsync_command; then

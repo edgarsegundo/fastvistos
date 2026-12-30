@@ -11,5 +11,5 @@ if [ -z "$ESCOLHA" ]; then ESCOLHA=$(ls -1 "$BK_DIR" | tail -1); fi
 ORIGEM="$BK_DIR/$ESCOLHA"
 if [ ! -d "$ORIGEM" ]; then echo "Backup '$ESCOLHA' não existe. Disponíveis:"; ls -1 "$BK_DIR"; exit 1; fi
 echo "Voltando /var/www/$SITEID para o backup $ESCOLHA ..."
-sudo rsync -a --delete --chmod=Dg+ws,Fg+w "$ORIGEM/" "/var/www/$SITEID/"
+sudo rsync -a --delete --exclude=/webpage_sections/ --chmod=Dg+ws,Fg+w "$ORIGEM/" "/var/www/$SITEID/"
 echo "Pronto. Confira o site no ar."

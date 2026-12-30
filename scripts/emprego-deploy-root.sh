@@ -20,6 +20,6 @@ if [ ! -f "${SRC}index.html" ]; then
 fi
 
 mkdir -p "$DEST"
-rsync -a --delete --filter='P /assets/images/blog/***' "$SRC" "$DEST"
+rsync -a --delete --exclude=/webpage_sections/ --filter='P /assets/images/blog/***' "$SRC" "$DEST"
 chown -R www-data:www-data "$DEST"
 echo "✅ emprego publicado em $DEST"

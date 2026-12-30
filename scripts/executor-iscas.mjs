@@ -1,0 +1,281 @@
+#!/usr/bin/env node
+// Atende os pedidos de sites-isca feitos no painel. Hoje roda no Mac; fala com o painel só por HTTP,
+// então pode rodar na VPS no futuro (site-isca/executor.md).
+//   node scripts/executor-iscas.mjs            fica rodando
+//   node scripts/executor-iscas.mjs --uma-vez  uma passada (teste)
+//   node scripts/executor-iscas.mjs --plist    imprime o arquivo do launchd
+// No .env: PAINEL_URL e ISCA_EXECUTOR_KEY (a mesma do .env do Django).
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const EMPRESAS = path.join(RAIZ, 'multi-sites/sites/site-isca/empresas');
+const INTERVALO = 15_000;
+const SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
+const DOMINIO = /^([a-z0-9-]+\.)+[a-z]{2,}$/;
+const SITE_ID = /^[a-z][a-z0-9-]{1,40}$/;
+const EMAIL = /^[^\s@-][^\s@]*@[^\s@]+\.[^\s@]+$/;
+const CAMPO = /^(hero|sobre|logo|profissional|servico-[1-9]\d?)$/;
+
+// argumentos do `isca.mjs promover`, conferidos de novo aqui (cada um vai como argumento, sem shell)
+function daVenda({ dominio, email, site_id: siteId }) {
+    if (!DOMINIO.test(dominio ?? '') || (email && !EMAIL.test(email)) || (siteId && !SITE_ID.test(siteId)))
+        throw new Error('dados da venda inválidos');
+    return ['--dominio', dominio, ...(email ? ['--email', email] : []), ...(siteId ? ['--site-id', siteId] : [])];
+}
+
+// só estas ações existem: o painel manda o nome, o slug e dados conferidos, nunca um comando
+const ACOES = {
+    publicar: (slug) => isca('publicar', slug),
+    retirar: (slug) => isca('retirar', slug),
+    redirecionar: (slug) => isca('redirecionar', slug),
+    remover: (slug) => isca('remover', slug, '--sim'),
+    ensaiar: (slug, args) => isca('promover', slug, ...daVenda(args)),
+    promover: async (slug, args) => {
+        const venda = daVenda(args);
+        await abrirTunel();
+        const resultado = await isca('promover', slug, ...venda, '--sim');
+        // a senha não vai para o banco do painel: lá se gera outra em Usuários
+        resultado.saida = resultado.saida.replace(/(Senha provisória[^:]*:).*/g, '$1 gere uma nova no painel, em Usuários.');
+        return resultado;
+    },
+    lancar: (slug) => lancar(slug),
+    editar: (slug, { dados, base }) => {
+        // o arquivo mudou no Mac depois que o painel o leu: não sobrescreve
+        if (sha(ler(path.join(EMPRESAS, slug, 'dados.json'))) !== base)
+            throw new Error('os textos mudaram no Mac depois que a tela foi aberta: abra e edite de novo');
+        return comArquivo('dados.json', dados, (arquivo) => isca('editar', slug, arquivo));
+    },
+    imagem: (slug, { campo, conteudo }) => {
+        if (!CAMPO.test(campo ?? '')) throw new Error('imagem desconhecida');
+        return comArquivo('imagem', Buffer.from(conteudo ?? '', 'base64'), (arquivo) => isca('imagem', slug, campo, arquivo));
+    },
+    criar: (slug, args) => criar(slug, args),
+};
+
+const sha = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
+
+async function comArquivo(nome, conteudo, usar) {
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-'));
+    try {
+        const arquivo = path.join(pasta, nome);
+        fs.writeFileSync(arquivo, conteudo);
+        return await usar(arquivo);
+    } finally {
+        fs.rmSync(pasta, { recursive: true, force: true });
+    }
+}
+
+function extensao(bytes) {
+    if (bytes[0] === 0x89) return 'png';
+    if (bytes[0] === 0xff) return 'jpg';
+    if (bytes.subarray(8, 12).toString() === 'WEBP') return 'webp';
+    return 'svg';
+}
+
+// Criar: abre o Claude Code no Terminal com o pedido pronto. Você acompanha e aprova o que ele pedir.
+function criar(slug, { texto, logo, foto }) {
+    if (fs.existsSync(path.join(EMPRESAS, slug))) throw new Error(`já existe a isca "${slug}" no Mac`);
+    if (!String(texto).startsWith('/novo-site\n')) throw new Error('pedido inválido');
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-criar-'));
+    const pedido = path.join(pasta, 'pedido.txt');
+    const roteiro = path.join(pasta, `criar-${slug}.command`);
+    // os rótulos são os do site-isca/prompt-modelo.md; os arquivos ficam na pasta até o Claude usar
+    for (const [conteudo, rotulo, nome] of [
+        [logo, 'Logo (caminho do arquivo ou URL)', 'logo'],
+        [foto, 'Foto do dentista (arquivo)', 'foto'],
+    ]) {
+        if (!conteudo) continue;
+        const bytes = Buffer.from(conteudo, 'base64');
+        const arquivo = path.join(pasta, `${nome}.${extensao(bytes)}`);
+        fs.writeFileSync(arquivo, bytes);
+        texto += `\n${rotulo}: ${arquivo}`;
+    }
+    // o texto vai por arquivo: o shell não interpreta o que veio do painel
+    fs.writeFileSync(pedido, texto);
+    const aspas = (t) => `'${t.replaceAll("'", `'\\''`)}'`;
+    fs.writeFileSync(roteiro, `#!/bin/zsh -il\ncd ${aspas(path.resolve(RAIZ))} && claude "$(cat ${aspas(pedido)})"\n`, { mode: 0o700 });
+    const r = spawnSync(process.env.ISCA_ABRIR || 'open', [roteiro], { encoding: 'utf-8' });
+    if (r.status !== 0) throw new Error(`não consegui abrir o Terminal: ${r.stderr || r.error?.message}`);
+    return { ok: true, saida: `Abri o Claude Code no Terminal do Mac com o pedido:\n\n${texto}` };
+}
+
+if (process.argv.includes('--plist')) {
+    const xml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    console.log(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>br.tv.ea.executor-iscas</string>
+  <key>ProgramArguments</key><array><string>${xml(process.execPath)}</string><string>${xml(fileURLToPath(import.meta.url))}</string></array>
+  <key>WorkingDirectory</key><string>${xml(path.resolve(RAIZ))}</string>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>${xml(path.dirname(process.execPath))}:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>${xml(os.homedir())}/Library/Logs/executor-iscas.log</string>
+  <key>StandardErrorPath</key><string>${xml(os.homedir())}/Library/Logs/executor-iscas.log</string>
+</dict></plist>`);
+    process.exit(0);
+}
+
+try {
+    process.loadEnvFile(path.join(RAIZ, '.env'));
+} catch {
+    /* sem .env: vale o ambiente */
+}
+const PAINEL = (process.env.PAINEL_URL || '').replace(/\/$/, '');
+const CHAVE = process.env.ISCA_EXECUTOR_KEY || '';
+if (!PAINEL || !CHAVE) {
+    console.error('Faltam PAINEL_URL e ISCA_EXECUTOR_KEY no .env.');
+    process.exit(1);
+}
+
+async function api(rota, corpo = {}) {
+    const resposta = await fetch(`${PAINEL}/api/painel/executor/${rota}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Executor-Key': CHAVE },
+        body: JSON.stringify(corpo),
+        signal: AbortSignal.timeout(30_000),
+    });
+    if (!resposta.ok) throw new Error(`${rota}: HTTP ${resposta.status}`);
+    return resposta.json();
+}
+
+const ler = (arquivo) => (fs.existsSync(arquivo) ? fs.readFileSync(arquivo, 'utf-8') : '');
+
+function iscas() {
+    return fs
+        .readdirSync(EMPRESAS)
+        .filter((slug) => SLUG.test(slug) && fs.existsSync(path.join(EMPRESAS, slug, 'dados.json')))
+        .map((slug) => {
+            const pasta = path.join(EMPRESAS, slug);
+            let meta = {};
+            try {
+                meta = JSON.parse(ler(path.join(pasta, 'meta.json')) || '{}');
+            } catch {
+                /* meta.json quebrado: segue sem */
+            }
+            let promocao = {};
+            try {
+                const { dominio, businessId } = JSON.parse(ler(path.join(pasta, 'promocao.json')) || '{}');
+                promocao = { dominio, businessId };
+            } catch {
+                /* promocao.json quebrado: segue sem */
+            }
+            return { slug, meta, promocao, dados: ler(path.join(pasta, 'dados.json')), fontes: ler(path.join(pasta, 'fontes.md')) };
+        });
+}
+
+const sincronizar = () =>
+    api('sincronizar/', { maquina: os.hostname(), ...(fs.existsSync(EMPRESAS) ? { iscas: iscas() } : {}) });
+
+function rodar(comando, args, env = {}) {
+    return new Promise((resolve) => {
+        const filho = spawn(comando, args, { cwd: RAIZ, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+        let saida = '';
+        const juntar = (pedaco) => (saida = (saida + pedaco).slice(-20_000));
+        filho.stdout.on('data', juntar);
+        filho.stderr.on('data', juntar);
+        const limite = setTimeout(() => filho.kill('SIGKILL'), 30 * 60_000);
+        const terminar = (ok) => {
+            clearTimeout(limite);
+            // sem cores do terminal
+            resolve({ ok, saida: saida.replace(/\u001b\[[0-9;]*m/g, '') });
+        };
+        filho.on('error', (erro) => (juntar(String(erro)), terminar(false)));
+        filho.on('close', (codigo) => terminar(codigo === 0));
+    });
+}
+
+const isca = (...args) => rodar(process.execPath, ['isca.mjs', ...args]);
+
+function git(...args) {
+    const r = spawnSync('git', args, { cwd: RAIZ, encoding: 'utf-8' });
+    if (r.status !== 0) throw new Error(`git ${args[0]}: ${r.stderr.trim()}`);
+    return r.stdout.trim();
+}
+
+const portaAberta = (porta) =>
+    new Promise((resolve) => {
+        const s = net.connect({ port: porta, host: '127.0.0.1' }, () => (s.end(), resolve(true)));
+        s.on('error', () => resolve(false));
+    });
+
+// o promover grava no banco pelo túnel; sem ele, abre em segundo plano
+async function abrirTunel() {
+    if (!/@127\.0\.0\.1:3307\//.test(process.env.DATABASE_URL || '') || (await portaAberta(3307))) return;
+    spawnSync('ssh', ['-f', '-N', '-o', 'BatchMode=yes', 'fv-db'], { stdio: 'ignore' });
+}
+
+// Site vendido: commita e envia SÓ o site dele (e os scripts dele no package.json) e publica na VPS.
+async function lancar(slug) {
+    const meta = JSON.parse(ler(path.join(EMPRESAS, slug, 'meta.json')) || '{}');
+    const id = meta.promovida;
+    if (!SITE_ID.test(id ?? '')) throw new Error('a isca ainda não foi promovida');
+    if (git('rev-parse', '--abbrev-ref', 'HEAD') !== 'main') throw new Error('o repositório não está na main');
+    git('fetch', 'origin', 'main');
+    if (git('rev-list', '--count', 'origin/main..HEAD') !== '0' || git('rev-list', '--count', 'HEAD..origin/main') !== '0')
+        throw new Error('a main local está diferente da origin/main: faça o push ou o pull antes');
+    const caminhos = [`multi-sites/sites/${id}`, `public/${id}`, 'package.json'];
+    if (!fs.existsSync(path.join(RAIZ, caminhos[0]))) throw new Error(`não achei ${caminhos[0]}`);
+    // o package.json vai só com os scripts deste site: o de outra venda ainda não publicada fica fora do commit
+    const arquivoPacote = path.join(RAIZ, 'package.json');
+    const local = ler(arquivoPacote);
+    const pacote = JSON.parse(git('show', 'HEAD:package.json'));
+    for (const [nome, comando] of Object.entries(JSON.parse(local).scripts ?? {}))
+        if (nome.endsWith(`:${id}`)) pacote.scripts[nome] = comando;
+    fs.writeFileSync(arquivoPacote, JSON.stringify(pacote, null, 2) + '\n');
+    try {
+        git('add', '--', ...caminhos.filter((c) => fs.existsSync(path.join(RAIZ, c))));
+        if (git('status', '--porcelain', '--', ...caminhos)) {
+            git('commit', '-m', `feat(${id}): adiciona o site próprio`, '--', ...caminhos);
+            git('push', 'origin', 'main');
+        }
+    } finally {
+        fs.writeFileSync(arquivoPacote, local);
+    }
+    const resultado = await rodar('bash', ['publish-from-local.sh', id], { SEM_PUSH: '1' });
+    // o script só avisa quando a home não responde: aqui isso é falha
+    if (/^ATENÇÃO \d{3} /m.test(resultado.saida)) resultado.ok = false;
+    return resultado;
+}
+
+async function passada() {
+    await sincronizar();
+    for (;;) {
+        const { pedido } = await api('proximo/');
+        if (!pedido) return;
+        console.log(`${new Date().toISOString()} ${pedido.acao} ${pedido.slug}`);
+        let resultado = { ok: false, saida: 'pedido recusado pelo executor' };
+        if (Object.hasOwn(ACOES, pedido.acao) && SLUG.test(pedido.slug)) {
+            // sinal de vida enquanto o build roda, para o painel não mostrar "parado"
+            const vivo = setInterval(() => api('sincronizar/', { maquina: os.hostname() }).catch(() => {}), 30_000);
+            try {
+                resultado = await ACOES[pedido.acao](pedido.slug, pedido.args ?? {});
+            } catch (erro) {
+                resultado = { ok: false, saida: erro.message };
+            }
+            clearInterval(vivo);
+        }
+        console.log(resultado.ok ? 'ok' : resultado.saida);
+        await api(`pedidos/${pedido.id}/`, resultado);
+        await sincronizar();
+    }
+}
+
+if (process.argv.includes('--uma-vez')) await passada();
+else {
+    console.log(`Atendendo ${PAINEL} a cada ${INTERVALO / 1000}s.`);
+    for (;;) {
+        try {
+            await passada();
+        } catch (erro) {
+            console.error(`${new Date().toISOString()} ${erro.message}`);
+        }
+        await new Promise((r) => setTimeout(r, INTERVALO));
+    }
+}

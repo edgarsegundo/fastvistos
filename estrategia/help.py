@@ -449,6 +449,7 @@ def main():
     comandos = {"teste": criar_teste, "limpar": limpar_teste}
     if sys.argv[1:] and sys.argv[1] in comandos:
         comandos[sys.argv[1]](db)
+        p.sincronizar_painel(db)
         return
     opcoes = [("▶ COMEÇAR (me leve ao próximo passo)", comecar),
               ("Ligar: escolher da lista", ligar),
@@ -458,9 +459,12 @@ def main():
               ("Recriar um site já criado", recriar_site)]
     try:
         while True:
+            p.sincronizar_painel(db)
             i = escolher("==== O que você quer fazer? ====", [o[0] for o in opcoes])
             if i is None:
                 return
+            # o painel pode ter mudado enquanto o menu estava parado
+            p.sincronizar_painel(db)
             try:
                 opcoes[i][1](db)
             except p.Erro as erro:

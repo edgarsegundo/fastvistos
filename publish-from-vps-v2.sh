@@ -39,6 +39,10 @@ if ! pm2 describe "render-$SITEID" >/dev/null 2>&1 && grep -qx "$SITEID" "$REGIS
   exit 1
 fi
 
+# Configuração editada no painel: gera o site-config.ts só para este build e devolve o do Git no fim (a VPS fica limpa).
+node scripts/site-config.mjs aplicar "$SITEID" 2>&1 | tee -a "$LOG_FILE"
+trap 'git checkout -q -- "multi-sites/sites/$SITEID/site-config.ts" 2>/dev/null || true' EXIT
+
 echo "Downloading images..." | tee -a "$LOG_FILE"
 npm run "download-images:$SITEID" 2>&1 | tee -a "$LOG_FILE"
 

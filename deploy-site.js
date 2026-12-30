@@ -146,7 +146,8 @@ function deploySiteLocally(siteId) {
         // Copy files
         // --chmod: grupo www-data escreve e g+s herda o grupo (o usuário do Node publica artigos sem rebuild). Feito no próprio rsync
         // porque o sudoers só libera sem senha comandos específicos (um `sudo chmod`/`find` pedia senha e quebrava o deploy).
-        execSync(`sudo rsync -av --delete --chmod=Dg+ws,Fg+w ${localPath}/ ${deployPath}/`, { stdio: 'inherit' });
+        // webpage_sections: versões gravadas pelo editor direto na VPS; não saem do build e o --delete as apagaria
+        execSync(`sudo rsync -av --delete --exclude=/webpage_sections/ --chmod=Dg+ws,Fg+w ${localPath}/ ${deployPath}/`, { stdio: 'inherit' });
 
         // Set ownership for web server
         execSync(`sudo chown -R www-data:www-data ${deployPath}`, { stdio: 'inherit' });

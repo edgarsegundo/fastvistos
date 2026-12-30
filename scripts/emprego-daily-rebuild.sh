@@ -27,6 +27,9 @@ export PATH="$PATH:/home/edgar/.nvm/versions/node/v22.0.0/bin"
 export EMPREGO_SEO_REQUIRED=1
 
 echo "=== $(date -Is) rebuild emprego ==="
+# Configuração editada no painel (mesmo do publish-from-vps-v2.sh): vale só para este build.
+node scripts/site-config.mjs aplicar emprego
+trap 'git checkout -q -- multi-sites/sites/emprego/site-config.ts 2>/dev/null || true' EXIT
 npm run build:emprego
 # -n: nunca pede senha (cron não tem terminal); falha com mensagem clara se o sudoers não estiver instalado
 sudo -n /usr/local/sbin/emprego-deploy

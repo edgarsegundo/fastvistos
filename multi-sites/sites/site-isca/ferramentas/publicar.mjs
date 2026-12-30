@@ -1,6 +1,7 @@
 // Envia uma empresa já gerada para o VPS e retira do ar quando preciso.
 // ISCA_DESTINO e ISCA_URL permitem ensaiar tudo numa pasta local.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { RAIZ } from './conteudo.mjs';
@@ -36,6 +37,33 @@ export function enviar(slug, { ensaio = false } = {}) {
   rodar('rsync', [...opcoes, `${dist}/_astro/`, `${DESTINO}/_astro/`]);
   rodar('rsync', [...opcoes, `${dist}/index.html`, `${dist}/robots.txt`, `${DESTINO}/`]);
   rodar('rsync', [...opcoes, '--delete', `${dist}/${slug}/`, `${DESTINO}/${slug}/`]);
+}
+
+// Cliente com domínio próprio: a pasta da prévia passa a ter só um redirecionamento para lá.
+export function redirecionar(slug, url) {
+  if (!SLUG.test(slug)) throw new Error(`Slug inválido: "${slug}"`);
+  const destino = new URL(url);
+  const alvo = destino.href.replace(/"/g, '%22');
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-redir-'));
+  try {
+    fs.writeFileSync(
+      path.join(pasta, 'index.html'),
+      `<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=${alvo}">
+<link rel="canonical" href="${alvo}">
+<title>Este site mudou de endereço</title>
+<p>Este site agora está em <a href="${alvo}">${destino.host}</a>.</p>
+</html>
+`,
+    );
+    liberarLeitura(pasta);
+    rodar('rsync', ['-az', '--delete', `${pasta}/`, `${DESTINO}/${slug}/`]);
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
 }
 
 export async function confirmarNoAr(slug) {

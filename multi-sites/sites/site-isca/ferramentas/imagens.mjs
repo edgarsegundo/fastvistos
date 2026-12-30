@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import dotenv from 'dotenv';
 import { RAIZ, pastaPublica } from './conteudo.mjs';
 
-const TAMANHOS = { hero: [1200, 900], sobre: [1200, 900], servico: [400, 400], blog: [800, 500] };
+export const TAMANHOS = { hero: [1200, 900], sobre: [1200, 900], servico: [400, 400], blog: [800, 500] };
 
 function destino(slug, nome) {
   const arquivo = path.join(pastaPublica(slug), nome);

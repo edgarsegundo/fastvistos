@@ -31,6 +31,7 @@ from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 
 import classificar_site
+import sincronia
 
 PASTA = Path(__file__).resolve().parent
 BANCO = Path(os.getenv("PROSPECCAO_DB") or PASTA / "dados" / "prospeccao.db")
@@ -131,11 +132,23 @@ def abrir():
             db.execute("ALTER TABLE empresas ADD COLUMN site_manual INTEGER NOT NULL DEFAULT 0")
             db.execute("ALTER TABLE empresas DROP COLUMN tem_site")
         reclassificar(db)
-    for coluna in ("slug", "proximo_contato"):
+    for coluna in ("slug", "proximo_contato", "painel_base"):
         if coluna not in colunas:
             with db:
                 db.execute(f"ALTER TABLE empresas ADD COLUMN {coluna} TEXT")
     return db
+
+
+_ultimo_aviso = ""
+
+
+def sincronizar_painel(db):
+    """Manda para o painel o que mudou aqui e traz o que mudou lá. Avisa uma vez se não der."""
+    global _ultimo_aviso
+    aviso = sincronia.sincronizar(db, PASTA.parent, agora())
+    if aviso and aviso != _ultimo_aviso:
+        print(aviso)
+    _ultimo_aviso = aviso
 
 
 def classificar(db, empresa_id):
@@ -547,7 +560,8 @@ def serve(e):
 def candidatas(db):
     """A fila para criar site, da melhor para a pior."""
     linhas = db.execute("SELECT * FROM empresas WHERE situacao = 'selecionada'").fetchall()
-    return sorted(linhas, key=lambda e: (e["place_id"] != "TESTE", -pontos(e),
+    # o que veio do painel (cadastro à mão, indicação) passa à frente
+    return sorted(linhas, key=lambda e: (e["place_id"] != "TESTE", not e["place_id"].startswith("painel:"), -pontos(e),
                                         -(e["avaliacoes"] or 0)))
 
 
@@ -703,6 +717,7 @@ def main():
 
     db = abrir()
     try:
+        sincronizar_painel(db)
         if args.comando == "buscar":
             buscar(db, args.cidade, args.nicho, args.paginas, args.forcar)
             lembrar(db, cidade=args.cidade, nicho=args.nicho)
@@ -726,6 +741,7 @@ def main():
             reclassificar(db)
         else:
             menu(db)
+        sincronizar_painel(db)
     except Erro as erro:
         sys.exit(str(erro))
     except (KeyboardInterrupt, EOFError):

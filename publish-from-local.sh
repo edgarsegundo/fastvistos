@@ -24,10 +24,13 @@ NODE="export PATH=\$PATH:/home/edgar/.nvm/versions/node/v22.0.0/bin"
 
 echo "===== START DEPLOY: $SITEID at $(date) =====" | tee -a "$LOG_FILE"
 
-echo "Pushing changes to repo..." | tee -a "$LOG_FILE"
-if ! ~/Repos/pu.sh 2>&1 | tee -a "$LOG_FILE"; then
-  echo "ERROR: Failed to push changes." | tee -a "$LOG_FILE"
-  exit 1
+# SEM_PUSH=1: quem chamou já commitou e enviou só o que devia (o pu.sh faz `git add .`)
+if [ "${SEM_PUSH:-}" != "1" ]; then
+  echo "Pushing changes to repo..." | tee -a "$LOG_FILE"
+  if ! ~/Repos/pu.sh 2>&1 | tee -a "$LOG_FILE"; then
+    echo "ERROR: Failed to push changes." | tee -a "$LOG_FILE"
+    exit 1
+  fi
 fi
 
 # A VPS é só destino de deploy: espelha o origin/main. O status antes do reset registra o que seria perdido.
