@@ -11,7 +11,7 @@ const gravar = (slug, dados) =>
   fs.writeFileSync(arquivoDados(slug), JSON.stringify(dados, null, 2) + '\n');
 
 // guarda os arquivos, faz a mudança e desfaz se ela quebrar ou a validação reprovar
-async function comVolta(arquivos, slug, mudar) {
+export async function comVolta(arquivos, slug, mudar) {
   const antes = arquivos.map((a) => (fs.existsSync(a) ? fs.readFileSync(a) : null));
   const voltar = () =>
     arquivos.forEach((a, i) =>

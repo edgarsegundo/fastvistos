@@ -13,8 +13,8 @@ sem apresentar plano (o plano é só para o lote).
 
 1. O código é o `id` da empresa na base: `python3 estrategia/prospectar.py ver <id>`. Se não existir,
    ou a empresa estiver como "não contatar", avise e pare.
-2. Crie o site com o template `dentista`, seguindo `.claude/skills/novo-site/SKILL.md` e usando os
-   dados da base. Em `fontes.md`, a origem é a base de prospecção. Se o slug já existir, não
+2. Crie o site com o template `dentista`, seguindo `.claude/skills/novo-site/SKILL.md` (etapas 2, 3 e
+   `dentista`) e usando os dados da base. Neste pedido avulso, pule a revisão (etapa 5): vale o passo 4 abaixo. Em `fontes.md`, a origem é a base de prospecção. Se o slug já existir, não
    sobrescreva: pergunte.
 3. **Imagem anexada = logo da empresa do dentista** (não é foto do profissional nem hero), salvo se o
    usuário disser outra coisa.
@@ -149,7 +149,7 @@ com coordenadas: 448 · com nota: 421 · categoria "Clínica odontológica": 125
 - CRO nunca é inventado. Sem foto, o site mostra iniciais. Publicidade odontológica: sem preço,
   promessa de resultado ou especialidade não confirmada.
 - Não usar fotos nem textos de avaliações do Google. O mapa nunca busca pelo nome.
-- Regras completas em `.claude/skills/novo-site/SKILL.md` (seção "Dentista").
+- Regras completas em `.claude/skills/novo-site/etapas/dentista.md`.
 
 ## Comandos
 `verificar <slug>` (build + navegador + screenshots), `publicar <slug> [--ensaio]`, `listar`,

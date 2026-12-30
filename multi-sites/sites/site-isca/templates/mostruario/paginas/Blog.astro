@@ -1,0 +1,25 @@
+---
+import Casca from '../blocos/Casca.astro';
+import Foto from '../blocos/Foto.astro';
+import type { Dados } from '../../../comum/tipos';
+import type { Artigo } from '../../../comum/empresas';
+
+const { dados, slug, artigos } = Astro.props as { dados: Dados; slug: string; artigos: Artigo[] };
+const blog = dados.blog!;
+---
+
+<Casca dados={dados} slug={slug} titulo={`${blog.titulo} | ${dados.negocio.nome}`} descricao={blog.descricao}>
+    <div class="caixa miolo">
+        <h1>{blog.titulo}</h1>
+        <p class="suave">{blog.descricao}</p>
+        <div class="casos lista">
+            {artigos.map((a) => (
+                <a href={`/${slug}/blog/${a.slug}/`}>
+                    <Foto slug={slug} arquivo={a.imagem} alt="" />
+                    <h3>{a.titulo}</h3>
+                    <p>{a.resumo}</p>
+                </a>
+            ))}
+        </div>
+    </div>
+</Casca>

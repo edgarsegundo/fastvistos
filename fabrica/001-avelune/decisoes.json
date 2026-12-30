@@ -1,0 +1,60 @@
+{
+  "propostas": {
+    "rotulo-1": {
+      "estado": "aceita"
+    },
+    "rotulo-3": {
+      "estado": "aceita"
+    },
+    "rotulo-4": {
+      "estado": "aceita"
+    },
+    "rotulo-5": {
+      "estado": "aceita"
+    },
+    "rotulo-6": {
+      "estado": "aceita"
+    },
+    "rotulo-7": {
+      "estado": "aceita"
+    },
+    "rotulo-8": {
+      "estado": "aceita"
+    },
+    "rotulo-9": {
+      "estado": "aceita"
+    },
+    "rotulo-10": {
+      "estado": "aceita"
+    },
+    "rotulo-11": {
+      "estado": "aceita"
+    },
+    "italico": {
+      "estado": "descartada",
+      "motivo": "prefiro como estava"
+    },
+    "fonte": {
+      "estado": "aceita"
+    },
+    "titulo-320": {
+      "estado": "aceita"
+    },
+    "passos": {
+      "estado": "aceita"
+    },
+    "recursos": {
+      "estado": "aceita"
+    },
+    "quebras": {
+      "estado": "aceita"
+    },
+    "toque": {
+      "estado": "aceita"
+    },
+    "seguranca": {
+      "estado": "aceita"
+    }
+  },
+  "comentarios": []
+}

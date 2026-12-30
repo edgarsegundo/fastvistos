@@ -10,10 +10,18 @@ import {
   RAIZ,
   SITE,
   carregarRegras,
+  pastaArea,
   pastaDados,
   pastaPublica,
   validarConteudo,
 } from './conteudo.mjs';
+import {
+  arquivoDe,
+  coletar,
+  dominioAntigoDiferente,
+  lerRedirecionamentos,
+  temCaptura,
+} from './redirecionamentos.mjs';
 
 const API =
   process.env.ISCA_API || 'https://sys.fastvistos.com.br/api/create-user-for-business/';
@@ -222,10 +230,23 @@ const artigos = await BlogService.getRecentArticles(3);
 }
 `;
 
-// Artigos iguais aos do banco de artigos do template: num site indexado, é conteúdo duplicado.
-function artigosRepetidos(slug, template) {
-  const banco = path.join(SITE, 'templates', template, 'exemplo/blog');
-  if (!fs.existsSync(path.join(SITE, 'templates', template, 'base.json'))) return [];
+// Visual que monta o trecho do blog na própria home (mostruário): mesma forma, artigos do banco.
+const ARTIGOS_DO_BANCO = `// Os 3 artigos mais recentes, no formato que a home usa.
+import { BlogService } from '../../lib/blog-service.ts';
+
+export const recentes = async () =>
+    (await BlogService.getRecentArticles(3)).map((a: any) => ({
+        slug: a.slug,
+        titulo: a.title,
+        resumo: a.description,
+        imagem: a.image ? \`assets/images/blog/\${a.image.replace(/^.*\\//, '')}\` : 'favicon.png',
+    }));
+`;
+
+// Artigos iguais aos do banco de artigos do kit: num site indexado, é conteúdo duplicado.
+function artigosRepetidos(slug, area) {
+  const banco = path.join(area, 'blog');
+  if (!fs.existsSync(banco)) return [];
   return lerArtigos(slug)
     .map((a) => `${a.slug}.md`)
     .filter((nome) => {
@@ -242,7 +263,7 @@ const PRIVACIDADE = `<div class="artigo mx-auto max-w-3xl px-4 py-12">
 </div>
 `;
 
-async function gerarArquivos({ slug, id, dominio, businessId, dados, email }) {
+export async function gerarArquivos({ slug, id, dominio, businessId, dados, email }) {
   const origemTemplate = path.join(SITE, 'templates', dados.template);
   const site = pastaSite(id);
   const home = path.join(site, 'home');
@@ -279,36 +300,41 @@ async function gerarArquivos({ slug, id, dominio, businessId, dados, email }) {
     const texto = ler(arquivo)
       .replaceAll("'../../../comum/", "'../../comum/")
       .replaceAll('/${slug}/', '/')
-      .replaceAll("'public/site-isca', slug", `'public/${id}'`);
+      .replaceAll("'public/site-isca', slug", `'public/${id}'`)
+      .replaceAll('desta prévia', 'deste site');
     fs.writeFileSync(arquivo, texto);
   }
   const layout = path.join(home, 'comum/Layout.astro');
   trocar(layout, /^.*name="robots".*\r?\n/m, '        <link rel="canonical" href={url} />\n');
   trocar(layout, /^\/\/ Layout de todo site-isca.*$/m, '// Layout da home deste site.');
   trocar(layout, /href=\{dados\.negocio\.logo \?[^}]*\}[^}]*\}/, 'href="/favicon.png"');
-  trocar(
-    path.join(home, 'template/blocos/Rodape.astro'),
-    /\s*<p[^>]*>\s*Prévia de demonstração[^<]*<\/p>/,
-    ''
-  );
+  // no mostruário o rodapé está na Casca e não tem o aviso (a conferência final pega se passar a ter)
+  const rodape = path.join(home, 'template/blocos/Rodape.astro');
+  if (fs.existsSync(rodape)) {
+    trocar(rodape, /\s*<p[^>]*>\s*Prévia de demonstração[^<]*<\/p>/, '');
+  }
   const paginaHome = path.join(home, 'template/paginas/Home.astro');
+  if (/\blerArtigos\b/.test(ler(paginaHome))) {
+    trocar(paginaHome, /^import \{ lerArtigos \}.*$/m, "import { recentes } from '../artigos';");
+    trocar(paginaHome, /dados\.blog \? lerArtigos\(slug\)\.slice\(0, 3\) : \[\]/, 'dados.blog ? await recentes() : []');
+    escrever(path.join(home, 'template/artigos.ts'), ARTIGOS_DO_BANCO);
+  }
   if (temFormulario) {
     trocar(paginaHome, /^import Contato .*\r?\n/m, '');
     trocar(paginaHome, /^\s*<Contato .*\r?\n/m, '');
   }
-  const personalizar = path.join(home, 'template/blocos/Personalizar.astro');
-  if (fs.existsSync(personalizar)) {
-    const base = path.join(home, 'template/paginas/Base.astro');
-    fs.rmSync(personalizar);
-    trocar(base, /^import Personalizar .*\r?\n/m, '');
-    trocar(base, /^\s*<Personalizar .*\r?\n/m, '');
+  // editor e convite de assinatura só existem na prévia
+  for (const sobra of ['Editor.astro', 'Assinar.astro', 'editaveis.mjs', 'paletas.json']) {
+    fs.rmSync(path.join(home, 'comum', sobra));
   }
-  const assinar = path.join(home, 'template/blocos/CtaAssinar.astro');
-  if (fs.existsSync(assinar)) {
-    const rodape = path.join(home, 'template/blocos/Rodape.astro');
-    fs.rmSync(assinar);
-    trocar(rodape, /^import CtaAssinar .*\r?\n/m, '');
-    trocar(rodape, /^\s*<CtaAssinar .*\r?\n/m, '');
+  for (const linha of [
+    /^import Assinar .*\r?\n/m,
+    /^import Editor .*\r?\n/m,
+    /^const naHome = .*\r?\n/m,
+    /^\s*<Assinar .*\r?\n/m,
+    /^\s*\{naHome && <Editor .*\r?\n/m,
+  ]) {
+    trocar(layout, linha, '');
   }
   // legendas que só fazem sentido na prévia, como "Sua foto aqui"
   const profissional = path.join(home, 'template/blocos/Profissional.astro');
@@ -316,7 +342,13 @@ async function gerarArquivos({ slug, id, dominio, businessId, dados, email }) {
     trocar(profissional, /\s*<span data-previa[^>]*>[^<]*<\/span>/, '');
   }
   const blogHome = path.join(home, 'template/blocos/BlogHome.astro');
-  if (fs.existsSync(blogHome)) fs.writeFileSync(blogHome, BLOG_HOME);
+  if (fs.existsSync(blogHome)) {
+    const tituloBlog = dados.template.startsWith('dentista')
+      ? 'Dicas para o seu sorriso'
+      : (dados.blog?.titulo ?? 'Blog');
+    const titulo = `>{${JSON.stringify(tituloBlog)}}<`;
+    fs.writeFileSync(blogHome, BLOG_HOME.replace('>Dicas para o seu sorriso<', () => titulo));
+  }
   escrever(path.join(home, 'comum/TextoPrivacidade.astro'), PRIVACIDADE);
   escrever(path.join(home, 'dados.json'), JSON.stringify(dados, null, 2) + '\n');
   for (const arquivo of arquivosDe(home).filter((f) => /\.(astro|ts)$/.test(f))) {
@@ -546,7 +578,8 @@ export async function promover(slug, { dominio, siteId, email, sim }) {
   if (problemas.length) throw new Error(`conteúdo reprovado:\n   - ${problemas.join('\n   - ')}`);
 
   const dados = JSON.parse(ler(path.join(pastaDados(slug), 'dados.json')));
-  const { PARA_PROMOVER = [] } = await carregarRegras(dados.template);
+  const regras = await carregarRegras(dados.template);
+  const { PARA_PROMOVER = [] } = regras;
   const faltam = PARA_PROMOVER.filter((c) => !c.split('.').reduce((v, k) => v?.[k], dados));
   if (faltam.length) {
     throw new Error(
@@ -556,7 +589,7 @@ export async function promover(slug, { dominio, siteId, email, sim }) {
   const artigos = lerArtigos(slug).length;
   if (!artigos) throw new Error('a empresa não tem artigos; o blog padrão ficaria vazio');
 
-  const repetidos = feito.banco ? [] : artigosRepetidos(slug, dados.template);
+  const repetidos = feito.banco ? [] : artigosRepetidos(slug, pastaArea(regras));
   if (repetidos.length) {
     console.log(
       `⚠️  ${repetidos.length} artigo(s) iguais aos de outras prévias: ${repetidos.join(', ')}.\n` +
@@ -564,7 +597,29 @@ export async function promover(slug, { dominio, siteId, email, sim }) {
     );
   }
 
-  if (!feito.arquivos && fs.existsSync(path.join(SITE, 'templates', dados.template, 'paletas.json'))) {
+  // repaginação: os endereços do site antigo não podem virar 404
+  let antigo = lerRedirecionamentos(slug);
+  if (!antigo && temCaptura(slug)) {
+    try {
+      antigo = await coletar(slug);
+    } catch (erro) {
+      console.log(`⚠️  Não listei os endereços do site antigo (${erro.message}).`);
+    }
+  }
+  if (antigo) {
+    console.log(
+      `ℹ️  Site antigo ${antigo.origem}: ${Object.keys(antigo.rotas).length} endereço(s) a redirecionar.\n` +
+        `    Confira os destinos em ${path.relative(RAIZ, arquivoDe(slug))}.`
+    );
+    if (dominioAntigoDiferente(antigo, dominio)) {
+      console.log(
+        `⚠️  O site antigo está em outro domínio. Os links antigos só chegam aqui se o cliente apontar\n` +
+          `    ${new URL(antigo.origem).host} para o servidor e ele redirecionar para ${dominio}.`
+      );
+    }
+  }
+
+  if (!feito.arquivos) {
     console.log(`ℹ️  Confira antes se o cliente salvou escolhas: node isca.mjs escolhas ${slug}`);
   }
 
@@ -640,6 +695,10 @@ Falta, à mão:
    3. Domínio: DNS e reverse-proxy-config/create-astro-site-conf.sh para /var/www/${id}
    4. Publicar: ./publish-from-local.sh ${id}
    5. SEO, formulário de contato e imagens dos artigos no painel
-   6. Redirecionar site.ea.tv.br/${slug}/ para o domínio novo`);
+   6. Trocar a prévia por um redirecionamento: node isca.mjs redirecionar ${slug}${
+     antigo
+       ? `\n   7. Site antigo, depois do passo 3: node isca.mjs nginx ${slug} ~/Repos/reverse-proxy-config/sites/${dominio}.conf`
+       : ''
+   }`);
   return id;
 }

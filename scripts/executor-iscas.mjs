@@ -29,6 +29,44 @@ function daVenda({ dominio, email, site_id: siteId }) {
     return ['--dominio', dominio, ...(email ? ['--email', email] : []), ...(siteId ? ['--site-id', siteId] : [])];
 }
 
+const TEMPLATES = path.join(RAIZ, 'multi-sites/sites/site-isca/templates');
+const REVISOES = path.join(RAIZ, 'fabrica/revisoes');
+
+// modelos para escolher no painel (templates com schema), com a miniatura de fabrica/revisao/miniaturas.mjs
+function catalogo() {
+    let fichas = {};
+    try {
+        fichas = JSON.parse(ler(path.join(TEMPLATES, 'catalogo.json')) || '{}');
+    } catch {
+        /* catalogo.json quebrado: segue só com os nomes */
+    }
+    return fs
+        .readdirSync(TEMPLATES)
+        .filter((nome) => SLUG.test(nome) && fs.existsSync(path.join(TEMPLATES, nome, 'schema.mjs')))
+        .sort()
+        .map((nome) => {
+            const miniatura = path.join(TEMPLATES, nome, 'miniatura.jpg');
+            return {
+                nome,
+                descricao: String(fichas[nome]?.descricao ?? ''),
+                promovivel: fichas[nome]?.promovivel !== false,
+                miniatura: fs.existsSync(miniatura) ? fs.readFileSync(miniatura).toString('base64') : '',
+            };
+        });
+}
+
+// quantos achados novos esperam decisão; null quando não há revisão aberta
+function revisaoPendente(slug, publicada) {
+    try {
+        const { gerado, achados } = JSON.parse(ler(path.join(REVISOES, slug, 'achados.json')));
+        if (publicada && publicada > gerado) return null; // publicada depois da revisão: já passou
+        const decisoes = JSON.parse(ler(path.join(REVISOES, slug, 'decisoes.json')) || '{}').propostas ?? {};
+        return achados.filter((a) => a.grupo === 'novo' && !decisoes[a.id] && !a.decisao).length;
+    } catch {
+        return null;
+    }
+}
+
 // só estas ações existem: o painel manda o nome, o slug e dados conferidos, nunca um comando
 const ACOES = {
     publicar: (slug) => isca('publicar', slug),
@@ -56,6 +94,7 @@ const ACOES = {
         return comArquivo('imagem', Buffer.from(conteudo ?? '', 'base64'), (arquivo) => isca('imagem', slug, campo, arquivo));
     },
     criar: (slug, args) => criar(slug, args),
+    revisar: (slug) => revisar(slug),
 };
 
 const sha = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
@@ -84,7 +123,6 @@ function criar(slug, { texto, logo, foto }) {
     if (!String(texto).startsWith('/novo-site\n')) throw new Error('pedido inválido');
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-criar-'));
     const pedido = path.join(pasta, 'pedido.txt');
-    const roteiro = path.join(pasta, `criar-${slug}.command`);
     // os rótulos são os do site-isca/prompt-modelo.md; os arquivos ficam na pasta até o Claude usar
     for (const [conteudo, rotulo, nome] of [
         [logo, 'Logo (caminho do arquivo ou URL)', 'logo'],
@@ -98,11 +136,25 @@ function criar(slug, { texto, logo, foto }) {
     }
     // o texto vai por arquivo: o shell não interpreta o que veio do painel
     fs.writeFileSync(pedido, texto);
-    const aspas = (t) => `'${t.replaceAll("'", `'\\''`)}'`;
-    fs.writeFileSync(roteiro, `#!/bin/zsh -il\ncd ${aspas(path.resolve(RAIZ))} && claude "$(cat ${aspas(pedido)})"\n`, { mode: 0o700 });
+    noTerminal(pasta, `criar-${slug}`, `claude "$(cat ${aspas(pedido)})"`);
+    return { ok: true, saida: `Abri o Claude Code no Terminal do Mac com o pedido:\n\n${texto}` };
+}
+
+const aspas = (t) => `'${t.replaceAll("'", `'\\''`)}'`;
+
+function noTerminal(pasta, nome, comando) {
+    const roteiro = path.join(pasta, `${nome}.command`);
+    fs.writeFileSync(roteiro, `#!/bin/zsh -il\ncd ${aspas(path.resolve(RAIZ))} && ${comando}\n`, { mode: 0o700 });
     const r = spawnSync(process.env.ISCA_ABRIR || 'open', [roteiro], { encoding: 'utf-8' });
     if (r.status !== 0) throw new Error(`não consegui abrir o Terminal: ${r.stderr || r.error?.message}`);
-    return { ok: true, saida: `Abri o Claude Code no Terminal do Mac com o pedido:\n\n${texto}` };
+}
+
+// Revisar: junta os achados e abre a tela no navegador do Mac (o slug já foi conferido pelo padrão)
+function revisar(slug) {
+    if (!fs.existsSync(path.join(EMPRESAS, slug, 'dados.json'))) throw new Error(`não achei a isca "${slug}" no Mac`);
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-revisar-'));
+    noTerminal(pasta, `revisar-${slug}`, `cd fabrica && ABRIR=1 ./fabricar.sh revisar isca:${slug}`);
+    return { ok: true, saida: 'Abri o Terminal do Mac. A tela de revisão abre no navegador quando as ferramentas terminarem (alguns minutos).' };
 }
 
 if (process.argv.includes('--plist')) {
@@ -166,12 +218,23 @@ function iscas() {
             } catch {
                 /* promocao.json quebrado: segue sem */
             }
-            return { slug, meta, promocao, dados: ler(path.join(pasta, 'dados.json')), fontes: ler(path.join(pasta, 'fontes.md')) };
+            const revisao = revisaoPendente(slug, meta.publicada);
+            return { slug, meta, promocao, revisao, dados: ler(path.join(pasta, 'dados.json')), fontes: ler(path.join(pasta, 'fontes.md')) };
         });
 }
 
-const sincronizar = () =>
-    api('sincronizar/', { maquina: os.hostname(), ...(fs.existsSync(EMPRESAS) ? { iscas: iscas() } : {}) });
+// as miniaturas só vão quando o painel tem outra versão do catálogo
+let catalogoNoPainel = '';
+async function sincronizar() {
+    const modelos = catalogo();
+    const versao = sha(JSON.stringify(modelos));
+    const resposta = await api('sincronizar/', {
+        maquina: os.hostname(),
+        ...(fs.existsSync(EMPRESAS) ? { iscas: iscas() } : {}),
+        ...(versao !== catalogoNoPainel ? { catalogo: modelos, catalogo_versao: versao } : {}),
+    });
+    catalogoNoPainel = resposta.catalogo ?? versao; // painel antigo não responde: não reenvia a cada volta
+}
 
 function rodar(comando, args, env = {}) {
     return new Promise((resolve) => {

@@ -1,6 +1,6 @@
-// Recebe as escolhas do "Personalize seu site". Só grava: nada daqui volta a aparecer no site.
+// Recebe o que foi mudado no "Personalize seu site". Só grava: nada daqui volta a aparecer no site.
 // Um arquivo, sem dependências, para rodar no VPS com "node receber.mjs" (ver site-isca/servidor.md).
-//   POST /_envio/<slug>  { paleta, hero, foto }
+//   POST /_envio/<slug>  { paleta, hero, foto, textos: {caminho: texto}, imagens: {caminho: data-url} }
 //   SITE_DIR: pasta com uma subpasta por empresa publicada   ENVIOS_DIR: onde gravar (fora do site)
 import fs from 'node:fs';
 import http from 'node:http';
@@ -10,7 +10,7 @@ const PORTA = Number(process.env.PORTA || 3911);
 const SITE_DIR = process.env.SITE_DIR;
 const ENVIOS_DIR = process.env.ENVIOS_DIR;
 const DEV = process.env.ENVIOS_DEV === '1'; // página e receptor em portas diferentes
-const LIMITE_CORPO = 1_500_000;
+const LIMITE_CORPO = 2_000_000; // o nginx aceita 2m
 const POR_HORA = 20;
 const GUARDAR = 5; // versões por empresa: o disco não cresce sem limite
 
@@ -22,17 +22,32 @@ if (!SITE_DIR || !ENVIOS_DIR) {
 let envios = new Map(); // ip -> quantidade na hora atual
 setInterval(() => (envios = new Map()), 3_600_000).unref();
 
-function validar({ paleta = null, hero = null, foto = null }) {
+// confere o início do arquivo, não só o rótulo
+function jpeg(valor) {
+  const base64 = typeof valor === 'string' && /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(valor)?.[1];
+  return Boolean(base64) && Buffer.from(base64.slice(0, 8), 'base64').toString('hex').startsWith('ffd8ff');
+}
+
+// caminho no dados.json, ex.: servicos.itens.0.titulo (quem aplica ainda confere se é editável)
+const CAMINHO = /^[a-zA-Z]+(\.[a-zA-Z0-9]{1,20}){1,4}$/;
+
+function mapa(valor, maximo, vale) {
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return null;
+  const itens = Object.entries(valor);
+  if (itens.length > maximo || !itens.every(([k, v]) => CAMINHO.test(k) && vale(v))) return null;
+  return Object.fromEntries(itens);
+}
+
+function validar({ paleta = null, hero = null, foto = null, textos = {}, imagens = {} }) {
   if (paleta !== null && !(Number.isInteger(paleta) && paleta >= 0 && paleta < 20)) return null;
   if (hero !== null && !/^[\w .()-]{1,80}\.(webp|jpe?g|png)$/i.test(hero)) return null;
-  if (foto !== null) {
-    const base64 = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(foto)?.[1];
-    // confere o início do arquivo, não só o rótulo
-    if (!base64 || !Buffer.from(base64.slice(0, 8), 'base64').toString('hex').startsWith('ffd8ff'))
-      return null;
-  }
-  if (paleta === null && hero === null && foto === null) return null;
-  return { paleta, hero, foto };
+  if (foto !== null && !jpeg(foto)) return null;
+  const t = mapa(textos, 150, (v) => typeof v === 'string' && v.length > 0 && v.length <= 600);
+  const i = mapa(imagens, 4, jpeg);
+  if (!t || !i) return null;
+  const vazio = paleta === null && hero === null && foto === null;
+  if (vazio && !Object.keys(t).length && !Object.keys(i).length) return null;
+  return { paleta, hero, foto, textos: t, imagens: i };
 }
 
 http
@@ -82,7 +97,8 @@ http
           fs.rmSync(path.join(pasta, antigo));
         }
         console.log(`${agora} ${slug} salvo`);
-        responder(204);
+        // 201 diz ao editor que este receptor grava textos e fotos; o antigo respondia 204 e os descartava
+        responder(201);
       } catch (erro) {
         console.error(erro.message);
         responder(500);

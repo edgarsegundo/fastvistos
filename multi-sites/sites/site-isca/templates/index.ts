@@ -19,8 +19,13 @@ import D3Home from './dentista3/paginas/Home.astro';
 import D3Blog from './dentista3/paginas/Blog.astro';
 import D3Artigo from './dentista3/paginas/Artigo.astro';
 import D3Privacidade from './dentista3/paginas/Privacidade.astro';
+import MoHome from './mostruario/paginas/Home.astro';
+import MoBlog from './mostruario/paginas/Blog.astro';
+import MoArtigo from './mostruario/paginas/Artigo.astro';
+import MoPrivacidade from './mostruario/paginas/Privacidade.astro';
 
 const REGISTRO = {
+  mostruario: { Home: MoHome, Blog: MoBlog, Artigo: MoArtigo, Privacidade: MoPrivacidade },
   fastvistos: { Home: FvHome, Blog: FvBlog, Artigo: FvArtigo, Privacidade: FvPrivacidade },
     ea: { Home: EaHome, Blog: EaBlog, Artigo: EaArtigo, Privacidade: EaPrivacidade },
   dentista: { Home: DeHome, Blog: DeBlog, Artigo: DeArtigo, Privacidade: DePrivacidade },

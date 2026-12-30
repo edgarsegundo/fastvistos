@@ -2,6 +2,8 @@
 // Layout de todo site-isca: sempre noindex e sem analytics.
 import '../styles/global.css';
 import type { Dados } from './tipos';
+import Assinar from './Assinar.astro';
+import Editor from './Editor.astro';
 
 interface Props {
     dados: Dados;
@@ -23,6 +25,7 @@ const {
     fontes = 'https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap',
 } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
+const naHome = Astro.url.pathname.replace(/\/$/, '') === `/${slug}`;
 const imagemUrl = new URL(`/${slug}/${imagem}`, Astro.site).href;
 
 const VARIAVEIS = {
@@ -71,5 +74,7 @@ const cores = Object.entries(VARIAVEIS)
     </head>
     <body class="font-sans antialiased bg-white text-gray-700 overflow-x-hidden">
         <slot />
+        <Assinar slug={slug} nome={dados.negocio.nome} />
+        {naHome && <Editor dados={dados} slug={slug} />}
     </body>
 </html>

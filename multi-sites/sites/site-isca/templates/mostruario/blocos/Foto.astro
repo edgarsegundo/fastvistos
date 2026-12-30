@@ -1,0 +1,5 @@
+---
+const { slug, arquivo, alt, classe = '' } = Astro.props;
+---
+
+<div class:list={['foto', classe]}><img src={`/${slug}/${arquivo}`} alt={alt} loading="lazy" /></div>

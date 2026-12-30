@@ -1,0 +1,26 @@
+---
+import Casca from '../blocos/Casca.astro';
+import Foto from '../blocos/Foto.astro';
+import type { Dados } from '../../../comum/tipos';
+import type { Artigo } from '../../../comum/empresas';
+
+const { dados, slug, artigo } = Astro.props as { dados: Dados; slug: string; artigo: Artigo };
+const esquema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: artigo.titulo,
+    description: artigo.resumo,
+    datePublished: artigo.data,
+    image: new URL(`/${slug}/${artigo.imagem}`, Astro.site).href,
+    author: { '@type': 'Organization', name: dados.negocio.nome },
+};
+---
+
+<Casca dados={dados} slug={slug} titulo={`${artigo.titulo} | ${dados.negocio.nome}`} descricao={artigo.resumo} imagem={artigo.imagem} esquemas={[esquema]}>
+    <article class="caixa miolo leitura">
+        <a href={`/${slug}/blog/`}>← Voltar ao blog</a>
+        <h1>{artigo.titulo}</h1>
+        <Foto slug={slug} arquivo={artigo.imagem} alt="" />
+        <div class="artigo mt-8" set:html={artigo.html} />
+    </article>
+</Casca>

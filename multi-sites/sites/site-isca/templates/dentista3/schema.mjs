@@ -11,6 +11,8 @@ import {
 
 export { artigo, ARTIGOS, CONTRASTE, MAIOR_PALAVRA };
 
+export const AREA = 'dentista'; // kit de conteúdo em areas/dentista/
+
 export const ICONES = [
   'limpeza',
   'restauracao',

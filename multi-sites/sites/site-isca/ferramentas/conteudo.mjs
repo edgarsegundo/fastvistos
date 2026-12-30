@@ -9,6 +9,9 @@ export const RAIZ = path.resolve(SITE, '../../..');
 export const pastaDados = (slug) => path.join(SITE, 'empresas', slug);
 export const pastaPublica = (slug) => path.join(RAIZ, 'public/site-isca', slug);
 
+// Kit de área (conteúdo e regras de um ramo). Cada visual declara o seu em schema.mjs; sem AREA, é o genérico.
+export const pastaArea = (regras) => path.join(SITE, 'areas', regras.AREA ?? 'generico');
+
 export const lerJson = (arquivo) => JSON.parse(fs.readFileSync(arquivo, 'utf-8'));
 
 export function lerMeta(slug) {
@@ -84,6 +87,7 @@ export async function validarConteudo(slug) {
     ['logo', dados.negocio.logo],
     ['profissional', dados.profissional?.foto],
     ...dados.servicos.itens.map((i) => ['servico', i.imagem]),
+    ...(regras.imagensExtras?.(dados) ?? []),
   ];
 
   if (dados.blog) {
@@ -140,7 +144,7 @@ export async function validarConteudo(slug) {
   }
 
   if (!lerMeta(slug).demo) {
-    problemas.push(...sobrasDoExemplo(slug, dados), ...fatosSemFonte(slug, dados));
+    problemas.push(...sobrasDoExemplo(slug, dados, pastaArea(regras)), ...fatosSemFonte(slug, dados));
   }
   return [...new Set(problemas)];
 }
@@ -151,6 +155,10 @@ export const FATOS = [
   'negocio.coordenadas',
   'negocio.horarios',
   'negocio.avaliacao',
+  'negocio.whatsapp',
+  'negocio.cnpj',
+  'marcas.nomes',
+  'relato.texto',
   'sobre.atributos',
   'profissional.nome',
   'profissional.cro',
@@ -185,25 +193,25 @@ function trechos(dir) {
     );
 }
 
-// Textos prontos do template (base.json e tratamentos.json) são feitos para serem reaproveitados.
-function textosProntos(template) {
+// Textos prontos do kit de área (base.json e tratamentos.json) são feitos para serem reaproveitados.
+function textosProntos(area) {
   const prontos = new Set();
   const juntar = (v) => {
     if (v && typeof v === 'object') Object.values(v).forEach(juntar);
     else prontos.add(v);
   };
   for (const nome of ['base.json', 'tratamentos.json']) {
-    const arquivo = path.join(SITE, 'templates', template, nome);
+    const arquivo = path.join(area, nome);
     if (fs.existsSync(arquivo)) juntar(lerJson(arquivo));
   }
   return prontos;
 }
 
 // Numa empresa real, nada identificável do exemplo fictício pode sobrar.
-function sobrasDoExemplo(slug, dados) {
+function sobrasDoExemplo(slug, dados, area) {
   const exemplo = path.join(SITE, 'templates', dados.template, 'exemplo');
   const modelo = lerJson(path.join(exemplo, 'dados.json'));
-  const prontos = textosProntos(dados.template);
+  const prontos = textosProntos(area);
   const longos = new Set();
   (function juntar(v) {
     if (v && typeof v === 'object') Object.values(v).forEach(juntar);
@@ -230,8 +238,8 @@ function sobrasDoExemplo(slug, dados) {
       problemas.push(`${campo}: texto copiado do exemplo`);
   }
 
-  // em template com base.json, os artigos e fotos do blog do exemplo são feitos para reaproveitar
-  const bancoDeArtigos = fs.existsSync(path.join(exemplo, '../base.json'));
+  // kit com blog/: os artigos e fotos do blog do exemplo são feitos para reaproveitar
+  const bancoDeArtigos = fs.existsSync(path.join(area, 'blog'));
   const deExemplo = new Set(
     bancoDeArtigos ? [] : trechos(path.join(exemplo, 'blog')).map((t) => t.texto)
   );

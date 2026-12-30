@@ -88,6 +88,8 @@ export async function criarExtremo(template, modo) {
     delete dados.negocio.coordenadas;
   }
 
+  regras.extremo?.(dados, modo); // campos que só o template conhece
+
   fs.mkdirSync(path.join(pastaDados(slug), 'blog'), { recursive: true });
   fs.cpSync(path.join(exemplo, 'imagens'), pastaPublica(slug), { recursive: true });
   fs.writeFileSync(path.join(pastaDados(slug), 'dados.json'), JSON.stringify(dados, null, 2));

@@ -38,8 +38,9 @@ export function fuso(uf: string) {
 // WhatsApp só em celular (11 dígitos, 9 depois do DDD). Fixo vira ligação.
 export function contato(dados: Dados) {
   const n = telefone(dados);
-  const celular = n.length === 11 && n[2] === '9';
-  const formatado = celular
+  const movel = n.length === 11 && n[2] === '9';
+  const celular = movel || dados.negocio.whatsapp === true;
+  const formatado = movel
     ? `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`
     : `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`;
   const mensagem = encodeURIComponent(

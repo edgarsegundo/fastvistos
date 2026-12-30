@@ -1,0 +1,195 @@
+{
+  "template": "mostruario",
+  "cores": {
+    "marca": "#141414",
+    "marcaEscura": "#141414",
+    "destaque": "#b4532a",
+    "textoDestaque": "#ffffff",
+    "titulo": "#141414",
+    "areia": "#f3f3f3"
+  },
+  "negocio": {
+    "nome": "mostruário",
+    "categoria": "Referências",
+    "cidade": "Campinas",
+    "uf": "SP",
+    "telefone": "19900000000"
+  },
+  "seo": {
+    "titulo": "Mostruário: referências de interiores",
+    "descricao": "Acervo de referências de ambientes para quem projeta interiores. Demonstração com conteúdo fictício."
+  },
+  "hero": {
+    "chamada": "Acervo",
+    "titulo": "Onde arquitetos e assistentes acham ambientes que funcionam.",
+    "subtitulo": "O acervo de referências para quem projeta interiores. Fotos organizadas por cômodo, material e situação, com novidades toda semana.",
+    "botao": "Criar conta grátis",
+    "botaoSecundario": "Ver contato →",
+    "imagem": "hero.webp",
+    "imagemAlt": "Sala com sofá cinza e lustre"
+  },
+  "painel": {
+    "nome": "mostruário",
+    "legenda": "Ambientes",
+    "grupos": [
+      {
+        "titulo": "Cômodos",
+        "itens": ["Cozinha", "Sala de estar", "Quarto", "Banheiro", "Escritório"]
+      },
+      {
+        "titulo": "Estilos",
+        "itens": ["Contemporâneo", "Clássico", "Minimalista", "Industrial", "Rústico"]
+      },
+      {
+        "titulo": "Elementos",
+        "itens": ["Bancada", "Pendente", "Cortina", "Painel", "Cabeceira"]
+      },
+      {
+        "titulo": "Situações",
+        "itens": ["Espaço pequeno", "Pouca luz", "Obra rápida", "Aluguel", "Casa com pets"]
+      }
+    ],
+    "abas": ["Recentes", "Mais salvos", "Bem avaliados", "Em sequência"],
+    "imagens": [
+      {
+        "arquivo": "foto-1.webp",
+        "alt": "Sala com sofá cinza e lustre"
+      },
+      {
+        "arquivo": "foto-2.webp",
+        "alt": "Quarto com parede verde acinzentada"
+      },
+      {
+        "arquivo": "foto-3.webp",
+        "alt": "Banheiro com bancada de madeira"
+      }
+    ]
+  },
+  "marcas": {
+    "titulo": "Usado por estúdios como (nomes de exemplo)",
+    "nomes": ["Ateliê Norte", "VÃO", "Prumo&Co", "casa aberta", "Traço Um"]
+  },
+  "pesquisa": {
+    "titulo": "Procurar referência levava horas.\nAgora é uma busca.",
+    "texto": "Todo projetista tem aquela pasta. Centenas de imagens salvas para depois, e nunca a certa na hora.",
+    "busca": "Sala clara e integrada",
+    "imagens": [
+      {
+        "arquivo": "foto-4.webp",
+        "alt": "Sala clara com cortinas altas"
+      },
+      {
+        "arquivo": "foto-1.webp",
+        "alt": "Sala integrada com sofá cinza"
+      },
+      {
+        "arquivo": "foto-6.webp",
+        "alt": "Cozinha clara com mesa redonda"
+      }
+    ]
+  },
+  "servicos": {
+    "titulo": "Um acervo\npara todo o projeto.",
+    "menu": "Acervo",
+    "itens": [
+      {
+        "titulo": "Cômodos",
+        "imagem": "servico-1.webp"
+      },
+      {
+        "titulo": "Projetos",
+        "imagem": "servico-2.webp"
+      },
+      {
+        "titulo": "Detalhes",
+        "imagem": "servico-3.webp"
+      },
+      {
+        "titulo": "Sequências",
+        "imagem": "servico-4.webp"
+      },
+      {
+        "titulo": "Comércios",
+        "imagem": "servico-5.webp"
+      },
+      {
+        "titulo": "Materiais",
+        "imagem": "servico-6.webp"
+      }
+    ]
+  },
+  "sobre": {
+    "titulo": "Seu assistente de IA também consulta o Mostruário.",
+    "menu": "Assistentes",
+    "paragrafos": ["Peça o ambiente em uma frase e receba as referências já separadas."],
+    "botao": "Conectar assistente",
+    "nota": "Nos planos Pro e Equipe",
+    "atributos": ["Conversa", "Planta", "Render", "Planilha", "Mural"],
+    "pedido": "Mostre banheiros com bancada de madeira.",
+    "legenda": "Separando ambientes… 2 encontrados (exemplo)",
+    "imagem": "sobre.webp",
+    "imagemAlt": "Banheiro com cuba dupla e madeira",
+    "imagem2": {
+      "arquivo": "foto-5.webp",
+      "alt": "Banheiro com banheira e bancada de madeira"
+    }
+  },
+  "comoFunciona": {
+    "titulo": "Escolhido por equipes\nque entregam bem.",
+    "menu": "Estudos",
+    "passos": [
+      {
+        "rotulo": "Ateliê Norte",
+        "titulo": "Como o estúdio corta um dia de pesquisa em cada proposta",
+        "texto": "Residencial · exemplo"
+      },
+      {
+        "rotulo": "VÃO",
+        "titulo": "Uma projetista solo que apresenta como uma equipe",
+        "texto": "Comercial · exemplo"
+      },
+      {
+        "rotulo": "Prumo&Co",
+        "titulo": "Referências de outras cidades sem sair da obra",
+        "texto": "Reforma · exemplo"
+      }
+    ]
+  },
+  "relato": {
+    "texto": "Queremos gastar o tempo desenhando o que é novo. Para o resto, olhamos o que já funciona.",
+    "autor": "Renata Moura",
+    "detalhe": "Personagem fictícia · depoimento de exemplo"
+  },
+  "leque": {
+    "titulo": "Projeta comércio?",
+    "texto": "O Comerciais+ reúne cafés, lojas e hospedagens, com a sequência completa do salão ao banheiro.",
+    "botao": "Conhecer o Comerciais+",
+    "imagens": [
+      {
+        "arquivo": "foto-7.webp",
+        "alt": "Salão de café em tons de rosa"
+      },
+      {
+        "arquivo": "foto-8.webp",
+        "alt": "Salão de restaurante"
+      },
+      {
+        "arquivo": "foto-9.webp",
+        "alt": "Balcão de padaria"
+      },
+      {
+        "arquivo": "foto-10.webp",
+        "alt": "Café com prateleiras de louça"
+      }
+    ]
+  },
+  "cta": {
+    "titulo": "Ache o que funciona.\nProjete o próximo.",
+    "texto": "O Mostruário nasceu como uma pasta de fotos de obra. No fundo continua sendo, só que bem mais fácil de achar.",
+    "botao": "Pedir meu convite"
+  },
+  "blog": {
+    "titulo": "Diário do acervo",
+    "descricao": "Ideias para pesquisar referências e apresentar projetos."
+  }
+}

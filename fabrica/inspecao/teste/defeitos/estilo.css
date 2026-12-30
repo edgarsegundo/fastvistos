@@ -1,0 +1,76 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--cor-fundo);color:var(--cor-texto);font:16px/1.6 var(--fonte-texto)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,blockquote{font-family:var(--fonte-titulo);font-weight:600;letter-spacing:-.025em;line-height:1.04}
+h1{font-size:clamp(44px,7vw,92px)} h2{font-size:clamp(34px,4.6vw,60px)} h3{font-size:26px}
+em{color:var(--cor-primaria)}
+.caixa{width:min(1180px,100% - 40px);margin-inline:auto}
+.secao{padding-block:var(--espaco)}
+.rotulo{font:700 12px var(--fonte-texto);letter-spacing:.2em;text-transform:uppercase;color:var(--cor-primaria);margin-bottom:16px}
+.suave{color:var(--cor-suave);font-size:18px;max-width:46ch}
+.botao{display:inline-block;background:var(--cor-primaria);color:#fff;padding:14px 26px;border-radius:var(--raio-botao);font-weight:600}
+.botao.vazado{background:var(--cor-superficie);color:var(--cor-texto);border:1px solid var(--cor-linha)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px}
+.marca{font:600 26px var(--fonte-titulo)}
+nav{display:flex;gap:28px;font-size:14px}
+.topo{text-align:center;padding-top:48px}
+.topo .suave{margin:24px auto}
+.acoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.mosaico{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:64px;align-items:end}
+.foto{position:relative;border-radius:var(--raio);overflow:hidden;background:linear-gradient(160deg,var(--cor-apoio),var(--cor-primaria) 55%,var(--cor-escura));aspect-ratio:3/4;box-shadow:var(--sombra)}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mosaico .foto:nth-child(odd){aspect-ratio:3/5} .mosaico .foto:nth-child(3){aspect-ratio:3/4.4}
+.legenda{position:absolute;inset:auto 12px 12px;background:rgba(255,255,255,.92);color:var(--cor-texto);border-radius:18px;padding:10px 14px;font-size:13px;line-height:1.35}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:40px}
+.cartao{background:var(--cor-superficie);border:1px solid var(--cor-linha);border-radius:var(--raio);padding:32px}
+.cartao p{color:var(--cor-suave);margin-top:12px}
+.grande{grid-column:span 4}.medio{grid-column:span 2}.metade{grid-column:span 3}
+.cartao.escuro{background:var(--cor-escura);border:0;color:#fff}.cartao.cor{background:var(--cor-primaria);border:0;color:#fff}
+.cartao.escuro p,.cartao.cor p{color:rgba(255,255,255,.75)}
+.barra{margin-top:18px;font-size:13px}.barra i{display:block;height:8px;border-radius:9px;margin-top:6px;background:linear-gradient(90deg,var(--cor-apoio) var(--v),rgba(255,255,255,.14) var(--v))}
+.historia{background:var(--cor-escura);color:#fff}
+.duas{display:grid;grid-template-columns:1fr 1.4fr;gap:64px;align-items:center}
+blockquote{font-size:clamp(28px,3.6vw,46px);line-height:1.15;font-weight:400}
+.planos{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:820px;margin:40px auto 0}
+.preco{font:600 56px var(--fonte-titulo);margin:12px 0}
+ul{list-style:none;margin:0 0 24px}li::before{content:"✦ ";color:var(--cor-apoio)}
+details{border-bottom:1px solid var(--cor-linha);padding:20px 0}summary{cursor:pointer;font:600 21px var(--fonte-titulo)}details p{color:var(--cor-suave);margin-top:10px}
+.final{background:var(--cor-primaria);color:#fff;border-radius:var(--raio);text-align:center;padding:72px 24px}
+.final h2{margin-bottom:28px}
+footer{padding-block:40px;color:var(--cor-suave);font-size:14px}
+.centro{text-align:center}
+@media(max-width:820px){
+  nav{display:none}
+  .mosaico{grid-template-columns:1fr 1fr}.mosaico .foto:nth-child(5){display:none}
+  .grande,.medio,.metade{grid-column:span 6}
+  .duas,.planos{grid-template-columns:1fr}
+}
+.aviso{display:block;text-align:center;background:var(--cor-primaria);color:#fff;font-size:13px;padding:9px}
+.numeros{background:var(--cor-superficie);border-block:1px solid var(--cor-linha);margin-top:80px;padding:28px 0;text-align:center}
+.numeros div.caixa{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.numeros b{display:block;font:600 40px var(--fonte-titulo)}.numeros span,.numeros small{color:var(--cor-suave);font-size:13px}
+.passos,.relatos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.passos i{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--cor-primaria);color:#fff;font:600 24px var(--fonte-titulo);margin-bottom:16px}.passos p{color:var(--cor-suave);margin-top:8px}
+.recursos{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.recursos div{border:1px solid rgba(255,255,255,.18);border-radius:var(--raio);padding:32px}.recursos p{opacity:.72;margin-top:10px}
+.perfis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.seguranca{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;background:var(--cor-primaria);color:#fff;border-radius:var(--raio);padding:clamp(28px,5vw,64px)}
+.seguranca .rotulo{color:#fff}.seguranca p{margin:14px 0}.seguranca>div:last-child p{background:rgba(255,255,255,.13);border-radius:18px;padding:18px 22px}
+.relatos p{font:400 24px/1.3 var(--fonte-titulo);margin:0 0 24px;color:var(--cor-texto)}
+.planos{grid-template-columns:repeat(3,1fr);max-width:none}
+.final{margin-bottom:var(--espaco)}
+footer{background:var(--cor-superficie);border-top:1px solid var(--cor-linha)}
+.rodape{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:28px;padding-bottom:32px}.rodape a:not(.marca){display:block;margin-top:10px}.rodape b{color:var(--cor-texto)}
+.fim{border-top:1px solid var(--cor-linha);padding-top:20px;font-size:12px}
+@media(max-width:820px){
+  .passos,.relatos,.recursos,.seguranca,.planos{grid-template-columns:1fr}
+  .numeros div.caixa,.perfis{grid-template-columns:1fr 1fr}
+  .rodape{grid-template-columns:1fr 1fr}.rodape>div:first-child{grid-column:span 2}
+}
+/* defeitos plantados (o D1, bloco de segurança colado, já existe) */
+.historia blockquote{white-space:nowrap}                    /* D2 texto vaza */
+.recursos>div:nth-child(3){margin-left:3px}                  /* D3 desalinhado 3px */
+.passos>div:nth-child(3){margin-left:8px}                    /* D4 espaço diferente */
+.numeros span{color:#d9d2d6}                                 /* D5 contraste fraco */
+.relatos .cartao:nth-child(2){margin-top:-46px}              /* D7 sobrepõe o título */

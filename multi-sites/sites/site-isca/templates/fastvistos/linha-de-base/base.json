@@ -1,0 +1,282 @@
+{
+  "gerada": "2026-12-30T23:39:09.664Z",
+  "conhecidos": [
+    {
+      "chave": "contraste|placeholder|textarea.w-full.rounded-lg.border",
+      "parecida": "contraste|placeholder|textarea.w-full.rounded-lg.border",
+      "titulo": "contraste: textarea.w-full.rounded-lg.border",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "contraste|placeholder|input.w-full.rounded-lg.border",
+      "parecida": "contraste|placeholder|input.w-full.rounded-lg.border",
+      "titulo": "contraste: input.w-full.rounded-lg.border",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "transbordo|overlap|p.text-5xl.font-extrabold.text-titulo",
+      "parecida": "transbordo|overlap|p.text-5xl.font-extrabold.text-titulo",
+      "titulo": "transbordo: p.text-5xl.font-extrabold.text-titulo \"4,7\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "transbordo|overlap|p.mt-4.text-sm.uppercase",
+      "parecida": "transbordo|overlap|p.mt-4.text-sm.uppercase",
+      "titulo": "transbordo: p.mt-4.text-sm.uppercase \"SOBREMESA\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "transbordo|overlap|p.mt-4.text-sm.uppercase",
+      "parecida": "transbordo|overlap|p.mt-4.text-sm.uppercase",
+      "titulo": "transbordo: p.mt-4.text-sm.uppercase \"DA CASA\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "transbordo|overlap|p.mt-4.text-sm.uppercase",
+      "parecida": "transbordo|overlap|p.mt-4.text-sm.uppercase",
+      "titulo": "transbordo: p.mt-4.text-sm.uppercase \"TRADICIONAIS\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|R1|footer.bg-white.pt-8.pb-24",
+      "parecida": "espacamento|R1|footer.bg-white.pt-8.pb-24",
+      "titulo": "espacamento: footer.bg-white.pt-8.pb-24 \"Pizzaria Exemplo ENDEREÇO Rua das Oliveiras, 100, Centro, Ca\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.border-b.bg-white.py-12",
+      "parecida": "R4|R4|section.border-b.bg-white.py-12",
+      "titulo": "R4: section.border-b.bg-white.py-12 \"Pedir pizza não devia ser difícil Ligação que não completa N\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.border-b.bg-white.py-12",
+      "parecida": "R4|R4|section.border-b.bg-white.py-12",
+      "titulo": "R4: section.border-b.bg-white.py-12 \"Onde estamos em Campinas ● Aberto agora Pizzaria Exemplo Rua\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.border-b.bg-white.px-4",
+      "parecida": "R4|R4|section.border-b.bg-white.px-4",
+      "titulo": "R4: section.border-b.bg-white.px-4 \"Perguntas frequentes Vocês fazem entrega? + Quais são as for\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.gradiente.text-white",
+      "parecida": "R4|R4|section.gradiente.text-white",
+      "titulo": "R4: section.gradiente.text-white \"A próxima pizza é a sua Mande uma mensagem e faça o pedido a\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "region|region|a.fixed.right-5.bottom-5",
+      "parecida": "region|region|a.fixed.right-5.bottom-5",
+      "titulo": "region: a.fixed.right-5.bottom-5",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|gap|h2.w-full.text-center.text-3xl",
+      "parecida": "espacamento|gap|h2.w-full.text-center.text-3xl",
+      "titulo": "espacamento: h2.w-full.text-center.text-3xl \"Sobre a pizzaria\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|inset-y|tr.border-b.border-gray-200",
+      "parecida": "espacamento|inset-y|tr.border-b.border-gray-200",
+      "titulo": "espacamento: tr.border-b.border-gray-200 \"Terça 18:00 às 23:00\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|gap|h2.w-full.text-center.text-3xl",
+      "parecida": "espacamento|gap|h2.w-full.text-center.text-3xl",
+      "titulo": "espacamento: h2.w-full.text-center.text-3xl \"Fale com a gente\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "contraste|ratio|p.my-1.text-2xl.tracking-widest",
+      "parecida": "contraste|ratio|p.my-1.text-2xl.tracking-widest",
+      "titulo": "contraste: p.my-1.text-2xl.tracking-widest \"★★★★★\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "sobreposicao|covered|a.pulsar.my-4.rounded-full",
+      "parecida": "sobreposicao|covered|a.pulsar.my-4.rounded-full",
+      "titulo": "sobreposicao: a.pulsar.my-4.rounded-full \"Fazer pedido no WhatsApp\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.border-l-4.border-destaque.px-6",
+      "parecida": "contraste|unverified|p.border-l-4.border-destaque.px-6",
+      "titulo": "contraste: p.border-l-4.border-destaque.px-6",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "alinhamento|band-alignment|nav.gradiente.text-white",
+      "parecida": "alinhamento|band-alignment|nav.gradiente.text-white",
+      "titulo": "alinhamento: nav.gradiente.text-white \"Pizzaria Exemplo\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "outside|outside|The page tried to leave for https://www.google.com/maps?q=Rua%20das%20Oliveiras%2C%20100%2C%20C…, which is not in its world. Give www.google.com a reply, or list it under allow or block.",
+      "parecida": null,
+      "titulo": "outside: página",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|div.container.mx-auto.flex",
+      "parecida": "sobreposicao|overlap|div.container.mx-auto.flex",
+      "titulo": "sobreposicao: div.container.mx-auto.flex \"● Aberto agora BATEU AQUELA FOME? Pizza quentinha na sua mes\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|div.w-full.md:w-1/2",
+      "parecida": "sobreposicao|overlap|div.w-full.md:w-1/2",
+      "titulo": "sobreposicao: div.w-full.md:w-1/2",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|img.aspect-4/3.w-full.rounded-xl",
+      "parecida": "sobreposicao|overlap|img.aspect-4/3.w-full.rounded-xl",
+      "titulo": "sobreposicao: img.aspect-4/3.w-full.rounded-xl \"Pizza saindo do forno\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|div.flex.w-full.flex-col",
+      "parecida": "sobreposicao|overlap|div.flex.w-full.flex-col",
+      "titulo": "sobreposicao: div.flex.w-full.flex-col \"● Aberto agora BATEU AQUELA FOME? Pizza quentinha na sua mes\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "occluded_content|occluded_content|a.pulsar.my-4.rounded-full",
+      "parecida": "occluded_content|occluded_content|a.pulsar.my-4.rounded-full",
+      "titulo": "occluded_content: a.pulsar.my-4.rounded-full \"Fazer pedido no WhatsApp\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "unbalanced-heading|unbalanced-heading|h3.text-lg.font-bold.leading-snug",
+      "parecida": "unbalanced-heading|unbalanced-heading|h3.text-lg.font-bold.leading-snug",
+      "titulo": "unbalanced-heading: h3.text-lg.font-bold.leading-snug \"Como escolher os sabores sem briga na mesa\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "contraste|low-contrast|input.w-full.rounded-lg.border",
+      "parecida": "contraste|low-contrast|input.w-full.rounded-lg.border",
+      "titulo": "contraste: input.w-full.rounded-lg.border",
+      "gravidade": "gosto"
+    }
+  ],
+  "recusados": [],
+  "planta": [
+    {
+      "marca": "div.container.mx-auto.flex.flex-wrap",
+      "titulo": "DIV",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/16",
+      "altura": 72,
+      "itens": 6
+    },
+    {
+      "marca": "header.gradiente.text-white",
+      "titulo": "Pizza quentinha na sua mesa",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "0/0",
+      "altura": 540,
+      "itens": 0
+    },
+    {
+      "marca": "section.border-b.bg-white.py-12",
+      "titulo": "Pedir pizza não devia ser difícil",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "48/48",
+      "altura": 373,
+      "itens": 6
+    },
+    {
+      "marca": "servicos",
+      "titulo": "Nossos sabores",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "64/64",
+      "altura": 695,
+      "itens": 15
+    },
+    {
+      "marca": "como-funciona",
+      "titulo": "Como pedir",
+      "fundo": "oklch(0.985 0.002 247.839)",
+      "respiro": "48/48",
+      "altura": 353,
+      "itens": 6
+    },
+    {
+      "marca": "sobre",
+      "titulo": "Sobre a pizzaria",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "48/48",
+      "altura": 573,
+      "itens": 5
+    },
+    {
+      "marca": "section.border-b.bg-gray-50.py-10.text-center",
+      "titulo": "SECTION",
+      "fundo": "oklch(0.985 0.002 247.839)",
+      "respiro": "40/40",
+      "altura": 193,
+      "itens": 0
+    },
+    {
+      "marca": "onde-estamos",
+      "titulo": "Onde estamos em Campinas",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "48/48",
+      "altura": 656,
+      "itens": 0
+    },
+    {
+      "marca": "faq",
+      "titulo": "Perguntas frequentes",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "48/48",
+      "altura": 517,
+      "itens": 4
+    },
+    {
+      "marca": "dicas",
+      "titulo": "Blog da Pizzaria",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "56/56",
+      "altura": 538,
+      "itens": 6
+    },
+    {
+      "marca": "contato",
+      "titulo": "Fale com a gente",
+      "fundo": "oklch(0.985 0.002 247.839)",
+      "respiro": "48/48",
+      "altura": 530,
+      "itens": 0
+    },
+    {
+      "marca": "section.gradiente.text-white",
+      "titulo": "A próxima pizza é a sua",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "0/0",
+      "altura": 427,
+      "itens": 0
+    },
+    {
+      "marca": "footer.bg-white.pt-8.pb-24",
+      "titulo": "FOOTER",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "32/96",
+      "altura": 301,
+      "itens": 0
+    },
+    {
+      "marca": "aside.border-t.bg-white.px-4.pt-4",
+      "titulo": "ASIDE",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/96",
+      "altura": 133,
+      "itens": 0
+    }
+  ]
+}

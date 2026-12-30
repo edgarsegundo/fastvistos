@@ -1,0 +1,144 @@
+{
+  "gerada": "2026-12-30T23:40:48.326Z",
+  "conhecidos": [
+    {
+      "chave": "espacamento|gap|article|Ateliê Norte Como o estúdio corta um dia de pesquisa em cada",
+      "parecida": null,
+      "titulo": "espacamento: article \"Ateliê Norte Como o estúdio corta um dia de pesquisa em cada\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|gap|div|Páginas Acervo Assistentes Estudos Blog Contato",
+      "parecida": null,
+      "titulo": "espacamento: div \"Páginas Acervo Assistentes Estudos Blog Contato\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "contraste|unverified|p.pedido|Mostre banheiros com bancada de madeira.",
+      "parecida": "contraste|unverified|p.pedido",
+      "titulo": "contraste: p.pedido \"Mostre banheiros com bancada de madeira.\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "occluded_content|occluded_content|a|Quarto",
+      "parecida": null,
+      "titulo": "occluded_content: a \"Quarto\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "occluded_content|occluded_content|b|Recentes",
+      "parecida": null,
+      "titulo": "occluded_content: b \"Recentes\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "occluded_content|occluded_content|span|Mais salvos",
+      "parecida": null,
+      "titulo": "occluded_content: span \"Mais salvos\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "cramped-padding|cramped-padding|section.caixa.secao.f-areia",
+      "parecida": "cramped-padding|cramped-padding|section.caixa.secao.f-areia",
+      "titulo": "cramped-padding: section.caixa.secao.f-areia \"Procurar referência levava horas. Agora é uma busca. Todo pr\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "unbalanced-heading|unbalanced-heading|h3|Como montar referências por cômodo",
+      "parecida": null,
+      "titulo": "unbalanced-heading: h3 \"Como montar referências por cômodo\"",
+      "gravidade": "gosto"
+    }
+  ],
+  "recusados": [],
+  "planta": [
+    {
+      "marca": "header.caixa",
+      "titulo": "HEADER",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "22/22",
+      "altura": 88,
+      "itens": 0
+    },
+    {
+      "marca": "section.topo",
+      "titulo": "Onde arquitetos e assistentes acham ambi",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "0/0",
+      "altura": 1341,
+      "itens": 0
+    },
+    {
+      "marca": "section.caixa.secao",
+      "titulo": "Procurar referência levava horas. Agora ",
+      "fundo": "rgb(243, 243, 243)",
+      "respiro": "140/140",
+      "altura": 994,
+      "itens": 0
+    },
+    {
+      "marca": "servicos",
+      "titulo": "Um acervo para todo o projeto.",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "140/140",
+      "altura": 1153,
+      "itens": 6
+    },
+    {
+      "marca": "sobre",
+      "titulo": "Seu assistente de IA também consulta o M",
+      "fundo": "rgb(243, 243, 243)",
+      "respiro": "140/140",
+      "altura": 707,
+      "itens": 0
+    },
+    {
+      "marca": "casos",
+      "titulo": "Escolhido por equipes que entregam bem.",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "140/140",
+      "altura": 1286,
+      "itens": 4
+    },
+    {
+      "marca": "section.secao",
+      "titulo": "Projeta comércio?",
+      "fundo": "rgb(243, 243, 243)",
+      "respiro": "140/140",
+      "altura": 514,
+      "itens": 0
+    },
+    {
+      "marca": "section.caixa.centro.secao",
+      "titulo": "Diário do acervo",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "140/140",
+      "altura": 806,
+      "itens": 3
+    },
+    {
+      "marca": "contato",
+      "titulo": "Ache o que funciona. Projete o próximo.",
+      "fundo": "rgb(243, 243, 243)",
+      "respiro": "140/140",
+      "altura": 640,
+      "itens": 0
+    },
+    {
+      "marca": "footer.",
+      "titulo": "FOOTER",
+      "fundo": "rgb(20, 20, 20)",
+      "respiro": "140/40",
+      "altura": 488,
+      "itens": 8
+    },
+    {
+      "marca": "aside.border-t.bg-white.px-4.pt-4",
+      "titulo": "ASIDE",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/96",
+      "altura": 133,
+      "itens": 0
+    }
+  ]
+}

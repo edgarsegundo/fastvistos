@@ -1,0 +1,26 @@
+[
+  {
+    "ferramenta": "uilint",
+    "categoria": "transbordo",
+    "contem": "details",
+    "porque": "o uilint acusa vazamento em pergunta fechada (HISTORICO.md, 28/12)"
+  },
+  {
+    "ferramenta": "layout-inspector",
+    "categoria": "sobreposicao",
+    "contem": "figcaption",
+    "porque": "legenda sobre foto é intencional (HISTORICO.md, 28/12)"
+  },
+  {
+    "ferramenta": "layout-inspector",
+    "categoria": "sobreposicao",
+    "contem": "deliberate_stacking",
+    "porque": "a própria ferramenta diz que a camada é intencional (botão fixo sobre a página)"
+  },
+  {
+    "ferramenta": "vlint",
+    "categoria": "outside",
+    "contem": "fonts.g",
+    "porque": "o vlint bloqueia as fontes do Google se não forem liberadas; não é defeito do site"
+  }
+]

@@ -14,6 +14,7 @@ import Faq from '../blocos/Faq.astro';
 import Contato from '../blocos/Contato.astro';
 import CtaFinal from '../blocos/CtaFinal.astro';
 import Rodape from '../blocos/Rodape.astro';
+import BlogHome from '../blocos/BlogHome.astro';
 import Whatsapp from '../../../comum/Whatsapp.astro';
 
 const { dados, slug } = Astro.props as { dados: Dados; slug: string };
@@ -40,6 +41,7 @@ const imagem = new URL(`/${slug}/${dados.hero.imagem}`, Astro.site).href;
         {dados.negocio.avaliacao && <Avaliacao negocio={dados.negocio} />}
         <OndeEstamos dados={dados} />
         {dados.faq?.length ? <Faq faq={dados.faq} /> : null}
+        {dados.blog && <BlogHome dados={dados} slug={slug} />}
         <Contato dados={dados} />
         <CtaFinal dados={dados} />
     </main>

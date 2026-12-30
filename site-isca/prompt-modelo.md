@@ -5,9 +5,11 @@ Copie o bloco, preencha e cole no Claude Code aberto neste repositório.
 ```
 /novo-site
 
-Template: fastvistos          (ou ea, dentista2; dentista = versão 1)
+Template: fastvistos          (ou ea, mostruario, dentista2, dentista3; dentista = versão 1)
+URL de inspiração:            (cria um modelo novo antes; em branco = usa o catálogo)
+Site atual da empresa:        (preenchido = repaginar o site dela)
 Slug:                         (vira site.ea.tv.br/<slug>/; em branco = gerar do nome)
-Publicar: sim                 (não = só gerar e me mostrar)
+Publicar: sim                 (mesmo com sim, ele pergunta antes; não = só gerar e me mostrar)
 
 # Obrigatórios
 Nome:

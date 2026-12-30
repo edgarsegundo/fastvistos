@@ -1,0 +1,17 @@
+# ferramentas clonadas (como reinstalar: README.md)
+inspecao/vendor/vlint/
+inspecao/vendor/layout-inspector/
+inspecao/historico/
+# material de terceiros e de clientes: só na máquina local
+clientes/
+*/referencia/
+*/previa/
+*/envios/
+*/cliente/
+.taste-skill/
+# revisão: gerado a cada rodada (decisoes.json dos modelos fica no Git)
+revisoes/
+*/achados.json
+*/alvo.json
+*/prova/
+*/aceitos.md

@@ -1,0 +1,168 @@
+{
+  "gerada": "2026-12-30T23:35:45.899Z",
+  "conhecidos": [
+    {
+      "chave": "region|region|a.fixed.right-5.bottom-5",
+      "parecida": "region|region|a.fixed.right-5.bottom-5",
+      "titulo": "region: a.fixed.right-5.bottom-5",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-y|h3.text-[1.45rem]",
+      "parecida": "alinhamento|center-y|h3.text-[1.45rem]",
+      "titulo": "alinhamento: h3.text-[1.45rem] \"Limpeza e prevenção\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-y|h3.text-[1.45rem]",
+      "parecida": "alinhamento|center-y|h3.text-[1.45rem]",
+      "titulo": "alinhamento: h3.text-[1.45rem] \"Restaurações\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-y|p.min-w-0.text-base.sm:pt-1",
+      "parecida": "alinhamento|center-y|p.min-w-0.text-base.sm:pt-1",
+      "titulo": "alinhamento: p.min-w-0.text-base.sm:pt-1 \"Recuperação de dentes com cárie, fratura ou desgaste, após a\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|inset-y|li.grid.gap-x-6.gap-y-2",
+      "parecida": "espacamento|inset-y|li.grid.gap-x-6.gap-y-2",
+      "titulo": "espacamento: li.grid.gap-x-6.gap-y-2 \"Limpeza e prevenção Remoção de placa e tártaro, com orientaç\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|inset-y|li.grid.gap-x-6.gap-y-2",
+      "parecida": "espacamento|inset-y|li.grid.gap-x-6.gap-y-2",
+      "titulo": "espacamento: li.grid.gap-x-6.gap-y-2 \"Restaurações Recuperação de dentes com cárie, fratura ou des\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|inset-y|tr.border-b.border-titulo/15",
+      "parecida": "espacamento|inset-y|tr.border-b.border-titulo/15",
+      "titulo": "espacamento: tr.border-b.border-titulo/15 \"Terça 08:00 às 18:00\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "contraste|unverified|h2.text-[min(clamp(2rem,4vw,3.4rem),10.5vw)]",
+      "parecida": "contraste|unverified|h2.text-[min(clamp(2rem,4vw,3.4rem),10.5vw)]",
+      "titulo": "contraste: h2.text-[min(clamp(2rem,4vw,3.4rem),10.5vw)] \"Tratamentos\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.mt-4.max-w-[28ch]",
+      "parecida": "contraste|unverified|p.mt-4.max-w-[28ch]",
+      "titulo": "contraste: p.mt-4.max-w-[28ch] \"Todo tratamento começa com uma avaliação, para indicar o que\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.max-w-[60ch].pb-5.text-base",
+      "parecida": "contraste|unverified|p.max-w-[60ch].pb-5.text-base",
+      "titulo": "contraste: p.max-w-[60ch].pb-5.text-base",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "outside|outside|The page tried to leave for https://www.google.com/maps?q=Rua%20das%20Ac%C3%A1cias%2C%20200%2C%…, which is not in its world. Give www.google.com a reply, or list it under allow or block.",
+      "parecida": null,
+      "titulo": "outside: página",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|img.d3-canto.aspect-4/3.w-full",
+      "parecida": "sobreposicao|overlap|img.d3-canto.aspect-4/3.w-full",
+      "titulo": "sobreposicao: img.d3-canto.aspect-4/3.w-full \"Pessoa sorrindo, imagem ilustrativa\"",
+      "gravidade": "aviso"
+    }
+  ],
+  "recusados": [],
+  "planta": [
+    {
+      "marca": "div.d3-lado.flex.flex-wrap.items-center",
+      "titulo": "DIV",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/16",
+      "altura": 76,
+      "itens": 7
+    },
+    {
+      "marca": "header.d3-lado.grid.items-end.gap-10",
+      "titulo": "Seu sorriso bem cuidado em Campinas",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "40/96",
+      "altura": 793,
+      "itens": 0
+    },
+    {
+      "marca": "tratamentos",
+      "titulo": "Tratamentos",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "102/102",
+      "altura": 812,
+      "itens": 12
+    },
+    {
+      "marca": "quem-atende",
+      "titulo": "Dra. Marina Exemplo",
+      "fundo": "rgb(10, 67, 87)",
+      "respiro": "0/0",
+      "altura": 685,
+      "itens": 0
+    },
+    {
+      "marca": "como-agendar",
+      "titulo": "Como agendar sua consulta",
+      "fundo": "rgb(251, 248, 244)",
+      "respiro": "0/0",
+      "altura": 726,
+      "itens": 6
+    },
+    {
+      "marca": "faq",
+      "titulo": "Perguntas frequentes",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "102/102",
+      "altura": 541,
+      "itens": 4
+    },
+    {
+      "marca": "onde-estamos",
+      "titulo": "Onde fica em Campinas",
+      "fundo": "rgb(251, 248, 244)",
+      "respiro": "0/0",
+      "altura": 731,
+      "itens": 0
+    },
+    {
+      "marca": "dicas",
+      "titulo": "Dicas para o seu sorriso",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "102/102",
+      "altura": 711,
+      "itens": 6
+    },
+    {
+      "marca": "section.bg-marca-escura.text-white",
+      "titulo": "Agende sua avaliação",
+      "fundo": "rgb(10, 67, 87)",
+      "respiro": "0/0",
+      "altura": 349,
+      "itens": 0
+    },
+    {
+      "marca": "footer.d3-lado.pt-10.pb-28.text-center",
+      "titulo": "FOOTER",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "40/112",
+      "altura": 276,
+      "itens": 0
+    },
+    {
+      "marca": "aside.border-t.bg-white.px-4.pt-4",
+      "titulo": "ASIDE",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/96",
+      "altura": 133,
+      "itens": 0
+    }
+  ]
+}

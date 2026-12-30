@@ -1,0 +1,9 @@
+/* Troque aqui cores, fontes, cantos e sombra do modelo inteiro. */
+:root{
+  --cor-primaria:#a8285c; --cor-apoio:#e27a5f; --cor-escura:#2a1a2b;
+  --cor-fundo:#fbf7f2; --cor-superficie:#fff; --cor-texto:#251e25;
+  --cor-suave:#776b74; --cor-linha:#eadfd9;
+  --fonte-titulo:'Newsreader',Georgia,serif; --fonte-texto:'Inter',system-ui,sans-serif;
+  --raio:28px; --raio-botao:99px; --sombra:0 18px 50px rgba(55,27,48,.11);
+  --espaco:clamp(64px,9vw,128px);
+}

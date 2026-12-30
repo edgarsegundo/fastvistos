@@ -1,0 +1,196 @@
+---
+import Casca from '../blocos/Casca.astro';
+import Foto from '../blocos/Foto.astro';
+import type { Dados } from '../../../comum/tipos';
+import { lerArtigos } from '../../../comum/empresas';
+import { contato, jsonLd, mapaEmbed } from '../../../comum/util';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const c = contato(dados);
+const { negocio: n, hero, painel, marcas, pesquisa, servicos, sobre, comoFunciona, relato, leque, faq, cta } = dados;
+const artigos = dados.blog ? lerArtigos(slug).slice(0, 3) : [];
+const url = new URL(`/${slug}/`, Astro.site).href;
+const esquemas = jsonLd(dados, url, new URL(`/${slug}/${hero.imagem}`, Astro.site).href);
+
+// Fundo alternado só entre as seções que existem: vizinhas nunca ficam da mesma cor.
+const presentes = [
+    pesquisa && 'pesquisa', 'servicos', sobre && 'sobre', comoFunciona && 'casos', leque && 'leque',
+    faq && 'faq', artigos.length && 'blog', 'contato',
+].filter(Boolean);
+const faixa = (id: string) => ['secao', presentes.indexOf(id) % 2 === 0 && 'f-areia'];
+const iniciais = relato?.autor.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+---
+
+<Casca dados={dados} slug={slug} titulo={dados.seo.titulo} descricao={dados.seo.descricao} esquemas={esquemas}>
+    <section class="topo">
+        <div class="caixa abertura">
+            <h1>{hero.titulo}</h1>
+            <p class="suave">{hero.subtitulo}</p>
+            <div class="acoes">
+                <a class="botao" href={c.link} {...c.externo}>{hero.botao}</a>
+                <a class="botao claro" href="#contato">{hero.botaoSecundario ?? 'Ver contato →'}</a>
+            </div>
+        </div>
+        <div class="caixa" role="group" aria-label={servicos.titulo}>
+            <div class="painel">
+                {painel && (
+                    <>
+                        <div class="barra-topo">
+                            <b>{painel.nome}</b>
+                            {painel.legenda && <span>{painel.legenda}</span>}
+                        </div>
+                        <div class:list={['colunas', painel.grupos.length === 3 && 'tres-colunas']}>
+                            {painel.grupos.map((g) => (
+                                <div>
+                                    <p>{g.titulo}</p>
+                                    {g.itens.map((item) => <a href="#servicos">{item}</a>)}
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                )}
+                {painel?.abas && <div class="abas"><b>{painel.abas[0]}</b>{painel.abas.slice(1).map((a) => <span>{a}</span>)}</div>}
+                {painel?.imagens ? (
+                    <div class="tres">{painel.imagens.map((f) => <Foto slug={slug} arquivo={f.arquivo} alt={f.alt} />)}</div>
+                ) : (
+                    <Foto slug={slug} arquivo={hero.imagem} alt={hero.imagemAlt} classe="larga" />
+                )}
+            </div>
+        </div>
+        {marcas && (
+            <div class="caixa marcas">
+                <p>{marcas.titulo}</p>
+                <div>{marcas.nomes.map((nome) => <span>{nome}</span>)}</div>
+            </div>
+        )}
+    </section>
+
+    {pesquisa && (
+        <section class:list={['caixa', faixa('pesquisa')]}>
+            <h2>{pesquisa.titulo}</h2>
+            <p class="grande-suave">{pesquisa.texto}</p>
+            <p class="digitado"><span aria-hidden="true">⌕</span> {pesquisa.busca}</p>
+            <div class="tres">{pesquisa.imagens.map((f) => <Foto slug={slug} arquivo={f.arquivo} alt={f.alt} />)}</div>
+        </section>
+    )}
+
+    <section id="servicos" class:list={['caixa', 'centro', faixa('servicos')]}>
+        <h2>{servicos.titulo}</h2>
+        {servicos.subtitulo && <p class="suave subtitulo">{servicos.subtitulo}</p>}
+        <div class="tiles">
+            {servicos.itens.map((item) => (
+                <article class="tile">
+                    <h3>{item.titulo}</h3>
+                    <Foto slug={slug} arquivo={item.imagem} alt={item.imagemAlt ?? item.titulo} />
+                    {item.texto && <p>{item.texto}</p>}
+                </article>
+            ))}
+        </div>
+    </section>
+
+    {sobre && (
+        <section id="sobre" class:list={['caixa', 'duas', faixa('sobre')]}>
+            <div>
+                <h2>{sobre.titulo}</h2>
+                {sobre.paragrafos.map((p) => <p class="suave">{p}</p>)}
+                {sobre.botao && (
+                    <div class="linha">
+                        <a class="botao claro" href={c.link} {...c.externo}>{sobre.botao}</a>
+                        {sobre.nota && <small>{sobre.nota}</small>}
+                    </div>
+                )}
+                {sobre.atributos && <div class="ferramentas">{sobre.atributos.map((a) => <span>{a}</span>)}</div>}
+            </div>
+            <div class="conversa">
+                {sobre.pedido && <p class="pedido">{sobre.pedido}</p>}
+                <div class:list={[sobre.imagem2 && 'quatro']}>
+                    {sobre.imagem && <Foto slug={slug} arquivo={sobre.imagem} alt={sobre.imagemAlt ?? sobre.titulo} />}
+                    {sobre.imagem2 && <Foto slug={slug} arquivo={sobre.imagem2.arquivo} alt={sobre.imagem2.alt} />}
+                </div>
+                {sobre.legenda && <p class="andamento">{sobre.legenda}</p>}
+            </div>
+        </section>
+    )}
+
+    {comoFunciona && (
+        <section id="casos" class:list={['centro', faixa('casos')]}>
+            <div class="caixa">
+                <h2>{comoFunciona.titulo}</h2>
+                <div class="casos">
+                    {comoFunciona.passos.map((p) => (
+                        <article>
+                            {p.rotulo && <b>{p.rotulo}</b>}
+                            <h3>{p.titulo}</h3>
+                            <p>{p.texto}</p>
+                        </article>
+                    ))}
+                </div>
+                {relato && (
+                    <figure class="relato">
+                        <blockquote>“{relato.texto}”</blockquote>
+                        <figcaption><i aria-hidden="true">{iniciais}</i><span><b>{relato.autor}</b><br />{relato.detalhe}</span></figcaption>
+                    </figure>
+                )}
+            </div>
+        </section>
+    )}
+
+    {leque && (
+        <section class:list={[faixa('leque')]}>
+            <div class="caixa leque">
+                <div class="pilha">{leque.imagens.slice(0, 2).map((f) => <Foto slug={slug} arquivo={f.arquivo} alt={f.alt} />)}</div>
+                <div class="centro">
+                    <h2>{leque.titulo}</h2>
+                    <p class="suave">{leque.texto}</p>
+                    <a class="botao claro" href={c.link} {...c.externo}>{leque.botao}</a>
+                </div>
+                <div class="pilha direita">{leque.imagens.slice(2).map((f) => <Foto slug={slug} arquivo={f.arquivo} alt={f.alt} />)}</div>
+            </div>
+        </section>
+    )}
+
+    {faq && (
+        <section class:list={['caixa', 'centro', faixa('faq')]}>
+            <h2>Perguntas frequentes</h2>
+            <div class="perguntas">
+                {faq.map((f) => <details><summary>{f.pergunta}</summary><p>{f.resposta}</p></details>)}
+            </div>
+        </section>
+    )}
+
+    {artigos.length > 0 && (
+        <section class:list={['caixa', 'centro', faixa('blog')]}>
+            <h2>{dados.blog!.titulo}</h2>
+            <div class="casos lista">
+                {artigos.map((a) => (
+                    <a href={`/${slug}/blog/${a.slug}/`}>
+                        <Foto slug={slug} arquivo={a.imagem} alt="" />
+                        <h3>{a.titulo}</h3>
+                        <p>{a.resumo}</p>
+                    </a>
+                ))}
+            </div>
+        </section>
+    )}
+
+    <section id="contato" class:list={['caixa', 'centro', 'fecho', faixa('contato')]}>
+        <h2>{cta.titulo}</h2>
+        <p class="suave">{cta.texto}</p>
+        <p class="contato">
+            <a href={c.tel}>{c.formatado}</a>
+            {n.email && <a href={`mailto:${n.email}`}>{n.email}</a>}
+        </p>
+        <div class="acoes">
+            <a class="botao" href={c.link} {...c.externo}>{cta.botao}</a>
+            {n.mapsUrl && <a class="botao claro" href={n.mapsUrl} target="_blank" rel="noopener noreferrer">Abrir no mapa →</a>}
+        </div>
+        {cta.imagem && n.mapsUrl && (
+            <a class="mapa" href={n.mapsUrl} target="_blank" rel="noopener noreferrer">
+                <img src={`/${slug}/${cta.imagem}`} alt={cta.imagemAlt ?? 'Mapa da localização'} loading="lazy" />
+            </a>
+        )}
+        {!cta.imagem && n.logradouro && (
+            <div class="mapa"><iframe src={mapaEmbed(dados)} title="Mapa" loading="lazy"></iframe></div>
+        )}
+    </section>
+</Casca>

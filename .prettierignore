@@ -44,3 +44,7 @@ coverage/
 prisma/migrations/
 public/
 uv.lock
+
+# Fábrica de modelos (HTML puro) e skills de terceiros
+fabrica/
+.claude/skills/

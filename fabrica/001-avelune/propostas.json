@@ -1,0 +1,260 @@
+[
+ {
+  "id": "rotulo-1",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Para maiores de 18 anos\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(1)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(1) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-3",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Em três passos\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(3)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(3) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-4",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Como funciona\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(4)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(4) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-5",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Recursos\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(5)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(5) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-6",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Sem mistério\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(6)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(6) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-7",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Perfis de exemplo\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(7)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(7) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-8",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Segurança\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(8)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(8) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-9",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"História de exemplo\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(9)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(9) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-10",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Histórias de exemplo\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(10)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(10) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-11",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Planos\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main > section:nth-of-type(11)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "main > section:nth-of-type(11) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "italico",
+  "grupo": "Tipografia",
+  "titulo": "Título sem itálico",
+  "motivo": "Itálico em serifa é muito usado por IA. O original usa.",
+  "origem": "Impeccable e Taste",
+  "alvo": "main h1",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": "em{font-style:normal}"
+   }
+  ]
+ },
+ {
+  "id": "fonte",
+  "grupo": "Tipografia",
+  "titulo": "Trocar Inter por Figtree",
+  "motivo": "Inter é usada em sites demais.",
+  "origem": "Impeccable",
+  "alvo": "main h1",
+  "ops": [
+   {
+    "tipo": "atributo",
+    "seletor": "link[href*=\"fonts.googleapis\"]",
+    "nome": "href",
+    "valor": "https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,500&display=swap"
+   },
+   {
+    "tipo": "css",
+    "css": ":root{--fonte-texto:'Figtree',system-ui,sans-serif}"
+   }
+  ]
+ },
+ {
+  "id": "quebras",
+  "grupo": "Leitura",
+  "titulo": "Sem palavra sozinha no fim da linha",
+  "motivo": "Melhora a leitura.",
+  "origem": "Impeccable",
+  "alvo": "main p",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": "p,li,blockquote{text-wrap:pretty} h1,h2,h3{text-wrap:balance}"
+   }
+  ]
+ },
+ {
+  "id": "toque",
+  "grupo": "Leitura",
+  "titulo": "Perguntas mais fáceis de tocar",
+  "motivo": "Área de toque maior no celular.",
+  "origem": "Taste",
+  "alvo": "#duvidas",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": "summary{padding-block:10px}"
+   }
+  ]
+ },
+ {
+  "id": "titulo-320",
+  "grupo": "Leitura",
+  "titulo": "Título menor em telas muito estreitas",
+  "motivo": "Evita 4 linhas em celular pequeno (só abaixo de 361px).",
+  "origem": "Taste",
+  "alvo": "main h1",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": "@media(max-width:360px){h1{font-size:36px}}"
+   }
+  ]
+ },
+ {
+  "id": "passos",
+  "grupo": "Layout das seções",
+  "titulo": "Três passos em lista",
+  "motivo": "Evita três blocos iguais lado a lado.",
+  "origem": "Taste",
+  "alvo": ".passos",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": ".passos{grid-template-columns:1fr;gap:0;max-width:680px;margin-inline:auto;text-align:left}.passos>div{display:grid;grid-template-columns:72px 1fr;align-items:center;padding:20px 0;border-bottom:1px solid var(--cor-linha)}.passos i{grid-row:span 2;margin:0}.passos p{margin:0}"
+   }
+  ]
+ },
+ {
+  "id": "recursos",
+  "grupo": "Layout das seções",
+  "titulo": "Recursos sem caixas",
+  "motivo": "Menos caixa dentro de caixa.",
+  "origem": "Impeccable",
+  "alvo": ".recursos",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": ".recursos{gap:0 48px}.recursos div{border:0;border-top:1px solid rgba(255,255,255,.2);border-radius:0;padding:28px 0}"
+   }
+  ]
+ },
+ {
+  "id": "seguranca",
+  "grupo": "Layout das seções",
+  "titulo": "Segurança sem caixas internas",
+  "motivo": "Menos caixa dentro de caixa.",
+  "origem": "Impeccable",
+  "alvo": ".seguranca",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": ".seguranca>div:last-child p{background:none;border-radius:0;border-top:1px solid rgba(255,255,255,.3);padding:16px 0}"
+   }
+  ]
+ }
+]

@@ -1,0 +1,6 @@
+[
+  {"nome":"Vinho","primaria":"#a8285c","apoio":"#e27a5f","escura":"#2a1a2b","fundo":"#fbf7f2","areia":"#f1e7e1"},
+  {"nome":"Azul","primaria":"#1f5aa6","apoio":"#e0894f","escura":"#14233a","fundo":"#f7f9fc","areia":"#e6ecf4"},
+  {"nome":"Verde","primaria":"#1f6b50","apoio":"#d9944a","escura":"#142b24","fundo":"#f7faf6","areia":"#e5eee6"},
+  {"nome":"Terracota","primaria":"#96401c","apoio":"#d98a4f","escura":"#2e1b14","fundo":"#fcf8f3","areia":"#f3e7da"}
+]

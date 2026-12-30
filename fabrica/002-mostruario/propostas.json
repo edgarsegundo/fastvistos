@@ -1,0 +1,58 @@
+[
+ {
+  "id": "titulo-menor",
+  "grupo": "Título de abertura",
+  "titulo": "Diminuir o título principal",
+  "motivo": "Frase longa em 80px ocupa 4 linhas. O original usa o mesmo tamanho.",
+  "origem": "Impeccable e Taste",
+  "alvo": "h1",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": "h1{font-size:clamp(36px,5vw,64px);max-width:16em}"
+   }
+  ]
+ },
+ {
+  "id": "casos",
+  "grupo": "Estudos",
+  "titulo": "Estudos em lista, no lugar de três cartões iguais",
+  "motivo": "Três blocos iguais é desenho muito comum. O original usa três cartões.",
+  "origem": "Taste",
+  "alvo": "#estudos",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": ".casos{grid-template-columns:1fr}.casos article{min-height:0}"
+   }
+  ]
+ },
+ {
+  "id": "titulos-leves",
+  "grupo": "Títulos de seção",
+  "titulo": "Títulos de seção menores e menos pesados",
+  "motivo": "No original eles são mais leves que os nossos.",
+  "origem": "Inspetor",
+  "alvo": "h2",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": "h2{font-size:clamp(28px,3.4vw,44px);font-weight:600}"
+   }
+  ]
+ },
+ {
+  "id": "sem-selos",
+  "grupo": "Título de abertura",
+  "titulo": "Tirar as duas miniaturas do título",
+  "motivo": "No celular ficam pequenas demais para se entender. O original usa ícones no título.",
+  "origem": "Inspetor",
+  "alvo": "h1",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": ".selo"
+   }
+  ]
+ }
+]

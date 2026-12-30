@@ -1,0 +1,8 @@
+{
+  "dentista2": { "descricao": "Consultório de um só dentista (padrão)" },
+  "dentista3": { "descricao": "Dentista, títulos em serifa e cartões (ainda não validado)" },
+  "dentista": { "descricao": "Dentista, primeira versão" },
+  "fastvistos": { "descricao": "Negócios em geral: topo na cor da marca, formas arredondadas" },
+  "ea": { "descricao": "Tecnologia: topo branco, cantos retos" },
+  "mostruario": { "descricao": "Genérico com muitos blocos opcionais", "promovivel": false }
+}

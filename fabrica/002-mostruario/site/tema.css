@@ -1,0 +1,10 @@
+/* Troque aqui cores, fontes, cantos e sombra do modelo inteiro. */
+:root{
+  --cor-primaria:#141414; --cor-apoio:#b4532a; --cor-escura:#141414;
+  --cor-fundo:#fff; --cor-superficie:#fff; --cor-areia:#f3f3f3; --cor-texto:#141414;
+  --cor-suave:#5f5f5f; --cor-linha:#e7e7e7;
+  --fonte-titulo:'Figtree',system-ui,sans-serif; --fonte-texto:'Figtree',system-ui,sans-serif;
+  --raio:24px; --raio-botao:99px; --sombra:0 8px 24px rgba(0,0,0,.04);
+  --espaco:clamp(72px,11vw,160px);
+  --cor-suave-grande:#6e6e6e; --cor-suave-forte:#666; --cor-rodape-texto:#c9c9c9; --cor-rodape-linha:#333; --cor-foto:#e4e4e4;
+}

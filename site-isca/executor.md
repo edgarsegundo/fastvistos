@@ -13,8 +13,14 @@ A tela **Iscas** do painel só enfileira pedidos (publicar, tirar do ar, apagar)
 
 ## Criar e editar pelo painel
 
-- **Criar:** na ficha do lead (Leads → Criar o site-isca). O executor abre o Claude Code no Terminal com o `/novo-site`
-  preenchido; você acompanha e aprova. Publicada a prévia, o lead passa sozinho para "falta ligar".
+- **Criar:** tela **Criar site** (ou Leads → Criar o site-isca, que já leva o lead): as três perguntas (URL de
+  inspiração? é para uma empresa? já tem site?) e o modelo. O executor abre o Claude Code no Terminal com o
+  `/novo-site` preenchido; você acompanha e aprova. Publicada a prévia, o lead passa sozinho para "falta ligar".
+- **Catálogo:** o executor envia os `templates/` com `schema.mjs`, a descrição de `templates/catalogo.json`
+  (`"promovivel": false` mostra o aviso) e a `miniatura.jpg` de cada um (`node fabrica/revisao/miniaturas.mjs`).
+- **Revisão:** Iscas → Abrir revisão roda `fabricar.sh revisar isca:<slug>` no Terminal e abre a tela no navegador
+  do Mac. "Aguardando sua revisão (N)" = achados novos sem decisão em `fabrica/revisoes/<slug>/`.
+- Mudou o executor: reinicie o serviço (`launchctl unload` e `load`).
 - **Editar** (Iscas → Editar): textos e imagens (até 4 MB). O `isca.mjs editar|imagem` valida e desfaz se reprovar.
   Depois, publique a prévia de novo.
 

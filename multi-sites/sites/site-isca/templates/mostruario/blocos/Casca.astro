@@ -1,0 +1,57 @@
+---
+// Cabeçalho, rodapé e botão de WhatsApp, iguais nas quatro páginas.
+import Layout from '../../../comum/Layout.astro';
+import Whatsapp from '../../../comum/Whatsapp.astro';
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import '../estilo.css';
+
+const { dados, slug, titulo, descricao, imagem = dados.hero.imagem, esquemas = [] } = Astro.props as {
+    dados: Dados; slug: string; titulo: string; descricao: string; imagem?: string; esquemas?: object[];
+};
+const n = dados.negocio;
+const c = contato(dados);
+const inicio = `/${slug}/`;
+const menu = [
+    [`${inicio}#servicos`, dados.servicos.menu ?? 'Serviços'],
+    dados.sobre && [`${inicio}#sobre`, dados.sobre.menu ?? 'Sobre'],
+    dados.comoFunciona && [`${inicio}#casos`, dados.comoFunciona.menu ?? 'Como funciona'],
+    dados.blog && [`${inicio}blog/`, 'Blog'],
+    [`${inicio}#contato`, 'Contato'],
+].filter(Boolean) as string[][];
+const rua = [n.logradouro, n.bairro && `${n.bairro}, ${n.cidade}/${n.uf}`, n.cep && `CEP ${n.cep}`].filter(Boolean);
+---
+
+<Layout dados={dados} slug={slug} titulo={titulo} descricao={descricao} imagem={imagem} esquemas={esquemas} fontes="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+    <div class="mostruario" style={`--cor-areia:${dados.cores.areia}`}>
+        <header class="caixa">
+            <a class="marca" href={inicio}>{n.logo ? <img src={`/${slug}/${n.logo}`} alt={n.nome} /> : n.nome}</a>
+            <nav aria-label="Principal">{menu.map(([href, rotulo]) => <a href={href}>{rotulo}</a>)}</nav>
+            <a class="botao" href={c.link} {...c.externo}>{c.celular ? 'WhatsApp' : 'Ligar'}</a>
+        </header>
+        <main><slot /></main>
+        <footer>
+            <div class="caixa rodape">
+                <div><a class="marca" href={inicio}>{n.logo ? <img src={`/${slug}/${n.logo}`} alt={n.nome} /> : n.nome}</a></div>
+                <div><b>Páginas</b><ul>{menu.map(([href, rotulo]) => <li><a href={href}>{rotulo}</a></li>)}</ul></div>
+                <div>
+                    <b>Contato</b>
+                    <ul>
+                        <li><a href={c.tel}>{c.formatado}</a></li>
+                        {n.email && <li><a href={`mailto:${n.email}`}>E-mail</a></li>}
+                        {c.celular && <li><a href={c.link} {...c.externo}>WhatsApp</a></li>}
+                    </ul>
+                </div>
+                <div>
+                    <b>{rua.length ? 'Endereço' : 'Onde'}</b>
+                    <ul>{(rua.length ? rua : [`${n.cidade}/${n.uf}`]).map((linha) => <li>{linha}</li>)}</ul>
+                </div>
+            </div>
+            <div class="caixa fim">
+                <p>{n.razaoSocial ?? n.nome}{n.cnpj && ` · CNPJ ${n.cnpj}`}</p>
+                <p><a href={`${inicio}privacidade/`}>Privacidade</a></p>
+            </div>
+        </footer>
+    </div>
+    {c.celular && <aside aria-label="WhatsApp"><Whatsapp link={c.link} /></aside>}
+</Layout>

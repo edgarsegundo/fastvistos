@@ -1,0 +1,78 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Comparar cores</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font:13px/1.45 system-ui,sans-serif;display:flex;height:100vh;background:#1d1d22;color:#eee}
+#palco{flex:1;display:flex;flex-direction:column;min-width:0}
+#barra{display:flex;gap:6px;padding:8px;flex-wrap:wrap}
+#area{flex:1;position:relative;overflow:hidden}
+iframe,#antigo{border:0;background:#fff;position:absolute;top:0;transform-origin:top left}
+#antigo{overflow:auto}#antigo img{width:100%;display:block}
+[hidden]{display:none!important}
+aside{width:280px;overflow:auto;padding:12px;background:#26262d;border-left:1px solid #444}
+button,textarea{font:inherit;color:inherit;background:#34343d;border:1px solid #55555f;border-radius:6px;padding:5px 10px}
+button{cursor:pointer}button.on{background:#3b6df0;border-color:#3b6df0}
+h2{font-size:12px;text-transform:uppercase;color:#aaa;margin:16px 0 6px}textarea{width:100%;min-height:80px}
+.cores{display:flex;gap:4px;margin:4px 0 10px}.cores i{width:34px;height:34px;border-radius:6px;border:1px solid #666}
+#logo{background:#fff;border-radius:6px;padding:10px;max-width:100%;max-height:110px}
+</style></head><body>
+<div id="palco"><div id="barra">
+<button data-v="antigo">Site antigo</button><button data-v="modelo">Modelo (exemplo)</button><button data-v="original" class="on">Cliente, cores do modelo</button><button data-v="adaptada">Cliente, cores adaptadas</button>
+<span style="flex:1"></span><button data-w="1280" class="on">Computador</button><button data-w="768">Tablet</button><button data-w="375">Celular</button>
+</div><div id="area">
+<iframe id="site" src="/site/index.html"></iframe>
+<iframe id="modelo" src="/modelo/index.html" hidden></iframe>
+<div id="antigo" hidden><img src="/conteudo/site-antigo.png" alt="Site antigo do cliente"></div>
+</div></div>
+<aside>
+<h2>Logo encontrado</h2><div id="caixa-logo"></div>
+<h2>Cores do modelo</h2><div class="cores" id="c0"></div>
+<h2>Cores adaptadas</h2><div class="cores" id="c1"></div>
+<h2>Sua escolha</h2>
+<button data-e="modelo">Usar as do modelo</button> <button data-e="adaptada">Usar as adaptadas</button>
+<h2>Comentários</h2><textarea id="texto" placeholder="o que ajustar"></textarea><button id="salvar">Salvar comentário</button><div id="lista"></div>
+</aside>
+<script>
+const $ = (s) => document.querySelector(s), todos = (s) => [...document.querySelectorAll(s)];
+const PAPEIS = ['primaria', 'apoio', 'escura', 'fundo', 'areia'];
+let paletas = [], vista = 'original', largura = 1280, dec = { propostas: {}, comentarios: [] };
+
+function cores() {
+  const raiz = $('#site').contentDocument?.documentElement; if (!raiz) return;
+  for (const p of PAPEIS) vista === 'adaptada' ? raiz.style.setProperty(`--cor-${p}`, paletas[1]?.[p]) : raiz.style.removeProperty(`--cor-${p}`);
+}
+function ajustar() {
+  const a = $('#area'), k = Math.min(1, a.clientWidth / largura);
+  for (const e of todos('#site,#modelo,#antigo')) Object.assign(e.style, { width: largura + 'px', height: a.clientHeight / k + 'px',
+    transform: `scale(${k})`, left: Math.max(0, (a.clientWidth - largura * k) / 2) + 'px' });
+}
+function marcar() {
+  todos('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === vista));
+  todos('[data-w]').forEach((b) => b.classList.toggle('on', +b.dataset.w === largura));
+  todos('[data-e]').forEach((b) => b.classList.toggle('on', b.dataset.e === dec.cores));
+  $('#lista').replaceChildren(...dec.comentarios.map((c) => Object.assign(document.createElement('p'), { textContent: '• ' + c.texto })));
+}
+const salvar = () => fetch('/decisoes.json', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dec) })
+  .then((r) => { if (!r.ok) throw 0; marcar(); }).catch(() => alert('Não consegui salvar. O servidor está ligado?'));
+
+todos('[data-v]').forEach((b) => b.onclick = () => {
+  vista = b.dataset.v;
+  $('#antigo').hidden = vista !== 'antigo'; $('#modelo').hidden = vista !== 'modelo'; $('#site').hidden = vista === 'antigo' || vista === 'modelo';
+  cores(); marcar();
+});
+todos('[data-w]').forEach((b) => b.onclick = () => { largura = +b.dataset.w; ajustar(); marcar(); });
+todos('[data-e]').forEach((b) => b.onclick = () => { dec.cores = b.dataset.e; salvar(); });
+$('#salvar').onclick = () => { const t = $('#texto').value.trim(); if (!t) return; dec.comentarios.push({ texto: t, vista, largura }); $('#texto').value = ''; salvar(); };
+// os links não navegam durante a comparação
+for (const f of todos('iframe')) {
+  const prender = () => f.contentDocument.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }, true);
+  f.addEventListener('load', () => { prender(); cores(); });
+}
+addEventListener('resize', ajustar);
+(async () => {
+  paletas = await (await fetch('/paletas.json')).json();
+  paletas.slice(0, 2).forEach((p, i) => $('#c' + i).append(...PAPEIS.map((v) => Object.assign(document.createElement('i'), { title: `${v} ${p[v]}`, style: `background:${p[v]}` }))));
+  const { logo } = await (await fetch('/conteudo/conteudo.json')).json();
+  $('#caixa-logo').append(logo ? Object.assign(document.createElement('img'), { id: 'logo', src: '/conteudo/' + logo.arquivo, alt: 'Logo' }) : 'Nenhum. Ficou o nome em texto.');
+  const r = await fetch('/decisoes.json'); if (r.ok) dec = await r.json();
+  ajustar(); marcar(); cores();
+})();
+</script></body></html>

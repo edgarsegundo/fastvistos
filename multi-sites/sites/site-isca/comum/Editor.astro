@@ -1,0 +1,474 @@
+---
+// Editor único da prévia ("Personalize seu site"), o mesmo para todos os visuais; o "promover" remove.
+// Escolhas ficam no navegador e, ao salvar, vão para o receptor (ferramentas/receber.mjs).
+// Os textos e fotos editáveis são achados na página pelo valor que têm no dados.json (comum/editaveis.mjs):
+// cada um ganha data-campo com o caminho. Textos iguais mudam juntos.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { siteConfig } from '../site-config';
+import type { Dados } from './tipos';
+import { editaveis } from './editaveis.mjs';
+import paletasComuns from './paletas.json';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const nome = dados.negocio.nome;
+const proprias = import.meta.glob('../templates/*/paletas.json', { eager: true, import: 'default' });
+const paletas = (proprias[`../templates/${dados.template}/paletas.json`] ?? paletasComuns) as typeof paletasComuns;
+// capas prontas: só os visuais cujo kit de área tem heros/
+const schemas = import.meta.glob('../templates/*/schema.mjs', { eager: true }) as Record<string, any>;
+const area = schemas[`../templates/${dados.template}/schema.mjs`]?.AREA;
+const arquivos = import.meta.glob('../areas/*/heros/*.{webp,jpg,jpeg,png,JPG,JPEG,PNG}', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+}) as Record<string, string>;
+const heros = Object.entries(arquivos)
+    .filter(([caminho]) => caminho.startsWith(`../areas/${area}/`))
+    .map(([caminho, url]) => ({ nome: caminho.split('/').pop()!, url }));
+const comFoto = Boolean(dados.profissional);
+const campos = editaveis(dados);
+
+// limites do schema do visual, para o cliente não escrever o que depois seria recusado
+const regras = schemas[`../templates/${dados.template}/schema.mjs`];
+function maximo(caminho: string) {
+    let tipo: any = regras?.dados;
+    for (const parte of caminho.split('.')) {
+        while (tipo?._def.innerType || tipo?._def.schema) tipo = tipo._def.innerType ?? tipo._def.schema;
+        tipo = tipo?._def.typeName === 'ZodArray' ? tipo._def.type : tipo?.shape?.[parte];
+    }
+    while (tipo?._def.innerType || tipo?._def.schema) tipo = tipo._def.innerType ?? tipo._def.schema;
+    return tipo?._def.checks?.find((c: any) => c.kind === 'max')?.value;
+}
+const maximos = Object.fromEntries(Object.keys(campos.textos).map((c) => [c, maximo(c)]));
+const tipoDe = (c: string) =>
+    c.startsWith('hero.') ? 'hero' : c.startsWith('servicos.') ? 'servico' : c === 'sobre.imagem' ? 'sobre' : c === 'cta.imagem' ? 'mapa' : 'foto';
+const minimos = Object.fromEntries(Object.keys(campos.imagens).map((c) => [c, regras?.IMAGENS?.[tipoDe(c)] ?? [0, 0]]));
+// muda quando o que está publicado muda (dados ou arquivo de imagem)
+const pasta = path.join(process.cwd(), 'public/site-isca', slug);
+const arquivosPublicados = fs.existsSync(pasta) ? fs.readdirSync(pasta).map((f) => `${f}:${fs.statSync(path.join(pasta, f)).size}`) : [];
+const versao = crypto.createHash('sha256').update(JSON.stringify([dados, arquivosPublicados])).digest('hex').slice(0, 16);
+// só o "dev" define a porta; publicado, o envio vai para o próprio domínio
+const porta = process.env.ISCA_RECEPTOR_PORTA ?? '';
+const assinar = process.env.ISCA_ASSINAR_URL ?? siteConfig.assinaturaUrl;
+const config = { slug, paletas, heros, porta, vendas: siteConfig.vendasWhatsapp, ...campos, maximos, minimos, versao };
+---
+
+<div data-personalizar={JSON.stringify(config)}>
+    <button type="button" data-abrir class="fixed bottom-5 left-5 z-40 cursor-pointer rounded-full border-2 border-white bg-gray-900 px-5 py-3 text-sm font-bold text-white shadow-xl">
+        ✎ Personalize seu site
+    </button>
+    <input type="file" accept="image/*" data-arquivo class="hidden" aria-label="Escolher foto" />
+    <input type="file" accept="image/*" data-arquivo-campo class="hidden" aria-label="Trocar esta foto" />
+    <p data-alerta role="alert" class="fixed right-3 bottom-20 left-3 z-50 hidden rounded-xl bg-gray-900 px-4 py-3 text-center text-sm font-semibold text-white shadow-xl sm:right-auto sm:max-w-sm"></p>
+    <div data-painel role="dialog" aria-label="Personalize seu site" class="fixed right-3 bottom-3 left-3 z-50 hidden max-h-[80vh] overflow-y-auto rounded-2xl border bg-white p-5 text-sm text-gray-800 shadow-2xl sm:right-auto sm:w-80">
+        <div class="mb-4 flex items-center justify-between gap-2">
+            <p class="text-base font-extrabold">Personalize seu site</p>
+            <button type="button" data-fechar aria-label="Fechar" class="cursor-pointer px-2 text-2xl leading-none">×</button>
+        </div>
+        <button type="button" data-editar class="mb-4 w-full cursor-pointer rounded-lg border-2 border-gray-900 px-3 py-3 font-bold">Editar textos e fotos</button>
+        {comFoto && (
+            <>
+                <p class="mb-2 font-bold">Sua foto</p>
+                <button type="button" data-foto-botao class="w-full cursor-pointer rounded-lg border-2 border-dashed px-3 py-3 font-semibold">Escolher foto</button>
+            </>
+        )}
+        <p class="mt-4 mb-2 font-bold">Cor</p>
+        <div class="flex flex-wrap gap-2">
+            {paletas.map((p, i) => (
+                <button type="button" data-paleta={i} aria-label={`Cor ${i + 1}`} aria-pressed="false" class="h-9 w-9 cursor-pointer rounded-full ring-gray-900 ring-offset-2 aria-pressed:ring-2" style={`background:${p.marca}`}></button>
+            ))}
+        </div>
+        {heros.length > 0 && <p class="mt-4 mb-2 font-bold">Imagem principal</p>}
+        <div class="grid grid-cols-3 gap-2">
+            {heros.map((h, i) => (
+                <button type="button" data-hero-opcao={h.nome} aria-label={`Imagem ${i + 1}`} aria-pressed="false" class="cursor-pointer overflow-hidden rounded-lg ring-gray-900 ring-offset-2 aria-pressed:ring-2">
+                    <img src={h.url} alt="" width="160" height="120" loading="lazy" class="aspect-4/3 w-full object-cover" />
+                </button>
+            ))}
+        </div>
+        <button type="button" data-salvar class="mt-5 w-full cursor-pointer rounded-full bg-gray-900 px-4 py-3 font-bold text-white disabled:opacity-50">Salvar minhas escolhas</button>
+        <p data-aviso role="status" class="mt-2 hidden font-semibold"></p>
+        <button type="button" data-conversar class="mt-2 hidden w-full cursor-pointer rounded-full bg-[#157f3d] px-4 py-3 font-bold text-white">Quero esse site: falar no WhatsApp</button>
+        <button type="button" data-original class="mt-3 w-full cursor-pointer underline">Voltar ao original</button>
+        <div class="mt-4 rounded-xl bg-gray-100 p-3">
+            <p class="font-bold">Quer mudar mais coisas?</p>
+            <p class="mt-1">Na assinatura, ajustamos para você: textos, fotos, logo e novas seções. Seu site também ganha endereço próprio e pode ser encontrado no Google.</p>
+            {assinar && (
+                <a data-assinar href={`${assinar}?site=${slug}&empresa=${encodeURIComponent(nome)}`} class="mt-3 block rounded-full border-2 border-gray-900 bg-white px-4 py-2.5 text-center font-bold">Colocar meu site no ar</a>
+            )}
+        </div>
+        <p class="mt-3 text-xs text-gray-500">Ao salvar ou seguir para a assinatura, o que você mudou (cor, textos e fotos) é enviado para prepararmos o seu site.</p>
+    </div>
+</div>
+
+<script>
+    const raiz = document.querySelector<HTMLElement>('[data-personalizar]');
+    if (raiz) {
+        const { slug, paletas, heros, porta, vendas, textos, imagens, maximos, minimos, versao } = JSON.parse(raiz.dataset.personalizar!);
+        const VARIAVEIS: Record<string, string> = {
+            marca: '--color-marca',
+            marcaEscura: '--color-marca-escura',
+            destaque: '--color-destaque',
+            textoDestaque: '--color-texto-destaque',
+            titulo: '--color-titulo',
+        };
+        const CHAVE = `isca:${slug}`;
+        const achar = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+        const todos = (s: string) => raiz.querySelectorAll<HTMLElement>(s);
+        const painel = achar('[data-painel]');
+        const arquivo = achar<HTMLInputElement>('[data-arquivo]');
+        const salvar = achar<HTMLButtonElement>('[data-salvar]');
+        const aviso = achar('[data-aviso]');
+        const conversar = achar('[data-conversar]');
+        const quadro = document.querySelector<HTMLElement>('[data-foto]');
+        const hero = document.querySelector<HTMLImageElement>('[data-hero]');
+        const quadroOriginal = quadro?.innerHTML ?? '';
+        const heroOriginal = hero?.getAttribute('src') ?? '';
+
+        type Escolhas = {
+            paleta: number | null;
+            hero: string | null;
+            foto: string | null;
+            textos: Record<string, string>;
+            imagens: Record<string, string>;
+            base: Record<string, string>; // texto publicado sobre o qual cada edição foi feita
+            versao: string;
+        };
+        const vazio = (): Escolhas => ({ paleta: null, hero: null, foto: null, textos: {}, imagens: {}, base: {}, versao });
+        let escolhas = vazio();
+        try {
+            escolhas = { ...escolhas, versao: '', ...JSON.parse(localStorage.getItem(CHAVE) ?? '{}') };
+        } catch {}
+        // o site publicado mudou: a edição antiga não pode cobrir o que está no ar
+        for (const caminho of Object.keys(escolhas.textos)) {
+            if (escolhas.base[caminho] !== textos[caminho]) delete escolhas.textos[caminho];
+        }
+        if (escolhas.versao !== versao) escolhas = { ...vazio(), textos: escolhas.textos, base: escolhas.base };
+
+        // marca na página o que dá para editar: cada trecho de texto que é o valor de um campo
+        const limpo = (t: string) => t.replace(/\s+/g, ' ').trim();
+        const porValor = new Map<string, string[]>();
+        for (const [caminho, valor] of Object.entries(textos as Record<string, string>)) {
+            porValor.set(limpo(valor), [...(porValor.get(limpo(valor)) ?? []), caminho]);
+        }
+        const passeio = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const trechos: Text[] = [];
+        while (passeio.nextNode()) {
+            const no = passeio.currentNode as Text;
+            const pai = no.parentElement!;
+            if (porValor.has(limpo(no.data)) && !raiz.contains(pai) && !pai.closest('svg, script, style')) trechos.push(no);
+        }
+        const marcados: { el: HTMLElement; original: string; caminhos: string[] }[] = [];
+        for (const no of trechos) {
+            let el = no.parentElement!;
+            // texto ao lado de um ícone (o "+" das dúvidas) ou direto num summary/botão, onde o espaço viraria
+            // clique: vai num span só dele
+            if (el.children.length || el.matches('summary, button')) {
+                el = document.createElement('span');
+                no.replaceWith(el);
+                el.append(no);
+            }
+            const caminhos = porValor.get(limpo(no.data))!;
+            el.dataset.campo = caminhos.join(' ');
+            marcados.push({ el, original: el.textContent!, caminhos });
+        }
+        const porArquivo = new Map<string, string[]>();
+        for (const [caminho, arquivo] of Object.entries(imagens as Record<string, string>)) {
+            const src = `/${slug}/${arquivo}`;
+            porArquivo.set(src, [...(porArquivo.get(src) ?? []), caminho]);
+        }
+        const fotos: { img: HTMLImageElement; original: string; caminhos: string[] }[] = [];
+        for (const img of document.querySelectorAll('img')) {
+            const caminhos = porArquivo.get(img.getAttribute('src') ?? '');
+            if (!caminhos || raiz.contains(img)) continue;
+            img.dataset.campoImg = caminhos.join(' ');
+            fotos.push({ img, original: img.getAttribute('src')!, caminhos });
+        }
+
+        const avisar = (texto: string) => {
+            aviso.textContent = texto;
+            aviso.classList.toggle('hidden', !texto);
+        };
+
+        const corpoDoEnvio = () => {
+            const { base, versao, ...resto } = escolhas;
+            return resto;
+        };
+        const temEscolha = () =>
+            Object.values(corpoDoEnvio()).some((v) => v !== null && (typeof v !== 'object' || Object.keys(v).length > 0));
+
+        function aplicar() {
+            const paleta = paletas[escolhas.paleta ?? -1];
+            for (const [chave, variavel] of Object.entries(VARIAVEIS)) {
+                if (paleta) document.documentElement.style.setProperty(variavel, paleta[chave]);
+                else document.documentElement.style.removeProperty(variavel);
+            }
+            const opcao = heros.find((h: { nome: string }) => h.nome === escolhas.hero);
+            if (hero) hero.src = opcao?.url ?? heroOriginal;
+            if (quadro) {
+                quadro.innerHTML = quadroOriginal;
+                if (escolhas.foto) {
+                    const img = document.createElement('img');
+                    img.src = escolhas.foto;
+                    img.alt = 'Sua foto';
+                    img.className = 'absolute inset-0 h-full w-full object-cover';
+                    quadro.append(img);
+                }
+            }
+            for (const { el, original, caminhos } of marcados) {
+                const novo = escolhas.textos[caminhos[0]] ?? original;
+                // quem está sendo digitado não é reescrito, para o cursor não pular
+                if (el !== document.activeElement && el.textContent !== novo) el.textContent = novo;
+            }
+            for (const { img, original, caminhos } of fotos) {
+                const nova = escolhas.imagens[caminhos[0]];
+                if (nova) img.src = nova;
+                else if (!(img === hero && opcao)) img.src = original;
+            }
+            todos('[data-paleta]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.paleta) === escolhas.paleta)));
+            todos('[data-hero-opcao]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.heroOpcao === escolhas.hero)));
+            salvar.disabled = !temEscolha();
+        }
+
+        function mudar(parte: Partial<Escolhas>) {
+            escolhas = { ...escolhas, ...parte };
+            avisar('');
+            conversar.classList.add('hidden');
+            aplicar();
+            try {
+                localStorage.setItem(CHAVE, JSON.stringify(escolhas));
+            } catch {}
+        }
+
+        // corta em 4:5 e reduz no próprio aparelho, antes de guardar ou enviar
+        async function preparar(file: File) {
+            const imagem = await createImageBitmap(file);
+            const tela = document.createElement('canvas');
+            tela.width = 800;
+            tela.height = 1000;
+            const escala = Math.max(800 / imagem.width, 1000 / imagem.height);
+            const [w, h] = [imagem.width * escala, imagem.height * escala];
+            // sobra de altura: corta mais embaixo, para não cortar a cabeça
+            tela.getContext('2d')!.drawImage(imagem, (800 - w) / 2, (1000 - h) / 4, w, h);
+            return tela.toDataURL('image/jpeg', 0.85);
+        }
+
+        async function reduzir(file: File, [minW, minH]: number[]) {
+            const imagem = await createImageBitmap(file);
+            if (imagem.width < minW || imagem.height < minH) throw new Error(`Use uma foto de pelo menos ${minW} × ${minH} pontos.`);
+            // reduz até 1200 no lado maior, mas nunca abaixo do mínimo (foto em pé tem o lado menor estreito)
+            const escala = Math.min(1, Math.max(1200 / Math.max(imagem.width, imagem.height), minW / imagem.width, minH / imagem.height));
+            const tela = document.createElement('canvas');
+            tela.width = Math.round(imagem.width * escala);
+            tela.height = Math.round(imagem.height * escala);
+            tela.getContext('2d')!.drawImage(imagem, 0, 0, tela.width, tela.height);
+            for (const qualidade of [0.82, 0.7, 0.55, 0.4]) {
+                const dados = tela.toDataURL('image/jpeg', qualidade);
+                if (dados.length < 420_000) return dados;
+            }
+            throw new Error();
+        }
+
+        const abrir = (sim: boolean) => painel.classList.toggle('hidden', !sim);
+
+        // modo de edição: clica no texto e digita; clica na foto e troca
+        const botaoAbrir = achar<HTMLButtonElement>('[data-abrir]');
+        const rotuloAbrir = botaoAbrir.textContent!;
+        const arquivoCampo = achar<HTMLInputElement>('[data-arquivo-campo]');
+        let editando = false;
+        let fotoAlvo: string[] = [];
+        const alerta = achar('[data-alerta]');
+        let espera = 0;
+        function alertar(texto: string) {
+            alerta.textContent = texto;
+            alerta.classList.remove('hidden');
+            clearTimeout(espera);
+            espera = window.setTimeout(() => alerta.classList.add('hidden'), 5000);
+        }
+        function editar(sim: boolean) {
+            editando = sim;
+            botaoAbrir.textContent = sim ? '✓ Terminar edição' : rotuloAbrir;
+            for (const { el } of marcados) {
+                el.contentEditable = sim ? 'plaintext-only' : 'inherit';
+                el.style.outline = sim ? '2px dashed #f59e0b' : '';
+                el.style.outlineOffset = sim ? '3px' : '';
+            }
+            for (const { img } of fotos) {
+                img.style.outline = sim ? '3px dashed #f59e0b' : '';
+                img.style.outlineOffset = sim ? '-6px' : '';
+                img.style.cursor = sim ? 'pointer' : '';
+            }
+            if (sim) document.querySelectorAll('details').forEach((d) => (d.open = true));
+        }
+        for (const { el, original, caminhos } of marcados) {
+            el.addEventListener('keydown', (evento) => {
+                if (editando && evento.key === 'Enter') {
+                    evento.preventDefault();
+                    el.blur();
+                }
+            });
+            const limite = Math.min(...caminhos.map((c) => maximos[c] ?? Infinity));
+            el.addEventListener('input', () => {
+                if (el.textContent!.length > limite) {
+                    el.textContent = el.textContent!.slice(0, limite);
+                    getSelection()?.selectAllChildren(el);
+                    getSelection()?.collapseToEnd();
+                    alertar(`Este texto aceita até ${limite} letras.`);
+                }
+                const valor = el.textContent!.replace(/\u00a0/g, ' ').trim();
+                const novos = { ...escolhas.textos };
+                for (const caminho of caminhos) {
+                    if (valor && valor !== original.trim()) novos[caminho] = valor;
+                    else delete novos[caminho];
+                }
+                const base = { ...escolhas.base };
+                for (const caminho of caminhos) base[caminho] = textos[caminho];
+                mudar({ textos: novos, base });
+            });
+            el.addEventListener('blur', () => aplicar());
+        }
+        // editando, um clique não pode navegar nem abrir o WhatsApp
+        document.addEventListener(
+            'click',
+            (evento) => {
+                const alvo = evento.target as HTMLElement;
+                if (!editando || raiz.contains(alvo)) return;
+                if (alvo.closest('a, summary, button, [data-campo], [data-campo-img]')) {
+                    evento.preventDefault();
+                    evento.stopPropagation();
+                }
+                const foto = fotos.find((f) => f.img === alvo);
+                if (foto) {
+                    fotoAlvo = foto.caminhos;
+                    arquivoCampo.click();
+                }
+            },
+            true,
+        );
+        arquivoCampo.addEventListener('change', async () => {
+            const file = arquivoCampo.files?.[0];
+            arquivoCampo.value = '';
+            if (!file) return;
+            try {
+                const exigido = [0, 1].map((i) => Math.max(...fotoAlvo.map((c) => minimos[c]?.[i] ?? 0)));
+                const dados = await reduzir(file, exigido);
+                const novas = { ...escolhas.imagens };
+                for (const caminho of fotoAlvo) novas[caminho] = dados;
+                if (Object.keys(novas).length > 4) throw new Error('limite');
+                mudar({ imagens: novas, ...(fotoAlvo.includes('hero.imagem') ? { hero: null } : {}) });
+            } catch (erro) {
+                const mensagem = (erro as Error).message;
+                alertar(
+                    mensagem === 'limite'
+                        ? 'Dá para enviar até 4 fotos por vez.'
+                        : mensagem.startsWith('Use uma foto')
+                          ? mensagem
+                          : 'Não consegui usar essa imagem. Tente uma foto JPG ou PNG.',
+                );
+            }
+        });
+        achar('[data-editar]').addEventListener('click', () => {
+            abrir(false);
+            editar(true);
+        });
+        botaoAbrir.addEventListener('click', () => {
+            if (editando) {
+                editar(false);
+                abrir(true);
+            } else abrir(painel.classList.contains('hidden'));
+        });
+        achar('[data-fechar]').addEventListener('click', () => abrir(false));
+        raiz.querySelector('[data-foto-botao]')?.addEventListener('click', () => arquivo.click());
+        quadro?.classList.add('cursor-pointer');
+        quadro?.addEventListener('click', () => arquivo.click());
+        arquivo.addEventListener('change', async () => {
+            const file = arquivo.files?.[0];
+            if (!file) return;
+            try {
+                mudar({ foto: await preparar(file) });
+                abrir(true);
+            } catch {
+                abrir(true);
+                avisar('Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.');
+            }
+            arquivo.value = '';
+        });
+        todos('[data-paleta]').forEach((b) => b.addEventListener('click', () => mudar({ paleta: Number(b.dataset.paleta) })));
+        todos('[data-hero-opcao]').forEach((b) => b.addEventListener('click', () => {
+            const imagensSemHero = { ...escolhas.imagens };
+            delete imagensSemHero['hero.imagem'];
+            mudar({ hero: b.dataset.heroOpcao!, imagens: imagensSemHero });
+        }));
+        achar('[data-original]').addEventListener('click', () => mudar(vazio()));
+
+        // lembra o que já foi enviado, para não repetir o envio ao seguir para a assinatura
+        const ENVIADO = `${CHAVE}:enviado`;
+        const pendente = () => {
+            try {
+                return temEscolha() && localStorage.getItem(ENVIADO) !== JSON.stringify(corpoDoEnvio());
+            } catch {
+                return temEscolha();
+            }
+        };
+
+        async function enviar() {
+            const envio = corpoDoEnvio();
+            const corpo = JSON.stringify(envio);
+            const base = porta ? `${location.protocol}//${location.hostname}:${porta}` : '';
+            const resposta = await fetch(`${base}/_envio/${slug}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: corpo,
+                signal: AbortSignal.timeout(8000),
+            });
+            if (!resposta.ok) throw new Error();
+            // receptor antigo responde 204 e joga textos e fotos fora: não dizer que salvou
+            if (resposta.status !== 201 && Object.keys({ ...envio.textos, ...envio.imagens }).length) throw new Error();
+            try {
+                localStorage.setItem(ENVIADO, corpo);
+            } catch {}
+        }
+
+        salvar.addEventListener('click', async () => {
+            salvar.disabled = true;
+            avisar('Salvando...');
+            try {
+                await enviar();
+                avisar('Pronto, suas escolhas foram salvas.');
+                if (vendas) conversar.classList.remove('hidden');
+            } catch {
+                avisar('Não foi possível salvar agora. Tente de novo em instantes.');
+            }
+            salvar.disabled = false;
+        });
+
+        // quem vai assinar sem clicar em "Salvar" não pode perder o que montou
+        document.querySelectorAll<HTMLAnchorElement>('a[data-assinar]').forEach((link) =>
+            link.addEventListener('click', async (evento) => {
+                // a página de assinatura usa a cor que está na tela (a do site ou a escolhida)
+                const cor = getComputedStyle(link).getPropertyValue('--color-marca').trim();
+                const destino = new URL(link.href);
+                if (/^#[0-9a-f]{6}$/i.test(cor)) destino.searchParams.set('cor', cor.slice(1));
+                link.href = destino.href;
+                if (!pendente()) return;
+                evento.preventDefault();
+                avisar('Salvando suas escolhas...');
+                try {
+                    await enviar();
+                } catch {
+                    // a assinatura não pode travar por causa disto
+                }
+                avisar('');
+                location.href = link.href;
+            }),
+        );
+
+        conversar.addEventListener('click', () => {
+            const texto = `Olá! Personalizei a prévia do site (${slug}) e quero saber mais.`;
+            window.open(`https://wa.me/${vendas}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+        });
+
+        aplicar();
+    }
+</script>

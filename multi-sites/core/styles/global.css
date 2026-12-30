@@ -5,6 +5,9 @@
     */
 
     @import 'tailwindcss';
+    /* fábrica de modelos e skills não são do site: sem isto o CSS ganha classes que ninguém usa */
+    @source not '../../../fabrica';
+    @source not '../../../.claude';
 
     /*
     @theme define as variáveis de design deste site específico.

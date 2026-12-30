@@ -1,0 +1,142 @@
+[
+ {
+  "id": "rotulo-1",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Retrospectiva\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": ".abertura",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": ".abertura .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-2",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Podcast Colherada\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "#materias > article:nth-of-type(1)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "#materias > article:nth-of-type(1) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-3",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Retrospectiva\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "#materias > article:nth-of-type(2)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "#materias > article:nth-of-type(2) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-4",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Retrospectiva\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "#materias > article:nth-of-type(3)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "#materias > article:nth-of-type(3) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-5",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Cultura\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "#materias > article:nth-of-type(4)",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "#materias > article:nth-of-type(4) .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-6",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Edição especial\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "#edicao",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "#edicao .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "rotulo-7",
+  "grupo": "Rótulos acima dos títulos",
+  "titulo": "Tirar \"Série especial em áudio\"",
+  "motivo": "Marca comum de site feito por IA. O original usa rótulos.",
+  "origem": "Impeccable e Taste",
+  "alvo": "#podcast",
+  "ops": [
+   {
+    "tipo": "remover",
+    "seletor": "#podcast .rotulo"
+   }
+  ]
+ },
+ {
+  "id": "titulo-episodio",
+  "grupo": "Matérias em destaque",
+  "titulo": "Diminuir o título do episódio",
+  "motivo": "Ocupa 4 linhas no computador. No original o título longo ocupa 6.",
+  "origem": "Taste",
+  "alvo": "#materias > article:nth-of-type(1)",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": "#materias>article:nth-of-type(1) h2{font-size:clamp(26px,2.4vw,32px)}"
+   }
+  ]
+ },
+ {
+  "id": "linhas-iguais",
+  "grupo": "Matérias em destaque",
+  "titulo": "Foto do meio em tela cheia, para quebrar a repetição",
+  "motivo": "Quatro linhas seguidas de foto e texto. O original repete assim.",
+  "origem": "Taste",
+  "alvo": "#materias > article:nth-of-type(3)",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": "#materias>article:nth-of-type(3){grid-template-columns:1fr;gap:24px}#materias>article:nth-of-type(3) figure{aspect-ratio:21/9}"
+   }
+  ]
+ },
+ {
+  "id": "espacamento-rotulo",
+  "grupo": "Faixas amarelas",
+  "titulo": "Menos espaço entre as letras dos rótulos",
+  "motivo": "Letras muito afastadas em texto com minúsculas cansam a leitura.",
+  "origem": "Impeccable",
+  "alvo": "#edicao",
+  "ops": [
+   {
+    "tipo": "css",
+    "css": ".faixa-dividida .rotulo{letter-spacing:.04em}"
+   }
+  ]
+ }
+]

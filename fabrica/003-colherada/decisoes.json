@@ -1,0 +1,40 @@
+{
+  "propostas": {
+    "rotulo-1": {
+      "estado": "descartada",
+      "motivo": "prefiro como estava"
+    },
+    "rotulo-2": {
+      "estado": "descartada",
+      "motivo": "prefiro como estava"
+    },
+    "rotulo-3": {
+      "estado": "descartada",
+      "motivo": "prefiro como estava"
+    },
+    "rotulo-4": {
+      "estado": "descartada",
+      "motivo": "prefiro como estava"
+    },
+    "rotulo-5": {
+      "estado": "descartada",
+      "motivo": "prefiro como estava"
+    },
+    "rotulo-6": {
+      "estado": "aceita"
+    },
+    "rotulo-7": {
+      "estado": "aceita"
+    },
+    "titulo-episodio": {
+      "estado": "aceita"
+    },
+    "linhas-iguais": {
+      "estado": "aceita"
+    },
+    "espacamento-rotulo": {
+      "estado": "aceita"
+    }
+  },
+  "comentarios": []
+}

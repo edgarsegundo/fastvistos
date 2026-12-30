@@ -1,0 +1,10 @@
+/* Troque aqui cores, fontes e espaçamento do modelo inteiro. */
+:root{
+  --cor-primaria:#efc300; --cor-apoio:#3f5991; --cor-escura:#111;
+  --cor-fundo:#fff; --cor-superficie:#fff; --cor-texto:#111;
+  --cor-areia:#f8f5e4; --cor-selo-1:#3d7a5a; --cor-selo-2:#f4a7a0;
+  --cor-suave:#5c5a56; --cor-linha:#111;
+  --fonte-titulo:'Newsreader',Georgia,serif; --fonte-texto:'Jost',system-ui,sans-serif;
+  --raio:0px; --raio-botao:0px; --sombra:0 14px 34px rgba(0,0,0,.25);
+  --espaco:clamp(56px,7vw,100px);
+}

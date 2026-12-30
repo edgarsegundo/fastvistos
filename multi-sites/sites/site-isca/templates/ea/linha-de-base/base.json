@@ -1,0 +1,258 @@
+{
+  "gerada": "2026-12-30T23:37:25.129Z",
+  "conhecidos": [
+    {
+      "chave": "contraste|placeholder|textarea.w-full.rounded-lg.border",
+      "parecida": "contraste|placeholder|textarea.w-full.rounded-lg.border",
+      "titulo": "contraste: textarea.w-full.rounded-lg.border",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "contraste|placeholder|input.w-full.rounded-lg.border",
+      "parecida": "contraste|placeholder|input.w-full.rounded-lg.border",
+      "titulo": "contraste: input.w-full.rounded-lg.border",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|R1|section.ea-section.ea-sky.grade",
+      "parecida": "espacamento|R1|section.ea-section.ea-sky.grade",
+      "titulo": "espacamento: section.ea-section.ea-sky.grade \"Seu carro pede atenção? Mande uma mensagem e combine a avali\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.border-b.border-gray-200.py-10",
+      "parecida": "R4|R4|section.border-b.border-gray-200.py-10",
+      "titulo": "R4: section.border-b.border-gray-200.py-10 \"4,8 NOTA MÉDIA NO GOOGLE 96 avaliações\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.px-4.py-14",
+      "parecida": "R4|R4|section.px-4.py-14",
+      "titulo": "R4: section.px-4.py-14 \"Blog da Oficina Luz no painel acendeu: o que fazer agora? En\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "region|region|a.fixed.right-5.bottom-5",
+      "parecida": "region|region|a.fixed.right-5.bottom-5",
+      "titulo": "region: a.fixed.right-5.bottom-5",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|bottom|span.text-lg.font-bold.leading-tight",
+      "parecida": "alinhamento|bottom|span.text-lg.font-bold.leading-tight",
+      "titulo": "alinhamento: span.text-lg.font-bold.leading-tight \"Oficina Exemplo\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-x|h3.text-lg.font-bold.leading-snug",
+      "parecida": "alinhamento|center-x|h3.text-lg.font-bold.leading-snug",
+      "titulo": "alinhamento: h3.text-lg.font-bold.leading-snug \"O que conferir no carro antes de viajar\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|inset-y|tr.border-b.border-gray-200",
+      "parecida": "espacamento|inset-y|tr.border-b.border-gray-200",
+      "titulo": "espacamento: tr.border-b.border-gray-200 \"Terça 08:00 às 18:00\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "contraste|unverified|p.px-5.pb-5",
+      "parecida": "contraste|unverified|p.px-5.pb-5",
+      "titulo": "contraste: p.px-5.pb-5",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|h2.titulo|Seu carro pede atenção?",
+      "parecida": "contraste|unverified|h2.titulo",
+      "titulo": "contraste: h2.titulo \"Seu carro pede atenção?\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.mt-4.max-w-xl.text-lg",
+      "parecida": "contraste|unverified|p.mt-4.max-w-xl.text-lg",
+      "titulo": "contraste: p.mt-4.max-w-xl.text-lg \"Mande uma mensagem e combine a avaliação.\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "outside|outside|The page tried to leave for https://www.google.com/maps?q=Avenida%20dos%20Ip%C3%AAs%2C%20250%2C…, which is not in its world. Give www.google.com a reply, or list it under allow or block.",
+      "parecida": null,
+      "titulo": "outside: página",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "hero-eyebrow-chip|hero-eyebrow-chip|p.ea-eyebrow.mt-5.mb-4",
+      "parecida": "hero-eyebrow-chip|hero-eyebrow-chip|p.ea-eyebrow.mt-5.mb-4",
+      "titulo": "hero-eyebrow-chip: p.ea-eyebrow.mt-5.mb-4 \"BARULHO ESTRANHO NO CARRO?\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p|Conferência dos itens que mais pesam na segurança.",
+      "parecida": null,
+      "titulo": "straggler: p \"Conferência dos itens que mais pesam na segurança.\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p|Luz no painel ou partida difícil merecem atenção.",
+      "parecida": null,
+      "titulo": "straggler: p \"Luz no painel ou partida difícil merecem atenção.\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p|Combine o melhor dia e horário para a avaliação.",
+      "parecida": null,
+      "titulo": "straggler: p \"Combine o melhor dia e horário para a avaliação.\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p|O serviço começa só depois que você autorizar.",
+      "parecida": null,
+      "titulo": "straggler: p \"O serviço começa só depois que você autorizar.\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p.mb-4|A Oficina Exemplo atende carros de passeio no Jardim Europa,",
+      "parecida": "straggler|straggler|p.mb-4",
+      "titulo": "straggler: p.mb-4 \"A Oficina Exemplo atende carros de passeio no Jardim Europa,\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "unbalanced-heading|unbalanced-heading|h3.text-lg.font-bold.leading-snug",
+      "parecida": "unbalanced-heading|unbalanced-heading|h3.text-lg.font-bold.leading-snug",
+      "titulo": "unbalanced-heading: h3.text-lg.font-bold.leading-snug \"O que conferir no carro antes de viajar\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "contraste|low-contrast|input.w-full.rounded-lg.border",
+      "parecida": "contraste|low-contrast|input.w-full.rounded-lg.border",
+      "titulo": "contraste: input.w-full.rounded-lg.border",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "overused-font|overused-font|body.font-sans.antialiased.bg-white",
+      "parecida": "overused-font|overused-font|body.font-sans.antialiased.bg-white",
+      "titulo": "overused-font: body.font-sans.antialiased.bg-white \"Oficina Exemplo Serviços Como funciona Onde estamos Dúvidas \"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "codex-grid-background|codex-grid-background|body.font-sans.antialiased.bg-white",
+      "parecida": "codex-grid-background|codex-grid-background|body.font-sans.antialiased.bg-white",
+      "titulo": "codex-grid-background: body.font-sans.antialiased.bg-white \"Oficina Exemplo Serviços Como funciona Onde estamos Dúvidas \"",
+      "gravidade": "gosto"
+    }
+  ],
+  "recusados": [],
+  "planta": [
+    {
+      "marca": "header.border-b.border-gray-200.bg-white",
+      "titulo": "HEADER",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "0/0",
+      "altura": 81,
+      "itens": 7
+    },
+    {
+      "marca": "section.ea-sky.pt-10.pb-12.md:pt-14",
+      "titulo": "Resolva antes de ficar na estrada",
+      "fundo": "color(srgb 0.840471 0.875059 0.972471)",
+      "respiro": "56/48",
+      "altura": 928,
+      "itens": 0
+    },
+    {
+      "marca": "section.ea-section",
+      "titulo": "Oficina não precisa ser dor de cabeça",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "64/64",
+      "altura": 412,
+      "itens": 6
+    },
+    {
+      "marca": "servicos",
+      "titulo": "O que fazemos",
+      "fundo": "color(srgb 0.946824 0.958353 0.990824)",
+      "respiro": "64/64",
+      "altura": 722,
+      "itens": 15
+    },
+    {
+      "marca": "como-funciona",
+      "titulo": "Como funciona",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "64/64",
+      "altura": 363,
+      "itens": 6
+    },
+    {
+      "marca": "sobre",
+      "titulo": "Sobre a oficina",
+      "fundo": "color(srgb 0.840471 0.875059 0.972471)",
+      "respiro": "64/64",
+      "altura": 545,
+      "itens": 4
+    },
+    {
+      "marca": "section.border-b.border-gray-200.py-10",
+      "titulo": "SECTION",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "40/40",
+      "altura": 141,
+      "itens": 0
+    },
+    {
+      "marca": "onde-estamos",
+      "titulo": "Onde estamos em Sorocaba",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "64/64",
+      "altura": 704,
+      "itens": 0
+    },
+    {
+      "marca": "faq",
+      "titulo": "Perguntas frequentes",
+      "fundo": "color(srgb 0.946824 0.958353 0.990824)",
+      "respiro": "64/64",
+      "altura": 389,
+      "itens": 4
+    },
+    {
+      "marca": "dicas",
+      "titulo": "Blog da Oficina",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "56/56",
+      "altura": 540,
+      "itens": 6
+    },
+    {
+      "marca": "contato",
+      "titulo": "Fale com a gente",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "64/64",
+      "altura": 559,
+      "itens": 0
+    },
+    {
+      "marca": "section.ea-section.ea-sky.grade.text-center",
+      "titulo": "Seu carro pede atenção?",
+      "fundo": "color(srgb 0.840471 0.875059 0.972471)",
+      "respiro": "64/64",
+      "altura": 300,
+      "itens": 0
+    },
+    {
+      "marca": "footer.bg-marca-escura.pt-12.pb-24.text-white",
+      "titulo": "FOOTER",
+      "fundo": "rgb(20, 33, 61)",
+      "respiro": "48/96",
+      "altura": 334,
+      "itens": 0
+    },
+    {
+      "marca": "aside.border-t.bg-white.px-4.pt-4",
+      "titulo": "ASIDE",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/96",
+      "altura": 133,
+      "itens": 0
+    }
+  ]
+}

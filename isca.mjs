@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Sites-isca (site.ea.tv.br/<empresa>/). Plano completo em site-isca/plano.md.
+// Um site é visual (templates/<nome>) + kit de área (areas/<area>, declarado no schema.mjs) + dados da empresa.
 //   node isca.mjs criar <slug> [--template dentista2|dentista|fastvistos|ea] [--demo]   (padrão: dentista2)
 //   node isca.mjs dev
 //   node isca.mjs build <slug>
@@ -9,6 +10,8 @@
 //   node isca.mjs publicar <slug> [--ensaio]  verifica e envia para o VPS
 //   node isca.mjs redirecionar <slug>     prévia vendida passa a levar ao domínio do cliente
 //   node isca.mjs retirar <slug>          tira do ar, mantendo os arquivos
+//   node isca.mjs enderecos <slug>        repaginação: lista os endereços do site antigo e para onde vão
+//   node isca.mjs nginx <slug> <site.conf>  grava os redirecionamentos 301 no .conf do domínio
 //   node isca.mjs foto <slug> <nome> "busca" [índice] | logo <slug> <arquivo|url>
 //   node isca.mjs escolhas <slug> [--aplicar] [--local]  o que o cliente salvou na prévia
 //   node isca.mjs listar | remover <slug> --sim
@@ -20,7 +23,10 @@ import { spawn, spawnSync } from 'node:child_process';
 import {
   RAIZ,
   SITE,
+  carregarRegras,
+  lerJson,
   lerMeta,
+  pastaArea,
   pastaDados,
   pastaPublica,
   validarConteudo,
@@ -41,6 +47,12 @@ import { baixarFoto, prepararLogo } from './multi-sites/sites/site-isca/ferramen
 import { criarExtremo } from './multi-sites/sites/site-isca/ferramentas/extremos.mjs';
 import { ENVIOS_LOCAL, escolhas } from './multi-sites/sites/site-isca/ferramentas/escolhas.mjs';
 import { promover } from './multi-sites/sites/site-isca/ferramentas/promover.mjs';
+import {
+  aplicarNoConf,
+  arquivoDe,
+  coletar,
+  lerRedirecionamentos,
+} from './multi-sites/sites/site-isca/ferramentas/redirecionamentos.mjs';
 import { editarDados, trocarImagem } from './multi-sites/sites/site-isca/ferramentas/editar.mjs';
 
 const [comando, slug, ...resto] = process.argv.slice(2);
@@ -52,7 +64,11 @@ function sair(mensagem) {
 
 function apagar(empresa) {
   if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(empresa)) sair(`Slug inválido: ${empresa}`);
-  for (const pasta of [pastaDados(empresa), pastaPublica(empresa), path.join(ENVIOS_LOCAL, empresa)]) {
+  for (const pasta of [
+    pastaDados(empresa),
+    pastaPublica(empresa),
+    path.join(ENVIOS_LOCAL, empresa),
+  ]) {
     fs.rmSync(pasta, { recursive: true, force: true });
   }
 }
@@ -99,32 +115,39 @@ function esqueleto(exemplo) {
   return vazio(dados);
 }
 
-// Template com base.json nasce quase pronto (artigos inclusos): só os dados do cliente ficam PREENCHER. Cores e hero
-// saem do slug (sempre o mesmo resultado), para dois sites do mesmo ramo não ficarem iguais.
-async function usarBase(pasta, slug, publico) {
-  const dados = JSON.parse(fs.readFileSync(path.join(pasta, 'base.json'), 'utf-8'));
+// Kit genérico (areas/generico): estrutura do exemplo do visual, tudo PREENCHER, mais os textos neutros do
+// kit nos campos que o visual tiver. Blocos que só valem com prova real não vêm.
+function generico(exemplo) {
+  const dados = esqueleto(exemplo);
+  for (const bloco of ['marcas', 'relato', 'leque', 'pesquisa']) delete dados[bloco];
+  const kit = lerJson(path.join(SITE, 'areas/generico/base.json'));
+  for (const [bloco, campos] of Object.entries(kit)) {
+    if (dados[bloco])
+      dados[bloco] = Array.isArray(campos) ? campos : { ...dados[bloco], ...campos };
+  }
+  return dados;
+}
+
+// Kit de área (areas/<area>): nasce quase pronto (artigos inclusos), só os dados do cliente ficam PREENCHER.
+// Cores (do visual) e hero (do kit) saem do slug, para dois sites do mesmo ramo não ficarem iguais.
+async function usarKit(template, area, slug, publico) {
+  const dados = { template, ...lerJson(path.join(area, 'base.json')) };
   const sorteio = crypto.createHash('sha256').update(slug).digest();
-  const paletas = JSON.parse(fs.readFileSync(path.join(pasta, 'paletas.json'), 'utf-8'));
+  const paletas = lerJson(path.join(SITE, 'templates', template, 'paletas.json'));
   dados.cores = paletas[sorteio[0] % paletas.length];
   const heros = fs
-    .readdirSync(path.join(pasta, 'heros'))
+    .readdirSync(path.join(area, 'heros'))
     .filter((f) => /\.(webp|jpe?g|png)$/i.test(f))
     .sort();
-  if (!heros.length) sair(`Sem imagens em ${path.relative(RAIZ, pasta)}/heros/`);
+  if (!heros.length) sair(`Sem imagens em ${path.relative(RAIZ, area)}/heros/`);
   const hero = heros[sorteio[1] % heros.length];
-  await sharp(path.join(pasta, 'heros', hero))
+  await sharp(path.join(area, 'heros', hero))
     .rotate()
     .resize(1600, 1200, { fit: 'cover', position: 'attention' })
     .webp({ quality: 76 })
     .toFile(path.join(publico, 'hero.webp'));
-  // os artigos do exemplo são o banco de artigos deste template
-  const exemplo = path.join(pasta, 'exemplo');
-  fs.cpSync(path.join(exemplo, 'blog'), path.join(pastaDados(slug), 'blog'), { recursive: true });
-  for (const nome of fs.readdirSync(path.join(exemplo, 'imagens'))) {
-    if (nome.startsWith('blog-')) {
-      fs.copyFileSync(path.join(exemplo, 'imagens', nome), path.join(publico, nome));
-    }
-  }
+  fs.cpSync(path.join(area, 'blog'), path.join(pastaDados(slug), 'blog'), { recursive: true });
+  fs.cpSync(path.join(area, 'imagens'), publico, { recursive: true });
   return dados;
 }
 
@@ -144,7 +167,12 @@ function dev() {
   const env = { ...process.env, SITE_ID: 'site-isca', ISCA_RECEPTOR_PORTA: '3911', PORTA: '3911' };
   // receptor do "Personalize seu site", gravando só nesta máquina
   const receptor = spawn('node', [path.join(SITE, 'ferramentas/receber.mjs')], {
-    env: { ...env, SITE_DIR: path.join(RAIZ, 'public/site-isca'), ENVIOS_DIR: ENVIOS_LOCAL, ENVIOS_DEV: '1' },
+    env: {
+      ...env,
+      SITE_DIR: path.join(RAIZ, 'public/site-isca'),
+      ENVIOS_DIR: ENVIOS_LOCAL,
+      ENVIOS_DEV: '1',
+    },
     stdio: 'inherit',
   });
   process.on('exit', () => receptor.kill());
@@ -224,10 +252,14 @@ if (comando === 'criar') {
   } else {
     fs.mkdirSync(path.join(dados, 'blog'), { recursive: true });
     fs.mkdirSync(publico, { recursive: true });
-    const temBase = fs.existsSync(path.join(pastaTemplate, 'base.json'));
-    const conteudo = temBase ? await usarBase(pastaTemplate, slug, publico) : esqueleto(exemplo);
+    const regras = await carregarRegras(template);
+    const conteudo = regras.AREA
+      ? await usarKit(template, pastaArea(regras), slug, publico)
+      : generico(exemplo);
     fs.writeFileSync(path.join(dados, 'dados.json'), JSON.stringify(conteudo, null, 2) + '\n');
-    console.log(`✅ Criada ${temBase ? 'com os textos base' : 'em branco'}. Preencha usando como referência:`);
+    console.log(
+      `✅ Criada com o kit "${regras.AREA ?? 'generico'}". Preencha usando como referência:`
+    );
     console.log(`   ${path.relative(RAIZ, exemplo)}/`);
   }
   const meta = { criada: new Date().toISOString(), demo: resto.includes('--demo') };
@@ -248,8 +280,14 @@ if (comando === 'criar') {
   const ensaio = resto.includes('--ensaio');
   if (lerMeta(slug).demo)
     sair(`"${slug}" é uma demonstração com conteúdo fictício: não pode ser publicada.`);
+  if (!lerJson(path.join(pastaDados(slug), 'dados.json')).blog)
+    sair(
+      `"${slug}" está sem blog. Todo site leva o blog com 3 artigos: escreva-os em empresas/${slug}/blog/ e acrescente "blog" ao dados.json.`
+    );
   if (lerMeta(slug).redirecionada)
-    sair(`A prévia de "${slug}" leva ao domínio do cliente. Para voltar a mostrá-la, tire do ar antes.`);
+    sair(
+      `A prévia de "${slug}" leva ao domínio do cliente. Para voltar a mostrá-la, tire do ar antes.`
+    );
   if (!(await verificar(slug))) process.exit(1);
   try {
     // marca antes de enviar: um envio interrompido deixa arquivos que o "remover" precisa apagar
@@ -343,6 +381,44 @@ if (comando === 'criar') {
   } catch (erro) {
     sair(erro.message);
   }
+} else if (comando === 'enderecos') {
+  existente();
+  try {
+    const { origem, rotas } = await coletar(slug);
+    for (const [de, para] of Object.entries(rotas))
+      console.log(`   ${de}  →  ${para || '(não redirecionar)'}`);
+    console.log(
+      `${Object.keys(rotas).length} endereço(s) de ${origem}. Ajuste os destinos em ${path.relative(RAIZ, arquivoDe(slug))} (vazio não redireciona).`
+    );
+  } catch (erro) {
+    sair(erro.message);
+  }
+} else if (comando === 'nginx') {
+  existente();
+  const [conf] = resto;
+  if (!conf || !fs.existsSync(conf))
+    sair('Informe o .conf do domínio: node isca.mjs nginx <slug> <arquivo.conf>');
+  const registro = path.join(pastaDados(slug), 'promocao.json');
+  const promocao = fs.existsSync(registro) ? lerJson(registro) : null;
+  if (!promocao?.dominio) sair(`"${slug}" ainda não foi promovida.`);
+  try {
+    const dados = lerRedirecionamentos(slug);
+    if (!dados) sair(`Sem lista de endereços: rode node isca.mjs enderecos ${slug}.`);
+    const r = aplicarNoConf(
+      fs.readFileSync(conf, 'utf8'),
+      promocao.siteId,
+      promocao.dominio,
+      dados.rotas
+    );
+    fs.writeFileSync(conf, r.conf);
+    if (r.recusadas.length)
+      console.log(`⚠️  Ficaram de fora, trate à mão:\n   ${r.recusadas.join('\n   ')}`);
+    console.log(
+      `✅ ${r.total} redirecionamento(s) em ${conf}.\n   Commit no reverse-proxy-config; na VPS: git pull && docker compose exec nginx nginx -t && docker compose exec nginx nginx -s reload`
+    );
+  } catch (erro) {
+    sair(erro.message);
+  }
 } else if (comando === 'testar-template') {
   const template = slug ?? 'fastvistos';
   let ok = true;
@@ -380,6 +456,6 @@ if (comando === 'criar') {
   console.log(`✅ "${slug}" removida desta máquina.`);
 } else {
   sair(
-    'Uso: node isca.mjs criar|build|verificar <slug> | publicar <slug> | redirecionar <slug> | retirar <slug> | editar <slug> <dados.json> | imagem <slug> <campo> <arquivo> | foto | logo | dev | listar | remover <slug> --sim | promover <slug> --dominio <d> [--site-id <id>] [--email <e>] [--sim] | testar-template [nome]'
+    'Uso: node isca.mjs criar|build|verificar <slug> | publicar <slug> | redirecionar <slug> | retirar <slug> | editar <slug> <dados.json> | imagem <slug> <campo> <arquivo> | foto | logo | dev | listar | remover <slug> --sim | promover <slug> --dominio <d> [--site-id <id>] [--email <e>] [--sim] | enderecos <slug> | nginx <slug> <site.conf> | testar-template [nome]'
   );
 }

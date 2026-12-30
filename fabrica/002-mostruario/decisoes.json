@@ -1,0 +1,18 @@
+{
+  "propostas": {
+    "titulo-menor": {
+      "estado": "aceita"
+    },
+    "casos": {
+      "estado": "aceita"
+    },
+    "titulos-leves": {
+      "estado": "descartada",
+      "motivo": "prefiro como estava"
+    },
+    "sem-selos": {
+      "estado": "aceita"
+    }
+  },
+  "comentarios": []
+}

@@ -2,6 +2,8 @@
 export type Intervalo = [string, string]; // ["18:00", "23:30"]
 export type Dia = 'dom' | 'seg' | 'ter' | 'qua' | 'qui' | 'sex' | 'sab';
 
+export interface Foto { arquivo: string; alt: string }
+
 export interface Dados {
   template: string;
   cores: {
@@ -10,6 +12,7 @@ export interface Dados {
     destaque: string;
     textoDestaque: string;
     titulo: string;
+    areia?: string; // só mostruario: fundo das faixas alternadas
   };
   negocio: {
     nome: string;
@@ -24,6 +27,10 @@ export interface Dados {
     coordenadas?: { lat: number; lng: number };
     mapsUrl?: string;
     logo?: string;
+    email?: string;
+    cnpj?: string;
+    razaoSocial?: string;
+    whatsapp?: boolean; // o número fixo atende no WhatsApp
     horarios?: Partial<Record<Dia, Intervalo[]>>;
     avaliacao?: { nota: number; total: number };
   };
@@ -35,7 +42,20 @@ export interface Dados {
     botao: string;
     imagem: string;
     imagemAlt: string;
+    botaoSecundario?: string;
   };
+  // blocos do mostruario
+  painel?: {
+    nome: string;
+    legenda?: string;
+    grupos: { titulo: string; itens: string[] }[];
+    abas?: string[];
+    imagens?: Foto[];
+  };
+  marcas?: { titulo: string; nomes: string[] };
+  pesquisa?: { titulo: string; texto: string; busca: string; imagens: Foto[] };
+  relato?: { texto: string; autor: string; detalhe: string };
+  leque?: { titulo: string; texto: string; botao: string; imagens: Foto[] };
   problema?: { titulo: string; itens: { titulo: string; texto: string }[] };
   servicos: {
     titulo: string;
@@ -46,10 +66,17 @@ export interface Dados {
       rotulo?: string;
       topicos?: string[];
       imagem?: string;
+      imagemAlt?: string;
       icone?: string;
     }[];
+    subtitulo?: string;
+    menu?: string;
   };
-  comoFunciona?: { titulo: string; passos: { titulo: string; texto: string }[] };
+  comoFunciona?: {
+    titulo: string;
+    menu?: string;
+    passos: { titulo: string; texto: string; rotulo?: string }[];
+  };
   profissional?: { nome?: string; cro?: string; foto?: string }; // só dentista
   sobre?: {
     titulo: string;
@@ -57,8 +84,15 @@ export interface Dados {
     paragrafos: string[];
     atributos?: string[];
     imagem?: string;
+    imagemAlt?: string;
+    imagem2?: Foto;
+    menu?: string;
+    botao?: string;
+    nota?: string;
+    pedido?: string;
+    legenda?: string;
   };
   faq?: { pergunta: string; resposta: string }[];
-  cta: { titulo: string; texto: string; botao: string };
+  cta: { titulo: string; texto: string; botao: string; imagem?: string; imagemAlt?: string };
   blog?: { titulo: string; descricao: string };
 }

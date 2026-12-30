@@ -1,0 +1,18 @@
+{
+  "hero": { "botao": "Falar com a empresa" },
+  "faq": [
+    {
+      "pergunta": "Como faço para entrar em contato?",
+      "resposta": "Use o botão deste site para falar direto com a empresa."
+    },
+    {
+      "pergunta": "Vocês atendem na minha região?",
+      "resposta": "Informe sua cidade no primeiro contato para confirmar o atendimento."
+    },
+    {
+      "pergunta": "Como peço um orçamento?",
+      "resposta": "Conte o que você precisa no primeiro contato e pergunte como é feito o orçamento."
+    }
+  ],
+  "cta": { "botao": "Falar com a empresa" }
+}

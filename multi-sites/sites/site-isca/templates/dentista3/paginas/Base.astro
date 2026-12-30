@@ -5,7 +5,6 @@ import { contato } from '../../../comum/util';
 import Whatsapp from '../../../comum/Whatsapp.astro';
 import Navegacao from '../blocos/Navegacao.astro';
 import Rodape from '../blocos/Rodape.astro';
-import Personalizar from '../blocos/Personalizar.astro';
 import '../dentista3.css';
 
 interface Props {
@@ -28,7 +27,6 @@ const fontes =
         <slot />
         <Rodape dados={dados} slug={slug} />
         {celular && <Whatsapp link={link} />}
-        <Personalizar slug={slug} nome={dados.negocio.nome} />
     </div>
 </Layout>
 
