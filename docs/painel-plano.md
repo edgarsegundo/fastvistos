@@ -120,7 +120,7 @@ vender · agentes na VPS (sem site, site ruim, site quebrado) · cadastro manual
 - "Novo site-isca" é flexível: **buscar um lead** ou **cadastrar na hora** (ex.: um parente, indicação). O cadastro manual já cria o `Lead`, então ele não se perde.
 - O formulário pede logo e foto, como o `vender`.
 
-**Refatoração (30/12/2026, no código; falta publicar):** `Lead` + `Entrada` viraram `Prospect` (empresa prospectada, campos em inglês) e `Segment` (ramo). O que varia por fonte fica em `extra_data` e cada chegada em `sources`. Os itens abaixo que citam `Lead` falam do mesmo registro. Próximo: o `vender` mandar também bairro, CEP, coordenadas, horários e o resultado bruto da busca.
+**Refatoração (30/12/2026, no código; falta publicar):** `Lead` + `Entrada` viraram `Prospect` (empresa prospectada, campos em inglês) e `Segment` (ramo). O que varia por fonte fica em `extra_data` e cada chegada em `sources`. Os itens abaixo que citam `Lead` falam do mesmo registro. Depois dela (no código): webhook de entrada com chave por fonte, tela Configurações (integrações e grupos de ramo, com sugestão por IA) e `estrategia/importar_painel.py`, que leva a base do `vender` uma vez. Falta o agente do radar que busca empresas (`radar/docs/BACKLOG.md`).
 
 **Passo 1 feito (no código):** entrada única (`crm/entrada.py`), importação (`manage.py importar_vender`) e a tela Leads (fila, ficha, registrar, novo). **Passo 2 feito (no código):** o `vender` sincroniza com o painel (`estrategia/sincronia.py` ↔ `crm/sincronia.py`); o painel é a fonte da verdade e, fora do ar, o que mudou sobe depois.
 
