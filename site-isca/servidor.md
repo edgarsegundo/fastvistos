@@ -47,63 +47,29 @@ git push
 
 O `index.html` de teste é substituído na primeira publicação.
 
-## Receber o "Personalize seu site" (uma única vez)
+## Receber o "Personalize seu site"
 
-Sem isto o site funciona, mas o botão "Salvar" responde "Não foi possível salvar".
+**Já instalado em 30/12/2026**, não precisa repetir. Sem isto o botão "Salvar" responde "Não foi possível salvar".
 
-### 1. Pastas e programa (do seu computador)
+- Container `isca-envios` no `docker-compose.yml` do `reverse-proxy-config` (usuário `1001:1001`, rede
+  `proxy-network`, sem porta publicada) e rota `/_envio/` em `sites/site.ea.tv.br.conf`.
+- Programa em `~/site-isca-app/receber.mjs`; envios em `~/site-isca-envios/<slug>/`. Ficam na home para não
+  precisar de `sudo` (o `ISCA_ENVIOS` troca o caminho).
 
-```bash
-ssh edgar@72.60.57.150 'sudo mkdir -p /var/www/site-isca-envios /var/www/site-isca-app && sudo chown edgar:edgar /var/www/site-isca-envios /var/www/site-isca-app && chmod 750 /var/www/site-isca-envios && id'
-scp multi-sites/sites/site-isca/ferramentas/receber.mjs edgar@72.60.57.150:/var/www/site-isca-app/
-```
-
-Anote o `uid` e o `gid` que o `id` mostrar.
-
-### 2. Container (no `docker-compose.yml` do reverse-proxy-config)
-
-Acrescente em `services:`, trocando `1000:1000` pelo `uid:gid` anotado. Se o serviço `nginx` tiver
-`networks:`, repita as mesmas redes aqui. Não publique porta: só o nginx fala com ele.
-
-```yaml
-  isca-envios:
-    image: node:22-alpine
-    command: node /app/receber.mjs
-    user: '1000:1000'
-    restart: unless-stopped
-    environment:
-      SITE_DIR: /site
-      ENVIOS_DIR: /envios
-    volumes:
-      - /var/www/site-isca-app:/app:ro
-      - /var/www/site-isca:/site:ro
-      - /var/www/site-isca-envios:/envios
-```
-
-### 3. nginx (no `sites/site.ea.tv.br.conf`, dentro do bloco `listen 443`)
-
-O `set` faz o nginx subir mesmo com o container parado, sem derrubar os outros sites.
-
-```nginx
-    location /_envio/ {
-        resolver 127.0.0.11 valid=30s;
-        set $envios http://isca-envios:3911;
-        proxy_pass $envios;
-        proxy_set_header X-Real-IP $remote_addr;
-        client_max_body_size 2m;
-    }
-```
-
-### 4. Ligar e conferir
+Conferir se está de pé (responde 404):
 
 ```bash
-docker compose up -d isca-envios
-docker compose exec nginx nginx -t && docker compose exec nginx nginx -s reload
-curl -s -o /dev/null -w '%{http_code}\n' -X POST https://site.ea.tv.br/_envio/nao-existe -H 'Content-Type: application/json' -d '{}'   # 404
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://site.ea.tv.br/_envio/nao-existe -H 'Content-Type: application/json' -d '{}'
 ```
 
-Depois publique uma prévia, salve uma escolha e rode `node isca.mjs escolhas <slug>`.
-Se mudar o `receber.mjs`: repita o `scp` e rode `docker compose restart isca-envios`.
+Para ver o que um cliente salvou: `node isca.mjs escolhas <slug>`.
+
+Se mudar o `receber.mjs`, copie de novo e reinicie:
+
+```bash
+scp multi-sites/sites/site-isca/ferramentas/receber.mjs edgar@72.60.57.150:site-isca-app/
+ssh edgar@72.60.57.150 'docker restart isca-envios'
+```
 
 ## Página de assinatura (`site.ea.tv.br/assinar/`) (uma única vez)
 

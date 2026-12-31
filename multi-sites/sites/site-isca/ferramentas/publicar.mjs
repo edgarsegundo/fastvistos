@@ -9,7 +9,7 @@ import { RAIZ } from './conteudo.mjs';
 const DESTINO = process.env.ISCA_DESTINO || 'edgar@72.60.57.150:/var/www/site-isca';
 export const URL_BASE = process.env.ISCA_URL || 'https://site.ea.tv.br';
 // o que os clientes salvam em "Personalize seu site"; fica fora da pasta publicada
-export const ENVIOS = process.env.ISCA_ENVIOS || 'edgar@72.60.57.150:/var/www/site-isca-envios';
+export const ENVIOS = process.env.ISCA_ENVIOS || 'edgar@72.60.57.150:/home/edgar/site-isca-envios';
 const SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
 
 function rodar(comando, args) {
