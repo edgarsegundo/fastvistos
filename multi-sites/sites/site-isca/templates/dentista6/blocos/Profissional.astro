@@ -1,0 +1,40 @@
+---
+// 2. Texto à esquerda e quem atende à direita. Sem foto, iniciais; a legenda data-previa sai no "promover".
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { negocio, profissional, sobre } = dados;
+const { link, celular, externo } = contato(dados);
+const nome = profissional?.nome ?? negocio.nome;
+const IGNORAR = /^(dr|dra|doutor|doutora|clínica|consultório|odontologia|odontológic[oa]|odonto|dentista|de|da|do|das|dos|e)\.?$/i;
+const palavras = nome.split(/\s+/).filter((p) => /^\p{L}/u.test(p) && !IGNORAR.test(p));
+const iniciais = [palavras[0], palavras.length > 1 ? palavras.at(-1) : '']
+    .map((p) => p?.[0] ?? '')
+    .join('')
+    .toUpperCase() || nome[0].toUpperCase();
+---
+
+<section class="d6-lado d6-secao grid items-center gap-10 md:grid-cols-2 md:gap-16" id="quem-atende">
+    <div class="min-w-0">
+        <h2 class="d6-h2">{sobre!.titulo}</h2>
+        <p class="d6-serifa mt-6 text-2xl [overflow-wrap:anywhere]">{nome}</p>
+        {profissional?.cro && <p class="font-semibold">CRO-{negocio.uf} {profissional.cro}</p>}
+        {sobre!.paragrafos.map((p) => <p class="mt-4 max-w-[46ch]">{p}</p>)}
+        <a href={link} {...externo} class="d6-botao d6-botao-linha mt-8">{celular ? 'Conversar pelo WhatsApp' : 'Ligar para o consultório'}</a>
+    </div>
+    <div class="d6-quadro d6-painel flex justify-center p-6 sm:p-10">
+        {
+            profissional?.foto ? (
+                <div data-foto class="d6-moldura aspect-4/5 w-full max-w-sm overflow-hidden">
+                    <img src={`/${slug}/${profissional.foto}`} alt={nome} width="600" height="750" loading="lazy" class="h-full w-full object-cover" />
+                </div>
+            ) : (
+                <div data-foto class="d6-moldura d6-cor-2 flex aspect-4/5 w-full max-w-xs flex-col items-center justify-center gap-4 overflow-hidden">
+                    <span class="d6-serifa text-7xl" aria-hidden="true">{iniciais}</span>
+                    <span data-previa class="rounded-full border border-dashed border-current px-4 py-1.5 text-sm">Sua foto aqui</span>
+                </div>
+            )
+        }
+    </div>
+</section>

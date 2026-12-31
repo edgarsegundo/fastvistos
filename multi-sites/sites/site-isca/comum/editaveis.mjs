@@ -13,6 +13,7 @@ const BLOCOS = [
   'painel',
   'pesquisa',
   'leque',
+  'fotos',
 ];
 const NAO_E_TEXTO = new Set(['icone', 'imagem', 'arquivo', 'imagemAlt', 'alt', 'atributos']);
 

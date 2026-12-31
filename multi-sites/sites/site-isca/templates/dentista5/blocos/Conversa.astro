@@ -1,0 +1,20 @@
+---
+// 3. Cartão escuro e largo sobre o degradê, com o texto embaixo à esquerda.
+import type { Dados } from '../../../comum/tipos';
+import Quadro from './Quadro.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+---
+
+<section class="d5-lado py-10">
+    <div class="d5-escuro relative isolate flex min-h-[36rem] flex-col justify-between gap-10 overflow-hidden rounded-xl p-6 md:p-10">
+        <Quadro dados={dados} slug={slug} n={4} class="absolute inset-0 -z-20 h-full w-full" />
+        <span class="d5-veu absolute inset-0 -z-10" aria-hidden="true"></span>
+        <p class="d5-acento text-sm font-medium uppercase">Antes de tratar, entender</p>
+        <div>
+            <h2 class="d5-h3 max-w-[18ch]">Cada boca <em>pede</em> um cuidado diferente.</h2>
+            <p class="mt-4 max-w-[46ch] text-base">A avaliação serve para ouvir o que você sente, examinar e só então conversar sobre o que faz sentido no seu caso.</p>
+            <a href={`/${slug}/${dados.faq?.length ? '#faq' : '#como-agendar'}`} class="d5-botao d5-botao-linha mt-6">{dados.faq?.length ? 'Tirar dúvidas' : 'Como agendar'}</a>
+        </div>
+    </div>
+</section>

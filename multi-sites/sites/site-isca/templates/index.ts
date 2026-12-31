@@ -19,6 +19,18 @@ import D3Home from './dentista3/paginas/Home.astro';
 import D3Blog from './dentista3/paginas/Blog.astro';
 import D3Artigo from './dentista3/paginas/Artigo.astro';
 import D3Privacidade from './dentista3/paginas/Privacidade.astro';
+import D4Home from './dentista4/paginas/Home.astro';
+import D4Blog from './dentista4/paginas/Blog.astro';
+import D4Artigo from './dentista4/paginas/Artigo.astro';
+import D4Privacidade from './dentista4/paginas/Privacidade.astro';
+import D5Home from './dentista5/paginas/Home.astro';
+import D5Blog from './dentista5/paginas/Blog.astro';
+import D5Artigo from './dentista5/paginas/Artigo.astro';
+import D5Privacidade from './dentista5/paginas/Privacidade.astro';
+import D6Home from './dentista6/paginas/Home.astro';
+import D6Blog from './dentista6/paginas/Blog.astro';
+import D6Artigo from './dentista6/paginas/Artigo.astro';
+import D6Privacidade from './dentista6/paginas/Privacidade.astro';
 import MoHome from './mostruario/paginas/Home.astro';
 import MoBlog from './mostruario/paginas/Blog.astro';
 import MoArtigo from './mostruario/paginas/Artigo.astro';
@@ -30,6 +42,9 @@ const REGISTRO = {
     ea: { Home: EaHome, Blog: EaBlog, Artigo: EaArtigo, Privacidade: EaPrivacidade },
   dentista: { Home: DeHome, Blog: DeBlog, Artigo: DeArtigo, Privacidade: DePrivacidade },
   dentista2: { Home: D2Home, Blog: D2Blog, Artigo: D2Artigo, Privacidade: D2Privacidade },
+  dentista4: { Home: D4Home, Blog: D4Blog, Artigo: D4Artigo, Privacidade: D4Privacidade },
+  dentista6: { Home: D6Home, Blog: D6Blog, Artigo: D6Artigo, Privacidade: D6Privacidade },
+  dentista5: { Home: D5Home, Blog: D5Blog, Artigo: D5Artigo, Privacidade: D5Privacidade },
   dentista3: { Home: D3Home, Blog: D3Blog, Artigo: D3Artigo, Privacidade: D3Privacidade },
 };
 

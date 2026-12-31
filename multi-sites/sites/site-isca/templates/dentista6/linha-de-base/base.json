@@ -1,0 +1,195 @@
+{
+  "gerada": "2026-12-31T18:27:24.486Z",
+  "conhecidos": [
+    {
+      "chave": "transbordo|spill|caption.d6-serifa.mb-2.text-left",
+      "parecida": "transbordo|spill|caption.d6-serifa.mb-2.text-left",
+      "titulo": "transbordo: caption.d6-serifa.mb-2.text-left \"Horário de atendimento\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "transbordo|overlap|p.d6-serifa.mt-6.text-2xl",
+      "parecida": "transbordo|overlap|p.d6-serifa.mt-6.text-2xl",
+      "titulo": "transbordo: p.d6-serifa.mt-6.text-2xl \"Dra. Marina Exemplo\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "transbordo|overlap|p.d6-nota.min-w-0.d6-cor-4",
+      "parecida": "transbordo|overlap|p.d6-nota.min-w-0.d6-cor-4",
+      "titulo": "transbordo: p.d6-nota.min-w-0.d6-cor-4 \"4,9 no Google, com 87 avaliações\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "contraste|unverified|p.max-w-[60ch].pb-5.text-base",
+      "parecida": "contraste|unverified|p.max-w-[60ch].pb-5.text-base",
+      "titulo": "contraste: p.max-w-[60ch].pb-5.text-base",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|svg.d6-estrela.pointer-events-none.absolute",
+      "parecida": "sobreposicao|overlap|svg.d6-estrela.pointer-events-none.absolute",
+      "titulo": "sobreposicao: svg.d6-estrela.pointer-events-none.absolute",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|svg.d6-estrela.pointer-events-none.absolute",
+      "parecida": "sobreposicao|overlap|svg.d6-estrela.pointer-events-none.absolute",
+      "titulo": "sobreposicao: svg.d6-estrela.pointer-events-none.absolute",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|svg.d6-estrela.pointer-events-none.absolute",
+      "parecida": "sobreposicao|overlap|svg.d6-estrela.pointer-events-none.absolute",
+      "titulo": "sobreposicao: svg.d6-estrela.pointer-events-none.absolute",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "sobreposicao|overlap|svg.d6-estrela.pointer-events-none.absolute",
+      "parecida": "sobreposicao|overlap|svg.d6-estrela.pointer-events-none.absolute",
+      "titulo": "sobreposicao: svg.d6-estrela.pointer-events-none.absolute",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "ai-color-palette|ai-color-palette|strong.d6-serifa.block.text-5xl",
+      "parecida": "ai-color-palette|ai-color-palette|strong.d6-serifa.block.text-5xl",
+      "titulo": "ai-color-palette: strong.d6-serifa.block.text-5xl \"4,9\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "ai-color-palette|ai-color-palette|h3.min-w-0.flex-1.text-2xl",
+      "parecida": "ai-color-palette|ai-color-palette|h3.min-w-0.flex-1.text-2xl",
+      "titulo": "ai-color-palette: h3.min-w-0.flex-1.text-2xl \"Extrações\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "nested-cards|nested-cards|div.d6-moldura.d6-cor-2.flex",
+      "parecida": "nested-cards|nested-cards|div.d6-moldura.d6-cor-2.flex",
+      "titulo": "nested-cards: div.d6-moldura.d6-cor-2.flex \"ME Sua foto aqui\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "nested-cards|nested-cards|address.d6-bilhete.d6-cor-1.not-italic",
+      "parecida": "nested-cards|nested-cards|address.d6-bilhete.d6-cor-1.not-italic",
+      "titulo": "nested-cards: address.d6-bilhete.d6-cor-1.not-italic \"Dra. Marina Exemplo Rua das Acácias, 200, Cambuí, Campinas -\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "codex-grid-background|codex-grid-background|body.font-sans.antialiased.bg-white",
+      "parecida": "codex-grid-background|codex-grid-background|body.font-sans.antialiased.bg-white",
+      "titulo": "codex-grid-background: body.font-sans.antialiased.bg-white \"Agende sua consulta em Campinas pelo WhatsApp → Dra. Marina \"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "conserto|multi-sites/sites/site-isca/templates/dentista6/dentista6.css",
+      "titulo": "Conserto automático em dentista6.css (codex-grid-background)",
+      "gravidade": "gosto"
+    }
+  ],
+  "recusados": [],
+  "planta": [
+    {
+      "marca": "a.d6-aviso",
+      "titulo": "A",
+      "fundo": "rgb(62, 8, 8)",
+      "respiro": "8/8",
+      "altura": 48,
+      "itens": 0
+    },
+    {
+      "marca": "ul.hidden.w-full.flex-col.gap-1",
+      "titulo": "UL",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "0/0",
+      "altura": 44,
+      "itens": 7
+    },
+    {
+      "marca": "header.d6-amarelo",
+      "titulo": "Seu sorriso bem cuidado em Campinas",
+      "fundo": "rgb(243, 212, 104)",
+      "respiro": "0/0",
+      "altura": 1001,
+      "itens": 3
+    },
+    {
+      "marca": "quem-atende",
+      "titulo": "Quem vai te atender",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "102/102",
+      "altura": 685,
+      "itens": 0
+    },
+    {
+      "marca": "tratamentos",
+      "titulo": "Tratamentos",
+      "fundo": "oklch(0.76 0.12 43.486)",
+      "respiro": "0/0",
+      "altura": 788,
+      "itens": 12
+    },
+    {
+      "marca": "onde-estamos",
+      "titulo": "Onde fica em Campinas",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "102/102",
+      "altura": 1027,
+      "itens": 0
+    },
+    {
+      "marca": "como-agendar",
+      "titulo": "Como agendar sua consulta",
+      "fundo": "rgb(62, 8, 8)",
+      "respiro": "0/0",
+      "altura": 592,
+      "itens": 6
+    },
+    {
+      "marca": "section.d6-lado.d6-secao",
+      "titulo": "Como é o atendimento",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "102/102",
+      "altura": 862,
+      "itens": 8
+    },
+    {
+      "marca": "dicas",
+      "titulo": "Dicas para o seu sorriso",
+      "fundo": "oklab(0.94177 0.0175516 0.0201396)",
+      "respiro": "0/0",
+      "altura": 714,
+      "itens": 6
+    },
+    {
+      "marca": "faq",
+      "titulo": "Perguntas frequentes",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "102/102",
+      "altura": 616,
+      "itens": 4
+    },
+    {
+      "marca": "section.d6-creme.relative.overflow-hidden",
+      "titulo": "Agende sua avaliação",
+      "fundo": "oklab(0.94177 0.0175516 0.0201396)",
+      "respiro": "0/0",
+      "altura": 431,
+      "itens": 0
+    },
+    {
+      "marca": "footer.d6-escuro",
+      "titulo": "FOOTER",
+      "fundo": "rgb(62, 8, 8)",
+      "respiro": "0/0",
+      "altura": 316,
+      "itens": 2
+    },
+    {
+      "marca": "aside.border-t.bg-white.px-4.pt-4",
+      "titulo": "ASIDE",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/96",
+      "altura": 133,
+      "itens": 0
+    }
+  ]
+}

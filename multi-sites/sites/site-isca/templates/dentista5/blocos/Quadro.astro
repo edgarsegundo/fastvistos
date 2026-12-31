@@ -1,0 +1,21 @@
+---
+// Foto da lista "fotos" pela posição; sem ela, um quadro em degradê com as cores do site.
+import type { Dados } from '../../../comum/tipos';
+
+interface Props {
+    dados: Dados;
+    slug: string;
+    n: number;
+    class?: string;
+}
+const { dados, slug, n, class: classe } = Astro.props;
+const foto = dados.fotos?.[n];
+---
+
+{
+    foto ? (
+        <img src={`/${slug}/${foto.arquivo}`} alt={foto.alt} width="1200" height="900" loading="lazy" class:list={['min-w-0 object-cover', classe]} />
+    ) : (
+        <div class:list={['d5-quadro min-w-0', classe]} aria-hidden="true" />
+    )
+}

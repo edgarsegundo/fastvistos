@@ -1,0 +1,50 @@
+---
+// Os tratamentos em colunas, como uma linha de produtos: selo redondo, ícone, nome e descrição.
+// Embaixo, os fatos do consultório em letra grande e a foto larga.
+import type { Dados } from '../../../comum/tipos';
+import Icone from './Icone.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { negocio } = dados;
+const nota = negocio.avaliacao;
+const fatos = [
+    nota && [nota.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }), 'nota no Google'],
+    nota && [nota.total.toLocaleString('pt-BR'), 'avaliações'],
+    [negocio.bairro ?? negocio.cidade, negocio.bairro ? negocio.cidade : negocio.uf],
+].filter(Boolean) as [string, string][];
+const larga = dados.fotos?.[1];
+---
+
+<section class="s4-lado s4-secao" id="tratamentos">
+    <h2 class="s4-h2 text-center">{dados.servicos.titulo}</h2>
+    <ul class="mt-12 grid gap-x-4 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {
+            dados.servicos.itens.map((item) => (
+                <li class="flex min-w-0 flex-col items-center border-t-2 border-marca px-2 pt-8 text-center">
+                    <span class="s4-selo text-marca">
+                        <Icone nome={item.icone!} />
+                    </span>
+                    <h3 class="mt-5 text-2xl">{item.titulo}</h3>
+                    <p class="mt-3 max-w-[32ch] text-base">{item.texto}</p>
+                </li>
+            ))
+        }
+    </ul>
+</section>
+<ul class="s4-lado flex flex-wrap items-start justify-center gap-x-16 gap-y-8 pb-16 text-center text-titulo">
+    {
+        fatos.map(([valor, legenda]) => (
+            <li class="min-w-0">
+                <span class="block text-[min(2.8rem,10vw)] leading-tight [overflow-wrap:anywhere]" style="font-family:'Young Serif',Georgia,serif">{valor}</span>
+                <span class="text-base">{legenda}</span>
+            </li>
+        ))
+    }
+</ul>
+{
+    larga && (
+        <div class="s4-lado">
+            <img src={`/${slug}/${larga.arquivo}`} alt={larga.alt} width="1600" height="900" loading="lazy" class="aspect-4/3 w-full object-cover md:aspect-16/9" />
+        </div>
+    )
+}

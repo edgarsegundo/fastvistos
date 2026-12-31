@@ -1,0 +1,23 @@
+---
+import type { Artigo } from '../../../comum/empresas';
+
+const { slug, artigos, nivel = 'h3' } = Astro.props as { slug: string; artigos: Artigo[]; nivel?: 'h2' | 'h3' };
+const Titulo = nivel;
+---
+
+<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {
+        artigos.map((artigo) => (
+            <li class="min-w-0">
+                <a href={`/${slug}/blog/${artigo.slug}/`} class="d5-post group flex h-full flex-col overflow-hidden rounded-xl">
+                    <img src={`/${slug}/${artigo.imagem}`} alt="" width="800" height="500" loading="lazy" class="aspect-4/3 w-full object-cover" />
+                    <span class="flex flex-1 flex-col gap-3 p-5">
+                        <span class="w-fit rounded-full border border-black/70 px-3 py-1 text-xs">Saúde bucal</span>
+                        <Titulo class="text-xl group-hover:underline">{artigo.titulo}</Titulo>
+                        <span class="text-sm text-gray-600">{artigo.resumo}</span>
+                    </span>
+                </a>
+            </li>
+        ))
+    }
+</ul>

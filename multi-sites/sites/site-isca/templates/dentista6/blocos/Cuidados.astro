@@ -1,0 +1,56 @@
+---
+// 6. Quatro pontos em duas colunas, cada um com um desenho simples (balões, adesivos).
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import Icone from './Icone.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { celular } = contato(dados);
+const itens = [
+    {
+        titulo: celular ? 'Contato direto pelo WhatsApp' : 'Contato direto por telefone',
+        texto: 'Você fala com o consultório para tirar dúvidas e pedir um horário.',
+        falas: ['Olá!', 'Quero um horário'],
+        icone: 'dente',
+    },
+    {
+        titulo: 'Avaliação antes de tudo',
+        texto: 'Primeiro se examina e se conversa. Só depois se indica um tratamento.',
+        falas: ['O que você sente?', 'Vamos olhar'],
+        icone: 'restauracao',
+    },
+    {
+        titulo: 'Pergunte sem receio',
+        texto: 'Você pode perguntar o que será feito e quais são as opções antes de decidir.',
+        falas: ['Tenho uma dúvida', 'Pode falar'],
+        icone: 'clareamento',
+    },
+    {
+        titulo: 'Cuidado também em casa',
+        texto: 'Escovação, fio dental e retorno na data combinada fazem parte do cuidado.',
+        falas: ['Fio dental', 'Todo dia'],
+        icone: 'limpeza',
+    },
+];
+---
+
+<section class="d6-lado d6-secao" >
+    <h2 class="d6-h2 mb-12 text-center">Como é o atendimento</h2>
+    <ul class="grid gap-14 text-center md:grid-cols-2">
+        {
+            itens.map((item, i) => (
+                <li class="min-w-0">
+                    <div class="d6-quadro d6-painel mx-auto flex max-w-sm items-center justify-center gap-4 p-6" aria-hidden="true">
+                        <span class={`d6-bola d6-cor-${i + 1}`}><Icone nome={item.icone} /></span>
+                        <span class="flex min-w-0 flex-col items-start gap-2 text-base">
+                            <span class="d6-fala d6-cor-1">{item.falas[0]}</span>
+                            <span class="d6-fala d6-cor-3 ml-4">{item.falas[1]}</span>
+                        </span>
+                    </div>
+                    <h3 class="mt-6 text-2xl">{item.titulo}</h3>
+                    <p class="mx-auto mt-3 max-w-[38ch]">{item.texto}</p>
+                </li>
+            ))
+        }
+    </ul>
+</section>

@@ -1,0 +1,30 @@
+---
+// 4. "Como podemos ajudar?": os tratamentos em cartões de foto (grade: nada passa da tela).
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import Quadro from './Quadro.astro';
+import Icone from './Icone.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link, externo } = contato(dados);
+---
+
+<section class="d5-lado d5-secao" id="tratamentos">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 class="d5-h2">{dados.servicos.titulo}</h2>
+        <a href={link} {...externo} class="inline-flex min-h-11 items-center gap-2"><span class="d5-mais" aria-hidden="true">+</span> Perguntar sobre o meu caso</a>
+    </div>
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+            dados.servicos.itens.map((item, i) => (
+                <li class="relative isolate flex min-h-[24rem] flex-col justify-end overflow-hidden rounded-lg p-5 text-white">
+                    <Quadro dados={dados} slug={slug} n={6 + i} class="absolute inset-0 -z-20 h-full w-full" />
+                    <span class="d5-veu-baixo absolute inset-0 -z-10" aria-hidden="true" />
+                    <span class="d5-acento"><Icone nome={item.icone!} /></span>
+                    <h3 class="d5-acento mt-2 text-2xl">{item.titulo}</h3>
+                    <p class="mt-2 text-base">{item.texto}</p>
+                </li>
+            ))
+        }
+    </ul>
+</section>

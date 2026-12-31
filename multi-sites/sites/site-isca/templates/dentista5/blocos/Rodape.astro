@@ -1,0 +1,35 @@
+---
+// 15. Rodapé branco: nome grande à esquerda e colunas à direita.
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { negocio, profissional } = dados;
+const { tel, formatado } = contato(dados);
+const home = `/${slug}/`;
+---
+
+<footer class="d5-lado border-t border-black/15 pt-14 pb-28">
+    <div class="grid gap-10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <div class="min-w-0">
+            {negocio.logo && <img src={`/${slug}/${negocio.logo}`} alt="" loading="lazy" class="h-20 max-w-60 object-contain object-left" />}
+            <p class="mt-4 text-2xl [overflow-wrap:anywhere]">{negocio.nome}</p>
+            <p class="mt-1 text-base">{negocio.categoria} em {negocio.cidade} - {negocio.uf}</p>
+        </div>
+        <ul class="min-w-0">
+            <li><a href={`${home}#tratamentos`} class="block min-h-11 py-2">Tratamentos</a></li>
+            <li><a href={`${home}#quem-atende`} class="block min-h-11 py-2">Quem atende</a></li>
+            {dados.faq?.length ? <li><a href={`${home}#faq`} class="block min-h-11 py-2">Dúvidas</a></li> : null}
+            <li><a href={`${home}#onde-estamos`} class="block min-h-11 py-2">Onde fica</a></li>
+            {dados.blog && <li><a href={`${home}blog/`} class="block min-h-11 py-2">Blog</a></li>}
+        </ul>
+        <ul class="min-w-0">
+            <li><a href={tel} class="block min-h-11 py-2">{formatado}</a></li>
+            <li><a href={`${home}privacidade/`} class="block min-h-11 py-2">Privacidade</a></li>
+        </ul>
+    </div>
+    <div class="mt-10 border-t border-black/15 pt-6 text-sm text-gray-600">
+        {profissional?.cro && <p>{profissional.nome ?? negocio.nome} · CRO-{negocio.uf} {profissional.cro}</p>}
+        <p class="mt-2">Prévia de demonstração, ainda não é o site oficial.</p>
+    </div>
+</footer>

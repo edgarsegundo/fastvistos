@@ -1,0 +1,31 @@
+---
+// 6. Um cartão grande e dois altos: as formas reais de falar com o consultório.
+import type { Dados } from '../../../comum/tipos';
+import { contato, endereco } from '../../../comum/util';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link, celular, formatado, externo } = contato(dados);
+---
+
+<section class="d5-lado d5-secao grid gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    <div class="d5-onda flex min-h-[24rem] min-w-0 flex-col justify-between gap-8 rounded-xl p-6 md:col-span-2 lg:col-span-1">
+        <p class="d5-acento d5-h4 max-w-[26ch]">Você escolhe como falar com o consultório.</p>
+        <a href={link} {...externo} class="d5-acento inline-flex min-h-11 items-center underline">{celular ? 'Começar uma conversa no WhatsApp' : 'Ligar para o consultório'}</a>
+    </div>
+    <div class="d5-ambar flex min-h-[24rem] min-w-0 flex-col justify-between gap-8 rounded-xl p-6">
+        <div>
+            <h3 class="d5-acento text-2xl">{celular ? 'Por mensagem' : 'Por telefone'}</h3>
+            <p class="mt-2 text-sm">{celular ? 'A primeira mensagem já vai pronta.' : 'Peça o horário na ligação.'}</p>
+        </div>
+        <svg viewBox="0 0 24 24" class="d5-acento mx-auto h-28 w-28" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.200 8L3 21l1.100-4.600A9 9 0 1 1 21 12Z"></path><path d="M8 11h8M8 14h5"></path></svg>
+        <p class="text-lg font-medium [overflow-wrap:anywhere]">{formatado}</p>
+    </div>
+    <div class="d5-ambar flex min-h-[24rem] min-w-0 flex-col justify-between gap-8 rounded-xl p-6">
+        <div>
+            <h3 class="d5-acento text-2xl">No consultório</h3>
+            <p class="mt-2 text-sm">Com horário combinado antes.</p>
+        </div>
+        <svg viewBox="0 0 24 24" class="d5-acento mx-auto h-28 w-28" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Z"></path><circle cx="12" cy="10" r="2.500"></circle></svg>
+        <p class="text-base [overflow-wrap:anywhere]">{endereco(dados)}</p>
+    </div>
+</section>

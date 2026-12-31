@@ -1,0 +1,57 @@
+---
+// Abertura em duas metades: texto sobre a primeira foto (ou quadro de cor) e a foto do hero ao lado.
+// Embaixo, o selo de sol e a frase que apresenta os tratamentos.
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import AbertoAgora from '../../../comum/AbertoAgora.astro';
+import Sol from './Sol.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link, externo } = contato(dados);
+const { hero, negocio } = dados;
+const foto = dados.fotos?.[0];
+const fatos = [
+    `Consultório odontológico em ${negocio.cidade}`,
+    'Atendimento com horário marcado',
+    contato(dados).celular ? 'Agendamento pelo WhatsApp' : 'Agendamento por telefone',
+];
+---
+
+<p class="s4-faixa flex flex-wrap justify-center gap-x-12 gap-y-1 px-4 py-2 text-center text-sm font-semibold">
+    {fatos.map((f) => <span>{f}</span>)}
+</p>
+<header class="grid lg:min-h-[min(44rem,82vh)] lg:grid-cols-2">
+    <div class:list={['relative isolate flex min-w-0 items-end', 's4-cor', foto ? 'min-h-[30rem]' : 'bg-marca-escura']}>
+        {
+            foto && (
+                <>
+                    <img src={`/${slug}/${foto.arquivo}`} alt={foto.alt} width="1600" height="1200" class="absolute inset-0 -z-20 h-full w-full object-cover" />
+                    <span class="s4-sobre-foto absolute inset-0 -z-10" aria-hidden="true" />
+                </>
+            )
+        }
+        <div class:list={['w-full px-[var(--s4-lado)] py-12 text-white lg:py-16']}>
+            <h1 class="s4-entra s4-h1 max-w-[15ch]">{hero.titulo}</h1>
+            <p class="s4-entra mt-5 max-w-[34ch] text-xl" style="--ordem:1">{hero.subtitulo}</p>
+            <div class="s4-entra mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" style="--ordem:2">
+                <a href={link} {...externo} class="s4-botao s4-botao-claro">{hero.botao}</a>
+                {negocio.horarios && <span class="rounded-sm bg-white px-3 py-1.5 text-base text-gray-900"><AbertoAgora horarios={negocio.horarios} uf={negocio.uf} /></span>}
+            </div>
+        </div>
+    </div>
+    <img
+        data-hero
+        src={`/${slug}/${hero.imagem}`}
+        alt={hero.imagemAlt}
+        width="1600"
+        height="1200"
+        fetchpriority="high"
+        class="aspect-4/3 h-full w-full min-w-0 object-cover lg:aspect-auto lg:max-h-[52rem]"
+    />
+</header>
+<div class="s4-lado flex flex-col items-center pt-16 text-center text-titulo">
+    <Sol />
+    <p class="mt-6 max-w-[42ch] text-2xl leading-snug" style="font-family:'Young Serif',Georgia,serif">
+        Todo tratamento começa com uma avaliação, para indicar o que faz sentido no seu caso.
+    </p>
+</div>

@@ -1,0 +1,15 @@
+---
+// 5. No original é um vídeo; aqui, o cartão central com a frase sobre a foto.
+import type { Dados } from '../../../comum/tipos';
+import Quadro from './Quadro.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+---
+
+<section class="d5-lado d5-secao">
+    <div class="d5-escuro relative isolate mx-auto flex min-h-[22rem] max-w-2xl items-center justify-center overflow-hidden rounded-xl p-8 text-center">
+        <Quadro dados={dados} slug={slug} n={5} class="absolute inset-0 -z-20 h-full w-full" />
+        <span class="d5-veu absolute inset-0 -z-10" aria-hidden="true"></span>
+        <p class="d5-acento d5-h3 max-w-[20ch]">Ir ao dentista é mais do que tratar um problema.</p>
+    </div>
+</section>

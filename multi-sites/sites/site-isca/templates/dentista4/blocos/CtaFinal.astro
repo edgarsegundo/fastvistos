@@ -1,0 +1,25 @@
+---
+// Fecho: a terceira foto de ponta a ponta (ou um quadro de cor), com a chamada ao centro.
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link, externo } = contato(dados);
+const foto = dados.fotos?.[2];
+---
+
+<section class:list={['relative isolate', 's4-cor', !foto && 'bg-marca-escura']}>
+    {
+        foto && (
+            <>
+                <img src={`/${slug}/${foto.arquivo}`} alt={foto.alt} width="1600" height="900" loading="lazy" class="absolute inset-0 -z-20 h-full w-full object-cover" />
+                <span class="s4-sobre-foto absolute inset-0 -z-10" aria-hidden="true" />
+            </>
+        )
+    }
+    <div class:list={['flex min-h-[34rem] flex-col items-center justify-center px-[var(--s4-lado)] py-16 text-center text-white']}>
+        <h2 class="max-w-[18ch] text-[min(clamp(2.4rem,6vw,4.5rem),10.5vw)]">{dados.cta.titulo}</h2>
+        <p class="mt-5 max-w-[40ch] text-xl">{dados.cta.texto}</p>
+        <a href={link} {...externo} class="s4-botao s4-botao-claro mt-8">{dados.cta.botao}</a>
+    </div>
+</section>

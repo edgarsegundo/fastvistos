@@ -1,0 +1,64 @@
+---
+// 1. Título grande ao centro sobre o amarelo e, embaixo, uma "janela" com quadro quadriculado:
+// a foto no meio e os adesivos (tratamentos e nota do Google) em volta.
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import AbertoAgora from '../../../comum/AbertoAgora.astro';
+import Icone from './Icone.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link, externo } = contato(dados);
+const { hero, negocio, servicos } = dados;
+const nota = negocio.avaliacao;
+const adesivos = servicos.itens.slice(0, 3);
+---
+
+<header class="d6-amarelo">
+    <div class="d6-lado pt-10 pb-16 text-center lg:pt-16 lg:pb-24">
+        <h1 class="d6-entra d6-h1 mx-auto max-w-[16ch]">{hero.titulo}</h1>
+        <p class="d6-entra mx-auto mt-6 max-w-[38ch] text-xl font-medium" style="--ordem:1">{hero.subtitulo}</p>
+        <div class="d6-entra mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4" style="--ordem:2">
+            <a href={link} {...externo} class="d6-botao">{hero.botao}</a>
+            {negocio.horarios && <AbertoAgora horarios={negocio.horarios} uf={negocio.uf} />}
+        </div>
+
+        <div class="d6-entra d6-janela mx-auto mt-8 max-w-5xl text-left" style="--ordem:3">
+            <div class="d6-barra" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="d6-quadro grid items-center gap-5 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,.8fr)]">
+                <img
+                    data-hero
+                    src={`/${slug}/${hero.imagem}`}
+                    alt={hero.imagemAlt}
+                    width="1600"
+                    height="1200"
+                    fetchpriority="high"
+                    class="d6-moldura aspect-4/3 w-full object-cover lg:order-2"
+                />
+                <ul class="flex flex-wrap justify-center gap-3 lg:order-1 lg:flex-col lg:items-start" aria-label="Alguns tratamentos">
+                    {
+                        adesivos.map((item, i) => (
+                            <li class={`d6-adesivo d6-cor-${i + 1}`}>
+                                <Icone nome={item.icone!} />
+                                <span class="min-w-0 [overflow-wrap:anywhere]">{item.titulo}</span>
+                            </li>
+                        ))
+                    }
+                </ul>
+                <div class="flex min-w-0 justify-center lg:order-3 lg:justify-end">
+                    {
+                        nota ? (
+                            <p class="d6-nota min-w-0 d6-cor-4">
+                                <strong class="d6-serifa block text-5xl leading-none">{nota.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}</strong>
+                                no Google, com {nota.total.toLocaleString('pt-BR')} avaliações
+                            </p>
+                        ) : (
+                            <p class="d6-nota min-w-0 d6-cor-4">
+                                {negocio.categoria} em {negocio.cidade}
+                            </p>
+                        )
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

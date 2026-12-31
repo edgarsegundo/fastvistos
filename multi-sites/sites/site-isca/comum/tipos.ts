@@ -44,6 +44,7 @@ export interface Dados {
     imagemAlt: string;
     botaoSecundario?: string;
   };
+  fotos?: Foto[]; // só dentista4: abertura, faixa larga e fecho
   // blocos do mostruario
   painel?: {
     nome: string;

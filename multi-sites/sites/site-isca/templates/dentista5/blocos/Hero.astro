@@ -1,0 +1,30 @@
+---
+// 1. Foto de ponta a ponta, título ao centro na cor de destaque, apoio embaixo à esquerda e a nota à direita.
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link, externo } = contato(dados);
+const { hero, negocio } = dados;
+const nota = negocio.avaliacao;
+---
+
+<header class="d5-hero relative isolate flex min-h-[max(40rem,100svh)] flex-col text-white">
+    <img data-hero src={`/${slug}/${hero.imagem}`} alt={hero.imagemAlt} width="1600" height="1200" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover" />
+    <span class="d5-veu absolute inset-0 -z-10" aria-hidden="true"></span>
+    <div class="d5-lado flex flex-1 items-center justify-center pt-28 pb-10 text-center">
+        <h1 class="d5-entra d5-h1 max-w-[20ch]">{hero.titulo}</h1>
+    </div>
+    <div class="d5-lado flex flex-wrap items-end justify-between gap-6 pb-24">
+        <div class="d5-entra min-w-0" style="--ordem:1">
+            <p class="max-w-[36ch] text-lg">{hero.subtitulo}</p>
+            <a href={link} {...externo} class="d5-botao d5-botao-ouro mt-5">{hero.botao}</a>
+        </div>
+        <p class="d5-vidro d5-entra flex max-w-full min-w-0 flex-wrap items-center gap-4" style="--ordem:2">
+            <span class="d5-acento text-3xl font-medium [overflow-wrap:anywhere]">{nota ? nota.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) : negocio.uf}</span>
+            <span class="max-w-[22ch] min-w-0 text-base [overflow-wrap:anywhere]">
+                {nota ? `de nota no Google, em ${nota.total.toLocaleString('pt-BR')} avaliações` : `${negocio.categoria} em ${negocio.cidade}`}
+            </span>
+        </p>
+    </div>
+</header>

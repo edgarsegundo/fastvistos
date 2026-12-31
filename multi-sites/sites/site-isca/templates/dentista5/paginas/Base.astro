@@ -1,0 +1,32 @@
+---
+import Layout from '../../../comum/Layout.astro';
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import Whatsapp from '../../../comum/Whatsapp.astro';
+import Navegacao from '../blocos/Navegacao.astro';
+import Rodape from '../blocos/Rodape.astro';
+import '../dentista5.css';
+
+interface Props {
+    dados: Dados;
+    slug: string;
+    titulo: string;
+    descricao: string;
+    imagem: string;
+    esquemas?: object[];
+    sobreFoto?: boolean; // a home abre com foto de ponta a ponta: o menu fica por cima
+}
+const { dados, slug, sobreFoto = false } = Astro.props;
+const { celular, link } = contato(dados);
+const fontes =
+    'https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap';
+---
+
+<Layout {...Astro.props} fontes={fontes}>
+    <div class="dentista5">
+        <Navegacao dados={dados} slug={slug} sobreFoto={sobreFoto} />
+        <slot />
+        <Rodape dados={dados} slug={slug} />
+        {celular && <Whatsapp link={link} />}
+    </div>
+</Layout>

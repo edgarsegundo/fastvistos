@@ -1,0 +1,24 @@
+---
+// 13. Prévia: lê os artigos locais. No "promover" este arquivo é trocado por um que lê o banco.
+import type { Dados } from '../../../comum/tipos';
+import { lerArtigos } from '../../../comum/empresas';
+import Cards from './Cards.astro';
+
+const { slug } = Astro.props as { dados: Dados; slug: string };
+const artigos = lerArtigos(slug).slice(0, 3);
+---
+
+{
+    artigos.length > 0 && (
+        <section class="d5-lado d5-secao" id="dicas">
+            <div class="flex flex-wrap items-start justify-between gap-6">
+                <h2 class="d5-h3 max-w-[22ch]">Aprenda mais sobre o cuidado com a sua boca</h2>
+                <a href={`/${slug}/blog/`} class="d5-botao d5-botao-linha">Todos os artigos</a>
+            </div>
+            <p data-previa class="mt-4 w-fit max-w-full rounded-full border border-dashed border-black/50 px-4 py-2 text-sm">Com o blog automático, artigos novos aparecem aqui.</p>
+            <div class="mt-10">
+                <Cards slug={slug} artigos={artigos} />
+            </div>
+        </section>
+    )
+}

@@ -1,0 +1,23 @@
+---
+// 11. "Dúvidas" à esquerda e a lista com "+" à direita.
+import type { Dados } from '../../../comum/tipos';
+
+const { faq } = Astro.props as { faq: NonNullable<Dados['faq']> };
+---
+
+<section class="d5-lado d5-secao grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16" id="faq">
+    <h2 class="d5-h2">Dúvidas</h2>
+    <div>
+        {
+            faq.map((item) => (
+                <details class="group border-t border-black/10 last:border-b">
+                    <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-xl">
+                        <span class="min-w-0 [overflow-wrap:anywhere]">{item.pergunta}</span>
+                        <span class="shrink-0 text-3xl leading-none font-light" aria-hidden="true"><span class="group-open:hidden">+</span><span class="hidden group-open:inline">&minus;</span></span>
+                    </summary>
+                    <p class="max-w-[60ch] pb-6 text-base">{item.resposta}</p>
+                </details>
+            ))
+        }
+    </div>
+</section>

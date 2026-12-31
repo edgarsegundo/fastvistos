@@ -1,0 +1,248 @@
+/* Template dentista6 (direção: sprout.place). Tudo sob .dentista6: a rota é única e este CSS chega às
+   páginas dos outros templates. Títulos em Young Serif, texto em Albert Sans (carregadas pelo Base). */
+.dentista6 {
+  --d6-papel: #fcf6f1;
+  --d6-coral: oklch(from var(--color-destaque) 0.76 0.12 clamp(0, h - 50, 360));
+  font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--color-titulo);
+  background: var(--d6-papel);
+}
+.dentista6 :is(h1, h2, h3, .d6-serifa) {
+  font-family: 'Young Serif', ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.dentista6 p {
+  text-wrap: pretty;
+}
+.dentista6 .d6-h1 {
+  font-size: min(clamp(2.4rem, 6vw, 4.75rem), 11.5vw);
+  line-height: 0.98;
+}
+.dentista6 .d6-h2 {
+  font-size: min(clamp(2.1rem, 4.4vw, 3.4rem), 10.5vw);
+}
+.dentista6 .d6-lado {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+.dentista6 .d6-secao {
+  padding-block: clamp(4rem, 8vw, 6.5rem);
+}
+
+/* Faixas */
+.dentista6 .d6-amarelo,
+.dentista6 .d6-topo {
+  background: var(--color-destaque);
+  color: var(--color-texto-destaque);
+}
+.dentista6 .d6-amarelo :is(h1, .d6-botao-linha) {
+  color: var(--color-texto-destaque);
+}
+.dentista6 .d6-coral {
+  background: var(--d6-coral);
+}
+.dentista6 .d6-creme {
+  background: color-mix(in oklab, var(--d6-coral) 16%, var(--d6-papel));
+}
+.dentista6 .d6-escuro {
+  background: var(--color-marca-escura);
+  color: #fdf1ea;
+}
+.dentista6 .d6-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-size: 1rem;
+  background: var(--color-marca-escura);
+  color: #fff;
+}
+
+/* Janela e quadro quadriculado */
+.dentista6 .d6-janela {
+  overflow: hidden;
+  border-radius: 1rem;
+  box-shadow: 0 24px 50px -30px rgb(40 8 8 / 0.55);
+}
+.dentista6 .d6-barra {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-marca-escura);
+}
+.dentista6 .d6-barra span {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--color-destaque);
+}
+.dentista6 .d6-barra span:first-child {
+  background: #ff9b8a;
+}
+.dentista6 .d6-barra span:last-child {
+  background: #cfe9a0;
+}
+.dentista6 .d6-quadro {
+  background-color: #f2efe9;
+  background-image:
+    linear-gradient(rgb(62 8 8 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(62 8 8 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: #2b1a17;
+}
+.dentista6 .d6-painel {
+  border-radius: 1.25rem;
+}
+.dentista6 .d6-mural {
+  border-radius: 1.25rem;
+  background: linear-gradient(115deg, #f9d3ad, #fbe9ae);
+  color: #2b1a17;
+}
+
+/* Adesivos, bilhetes e blocos coloridos */
+.dentista6 .d6-cor-1 {
+  background: #ffe9a8;
+  color: #3b2400;
+}
+.dentista6 .d6-cor-2 {
+  background: #ffd0d8;
+  color: #4a0c1f;
+}
+.dentista6 .d6-cor-3 {
+  background: #cdf2cf;
+  color: #0f3318;
+}
+.dentista6 .d6-cor-4 {
+  background: #e2d6fb;
+  color: #26134d;
+}
+.dentista6 .d6-adesivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  padding: 0.7rem 1rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 8px 18px -10px rgb(40 8 8 / 0.45);
+}
+.dentista6 .d6-nota {
+  max-width: 13rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid #fff;
+  border-radius: 1rem;
+  font-size: 1rem;
+  box-shadow: 0 8px 18px -10px rgb(40 8 8 / 0.45);
+}
+.dentista6 .d6-bloco,
+.dentista6 .d6-bilhete {
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 22px -16px rgb(40 8 8 / 0.5);
+}
+.dentista6 .d6-bilhete {
+  border-collapse: separate;
+}
+.dentista6 .d6-bola {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 3px solid #fff;
+  border-radius: 999px;
+}
+.dentista6 .d6-fala {
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+}
+.dentista6 .d6-moldura {
+  box-sizing: border-box;
+  border: 1px solid var(--color-marca-escura);
+  border-radius: 0.875rem;
+}
+.dentista6 .d6-estrela {
+  fill: var(--d6-coral);
+}
+
+/* Botões */
+.dentista6 .d6-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  max-width: 100%;
+  padding: 0.8rem min(1.75rem, 6vw);
+  border: 3px solid var(--color-marca);
+  border-radius: 1.25rem;
+  background: var(--color-marca);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.dentista6 .d6-botao:hover {
+  border-color: var(--color-marca-escura);
+  background: var(--color-marca-escura);
+}
+.dentista6 .d6-botao-linha {
+  background: transparent;
+  color: var(--color-titulo);
+  border-color: currentColor;
+}
+.dentista6 .d6-botao-linha:hover {
+  color: #fff;
+}
+.dentista6 .d6-botao-claro {
+  border-color: var(--color-destaque);
+  background: var(--color-destaque);
+  color: var(--color-texto-destaque);
+}
+.dentista6 .d6-botao-claro:hover {
+  border-color: #fff;
+  background: #fff;
+}
+.dentista6 :is(a, button, summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.dentista6 ::selection {
+  background: var(--color-destaque);
+  color: var(--color-texto-destaque);
+}
+
+/* Um só momento de movimento: a abertura sobe. */
+@media (prefers-reduced-motion: no-preference) {
+  .dentista6 .d6-entra {
+    animation: d6-entra 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--ordem, 0) * 90ms);
+  }
+}
+@keyframes d6-entra {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* O menu tem seis links e o botão: precisa de mais largura que o resto da página. */
+.dentista6 .d6-topo .d6-lado {
+  max-width: 90rem;
+  padding-inline: clamp(1.25rem, 2vw, 3rem);
+}

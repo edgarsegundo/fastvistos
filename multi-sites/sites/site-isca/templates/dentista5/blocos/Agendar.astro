@@ -1,0 +1,26 @@
+---
+// 8. Faixa de textura de ponta a ponta: título, foto redonda ao centro, texto e botão.
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+import Quadro from './Quadro.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { link, celular, externo } = contato(dados);
+const { horarios } = dados.negocio;
+---
+
+<section class="d5-escuro relative isolate" id="como-agendar">
+    <Quadro dados={dados} slug={slug} n={13} class="absolute inset-0 -z-20 h-full w-full" />
+    <span class="d5-veu absolute inset-0 -z-10" aria-hidden="true"></span>
+    <div class="d5-lado grid min-h-[36rem] items-center gap-10 py-16 lg:grid-cols-3">
+        <h2 class="d5-acento d5-h3 max-w-[14ch]">Marcar é uma conversa simples.</h2>
+        <Quadro dados={dados} slug={slug} n={14} class="mx-auto aspect-square w-full max-w-64 rounded-full" />
+        <div class="min-w-0 lg:justify-self-end">
+            <p class="d5-acento max-w-[36ch] text-lg">
+                {celular ? 'Chame no WhatsApp, conte o que precisa e combine o dia e a hora.' : 'Ligue, conte o que precisa e combine o dia e a hora.'}
+                {horarios ? ' Os horários de atendimento estão no fim da página.' : ''}
+            </p>
+            <a href={link} {...externo} class="d5-botao d5-botao-linha mt-6">{celular ? 'Chamar no WhatsApp' : 'Ligar agora'}</a>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,42 @@
+---
+// 7. Frase e apoio, foto grande e três números que são fatos (nota e avaliações do Google, tratamentos).
+import type { Dados } from '../../../comum/tipos';
+import Quadro from './Quadro.astro';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { negocio } = dados;
+const nota = negocio.avaliacao;
+const numeros = [
+    ...(nota
+        ? [
+              [nota.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }), 'é a nota do consultório no Google'],
+              [nota.total.toLocaleString('pt-BR'), 'avaliações deram origem a essa nota'],
+          ]
+        : [
+              ['1', 'conversa para entender o que você precisa'],
+              ['1', 'avaliação antes de indicar o tratamento'],
+          ]),
+    [String(dados.servicos.itens.length), 'tipos de tratamento apresentados neste site'],
+];
+---
+
+<section class="d5-lado d5-secao">
+    <div class="flex flex-wrap items-start justify-between gap-6">
+        <h2 class="d5-h4 max-w-[40ch]">Informação clara para você <strong>decidir</strong> com calma.</h2>
+        <a href={`/${slug}/#tratamentos`} class="d5-botao d5-botao-linha">Ver tratamentos</a>
+    </div>
+    <p class="d5-h4 mt-6 max-w-[32ch]">Pergunte tudo na avaliação. Entender o que será feito faz parte do cuidado.</p>
+    <div class="mt-10 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Quadro dados={dados} slug={slug} n={12} class="aspect-4/3 h-full w-full rounded-xl lg:aspect-auto lg:min-h-[30rem]" />
+        <ul class="grid min-w-0 gap-4">
+            {
+                numeros.map(([valor, legenda]) => (
+                    <li class="d5-cinza flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 rounded-xl p-6">
+                        <span class="text-[min(3.5rem,14vw)] leading-none [overflow-wrap:anywhere]">{valor}</span>
+                        <span class="max-w-[20ch] min-w-32 flex-1 text-base">{legenda}</span>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>

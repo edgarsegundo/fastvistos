@@ -1,0 +1,7 @@
+[
+  {"marca": "#9a4a0a", "marcaEscura": "#4a2305", "destaque": "#ffdc61", "textoDestaque": "#2b1c00", "titulo": "#14100d"},
+  {"marca": "#1f6b3f", "marcaEscura": "#123d26", "destaque": "#d9ee8f", "textoDestaque": "#16260a", "titulo": "#123d26"},
+  {"marca": "#0f6e8c", "marcaEscura": "#0a4357", "destaque": "#a6ecde", "textoDestaque": "#06303a", "titulo": "#0a3444"},
+  {"marca": "#2b4c9b", "marcaEscura": "#1a2f63", "destaque": "#c2dcff", "textoDestaque": "#0c1e44", "titulo": "#17295a"},
+  {"marca": "#a5375f", "marcaEscura": "#5c1a34", "destaque": "#ffd3c2", "textoDestaque": "#4a0c25", "titulo": "#5c1a34"}
+]

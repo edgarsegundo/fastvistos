@@ -1,0 +1,348 @@
+{
+  "gerada": "2026-12-31T13:11:09.905Z",
+  "conhecidos": [
+    {
+      "chave": "R4|R4|section.d5-lado.d5-secao.grid",
+      "parecida": "R4|R4|section.d5-lado.d5-secao.grid",
+      "titulo": "R4: section.d5-lado.d5-secao.grid \"Adiar o dentista não resolve. Comece por uma conversa. Cuida\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.d5-lado.d5-secao.grid",
+      "parecida": "R4|R4|section.d5-lado.d5-secao.grid",
+      "titulo": "R4: section.d5-lado.d5-secao.grid \"Você escolhe como falar com o consultório. Começar uma conve\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.d5-secao|Como é a consulta, do começo ao fim. Marcar avaliação Você c",
+      "parecida": "R4|R4|section.d5-secao",
+      "titulo": "R4: section.d5-secao \"Como é a consulta, do começo ao fim. Marcar avaliação Você c\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.d5-lado.d5-secao.grid",
+      "parecida": "R4|R4|section.d5-lado.d5-secao.grid",
+      "titulo": "R4: section.d5-lado.d5-secao.grid \"Quem vai te atender Falar agora ME Sua foto aqui Dra. Marina\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.d5-lado.d5-secao.grid",
+      "parecida": "R4|R4|section.d5-lado.d5-secao.grid",
+      "titulo": "R4: section.d5-lado.d5-secao.grid \"Dúvidas Como marco uma consulta? + Vocês atendem por convêni\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.d5-nascente|Agende sua avaliação Fale direto com o consultório e veja os",
+      "parecida": "R4|R4|section.d5-nascente",
+      "titulo": "R4: section.d5-nascente \"Agende sua avaliação Fale direto com o consultório e veja os\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "R4|R4|section.d5-lado.d5-secao",
+      "parecida": "R4|R4|section.d5-lado.d5-secao",
+      "titulo": "R4: section.d5-lado.d5-secao \"Aprenda mais sobre o cuidado com a sua boca Todos os artigos\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-y|p.max-w-[24ch].min-w-0.text-lg",
+      "parecida": "alinhamento|center-y|p.max-w-[24ch].min-w-0.text-lg",
+      "titulo": "alinhamento: p.max-w-[24ch].min-w-0.text-lg \"Uma avaliação antes de qualquer tratamento\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-x|p.mt-2.text-base",
+      "parecida": "alinhamento|center-x|p.mt-2.text-base",
+      "titulo": "alinhamento: p.mt-2.text-base \"Recuperação de dentes com cárie, fratura ou desgaste, após a\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-x|p.mt-2.text-base",
+      "parecida": "alinhamento|center-x|p.mt-2.text-base",
+      "titulo": "alinhamento: p.mt-2.text-base \"Avaliação para indicar se o clareamento é adequado e qual a \"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-x|p.mt-2.text-base",
+      "parecida": "alinhamento|center-x|p.mt-2.text-base",
+      "titulo": "alinhamento: p.mt-2.text-base \"Remoção de dentes quando indicada, com orientação para os di\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "alinhamento|center-y|span.max-w-[20ch].min-w-32.flex-1",
+      "parecida": "alinhamento|center-y|span.max-w-[20ch].min-w-32.flex-1",
+      "titulo": "alinhamento: span.max-w-[20ch].min-w-32.flex-1 \"é a nota do consultório no Google\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|gap|a.d5-botao.d5-botao-linha.mt-8",
+      "parecida": "espacamento|gap|a.d5-botao.d5-botao-linha.mt-8",
+      "titulo": "espacamento: a.d5-botao.d5-botao-linha.mt-8 \"Como agendar\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|gap|p.mt-4.text-base",
+      "parecida": "espacamento|gap|p.mt-4.text-base",
+      "titulo": "espacamento: p.mt-4.text-base \"Você conta o que está sentindo ou o que gostaria de cuidar.\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "espacamento|inset-y|tr.border-b.border-black/10",
+      "parecida": "espacamento|inset-y|tr.border-b.border-black/10",
+      "titulo": "espacamento: tr.border-b.border-black/10 \"Terça 08:00 às 18:00\"",
+      "gravidade": "erro"
+    },
+    {
+      "chave": "contraste|unverified|span.text-xl.leading-tight.font-medium",
+      "parecida": "contraste|unverified|span.text-xl.leading-tight.font-medium",
+      "titulo": "contraste: span.text-xl.leading-tight.font-medium \"Dra. Marina Exemplo\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|a.block.min-h-11.py-2.5",
+      "parecida": "contraste|unverified|a.block.min-h-11.py-2.5",
+      "titulo": "contraste: a.block.min-h-11.py-2.5 \"Tratamentos\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|h1.d5-entra.d5-h1.max-w-[20ch]",
+      "parecida": "contraste|unverified|h1.d5-entra.d5-h1.max-w-[20ch]",
+      "titulo": "contraste: h1.d5-entra.d5-h1.max-w-[20ch] \"Seu sorriso bem cuidado em Campinas\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.max-w-[36ch].text-lg",
+      "parecida": "contraste|unverified|p.max-w-[36ch].text-lg",
+      "titulo": "contraste: p.max-w-[36ch].text-lg \"Atendimento no Cambuí, com agendamento pelo WhatsApp\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|span.max-w-[22ch].min-w-0.text-base",
+      "parecida": "contraste|unverified|span.max-w-[22ch].min-w-0.text-base",
+      "titulo": "contraste: span.max-w-[22ch].min-w-0.text-base \"de nota no Google, em 87 avaliações\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|span.d5-acento.text-3xl.font-medium",
+      "parecida": "contraste|unverified|span.d5-acento.text-3xl.font-medium",
+      "titulo": "contraste: span.d5-acento.text-3xl.font-medium \"4,9\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.mt-3.max-w-[48ch].text-base",
+      "parecida": "contraste|unverified|p.mt-3.max-w-[48ch].text-base",
+      "titulo": "contraste: p.mt-3.max-w-[48ch].text-base",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.d5-acento.text-sm.font-medium",
+      "parecida": "contraste|unverified|p.d5-acento.text-sm.font-medium",
+      "titulo": "contraste: p.d5-acento.text-sm.font-medium \"ANTES DE TRATAR, ENTENDER\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|h2.d5-h3.max-w-[18ch]",
+      "parecida": "contraste|unverified|h2.d5-h3.max-w-[18ch]",
+      "titulo": "contraste: h2.d5-h3.max-w-[18ch] \"Cada boca pede um cuidado diferente.\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.mt-4.max-w-[46ch].text-base",
+      "parecida": "contraste|unverified|p.mt-4.max-w-[46ch].text-base",
+      "titulo": "contraste: p.mt-4.max-w-[46ch].text-base \"A avaliação serve para ouvir o que você sente, examinar e só\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|a.d5-botao.d5-botao-linha.mt-6",
+      "parecida": "contraste|unverified|a.d5-botao.d5-botao-linha.mt-6",
+      "titulo": "contraste: a.d5-botao.d5-botao-linha.mt-6 \"Tirar dúvidas\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|h3.d5-acento.mt-2.text-2xl",
+      "parecida": "contraste|unverified|h3.d5-acento.mt-2.text-2xl",
+      "titulo": "contraste: h3.d5-acento.mt-2.text-2xl \"Limpeza e prevenção\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.mt-2.text-base",
+      "parecida": "contraste|unverified|p.mt-2.text-base",
+      "titulo": "contraste: p.mt-2.text-base \"Remoção de placa e tártaro, com orientação para cuidar dos d\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.d5-acento.d5-h3.max-w-[20ch]",
+      "parecida": "contraste|unverified|p.d5-acento.d5-h3.max-w-[20ch]",
+      "titulo": "contraste: p.d5-acento.d5-h3.max-w-[20ch] \"Ir ao dentista é mais do que tratar um problema.\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|h2.d5-acento.d5-h3.max-w-[14ch]",
+      "parecida": "contraste|unverified|h2.d5-acento.d5-h3.max-w-[14ch]",
+      "titulo": "contraste: h2.d5-acento.d5-h3.max-w-[14ch] \"Marcar é uma conversa simples.\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.d5-acento.max-w-[36ch].text-lg",
+      "parecida": "contraste|unverified|p.d5-acento.max-w-[36ch].text-lg",
+      "titulo": "contraste: p.d5-acento.max-w-[36ch].text-lg \"Chame no WhatsApp, conte o que precisa e combine o dia e a h\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|a.d5-botao.d5-botao-linha.mt-6",
+      "parecida": "contraste|unverified|a.d5-botao.d5-botao-linha.mt-6",
+      "titulo": "contraste: a.d5-botao.d5-botao-linha.mt-6 \"Chamar no WhatsApp\"",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "contraste|unverified|p.max-w-[60ch].pb-6.text-base",
+      "parecida": "contraste|unverified|p.max-w-[60ch].pb-6.text-base",
+      "titulo": "contraste: p.max-w-[60ch].pb-6.text-base",
+      "gravidade": "aviso"
+    },
+    {
+      "chave": "dark-glow|dark-glow|div.d5-halo.d5-onda.d5-acento",
+      "parecida": "dark-glow|dark-glow|div.d5-halo.d5-onda.d5-acento",
+      "titulo": "dark-glow: div.d5-halo.d5-onda.d5-acento \"ME Sua foto aqui\"",
+      "gravidade": "gosto"
+    }
+  ],
+  "recusados": [],
+  "planta": [
+    {
+      "marca": "div.d5-lado.flex.flex-wrap.items-center",
+      "titulo": "DIV",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/16",
+      "altura": 92,
+      "itens": 5
+    },
+    {
+      "marca": "header.d5-hero.relative.isolate.flex",
+      "titulo": "Seu sorriso bem cuidado em Campinas",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "0/0",
+      "altura": 900,
+      "itens": 0
+    },
+    {
+      "marca": "section.d5-lado.d5-secao.grid.gap-12",
+      "titulo": "Adiar o dentista não resolve. Comece por",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 626,
+      "itens": 5
+    },
+    {
+      "marca": "section.d5-lado.py-10",
+      "titulo": "Cada boca pede um cuidado diferente.",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "40/40",
+      "altura": 656,
+      "itens": 0
+    },
+    {
+      "marca": "tratamentos",
+      "titulo": "Tratamentos",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 1030,
+      "itens": 12
+    },
+    {
+      "marca": "section.d5-lado.d5-secao",
+      "titulo": "SECTION",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 506,
+      "itens": 0
+    },
+    {
+      "marca": "section.d5-lado.d5-secao.grid.gap-4",
+      "titulo": "SECTION",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 538,
+      "itens": 2
+    },
+    {
+      "marca": "section.d5-lado.d5-secao",
+      "titulo": "Informação clara para você decidir com c",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 819,
+      "itens": 3
+    },
+    {
+      "marca": "como-agendar",
+      "titulo": "Marcar é uma conversa simples.",
+      "fundo": "color(srgb 0.165098 0.0790196 0.017451)",
+      "respiro": "0/0",
+      "altura": 576,
+      "itens": 0
+    },
+    {
+      "marca": "section.d5-secao",
+      "titulo": "Como é a consulta, do começo ao fim.",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 714,
+      "itens": 5
+    },
+    {
+      "marca": "quem-atende",
+      "titulo": "Quem vai te atender",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 442,
+      "itens": 1
+    },
+    {
+      "marca": "faq",
+      "titulo": "Dúvidas",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 610,
+      "itens": 7
+    },
+    {
+      "marca": "section.d5-nascente",
+      "titulo": "Agende sua avaliação",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "0/0",
+      "altura": 480,
+      "itens": 0
+    },
+    {
+      "marca": "dicas",
+      "titulo": "Aprenda mais sobre o cuidado com a sua b",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 812,
+      "itens": 6
+    },
+    {
+      "marca": "onde-estamos",
+      "titulo": "Onde fica em Campinas",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "76/76",
+      "altura": 925,
+      "itens": 3
+    },
+    {
+      "marca": "footer.d5-lado.border-t.border-black/15.pt-14",
+      "titulo": "FOOTER",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "56/112",
+      "altura": 502,
+      "itens": 7
+    },
+    {
+      "marca": "aside.border-t.bg-white.px-4.pt-4",
+      "titulo": "ASIDE",
+      "fundo": "rgb(255, 255, 255)",
+      "respiro": "16/96",
+      "altura": 133,
+      "itens": 0
+    }
+  ]
+}

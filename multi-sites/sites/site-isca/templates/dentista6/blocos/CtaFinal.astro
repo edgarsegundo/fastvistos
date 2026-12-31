@@ -1,0 +1,25 @@
+---
+// 8. Chamada final com estrelinhas em volta.
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link, externo } = contato(dados);
+const ESTRELA = 'M12 0c1 7.5 4.500 11 12 12-7.5 1-11 4.500-12 12-1-7.5-4.500-11-12-12C7.500 11 11 7.500 12 0Z';
+const estrelas = ['left-[8%] top-[30%] w-7', 'right-[12%] top-[16%] w-8', 'right-[8%] top-[28%] w-5', 'right-[18%] bottom-[18%] w-6'];
+---
+
+<section class="d6-creme relative overflow-hidden">
+    {
+        estrelas.map((lugar) => (
+            <svg viewBox="0 0 24 24" class={`d6-estrela pointer-events-none absolute hidden md:block ${lugar}`} aria-hidden="true">
+                <path d={ESTRELA} />
+            </svg>
+        ))
+    }
+    <div class="d6-lado d6-secao text-center">
+        <h2 class="d6-h2 mx-auto max-w-[18ch]">{dados.cta.titulo}</h2>
+        <p class="mx-auto mt-5 max-w-[40ch] text-xl">{dados.cta.texto}</p>
+        <a href={link} {...externo} class="d6-botao mt-8">{dados.cta.botao}</a>
+    </div>
+</section>

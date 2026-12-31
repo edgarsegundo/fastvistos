@@ -1,0 +1,53 @@
+---
+// 4. "Mural": endereço, telefone e horários em bilhetes, ao lado do mapa.
+import type { Dados } from '../../../comum/tipos';
+import { contato, endereco, mapaEmbed, DIAS } from '../../../comum/util';
+
+const { dados } = Astro.props as { dados: Dados };
+const { negocio } = dados;
+const { formatado, tel } = contato(dados);
+---
+
+<section class="d6-lado d6-secao text-center" id="onde-estamos">
+    <h2 class="d6-h2">Onde fica em {negocio.cidade}</h2>
+    <p class="mx-auto mt-4 max-w-[40ch] text-xl">Endereço, telefone e mapa para você se programar.</p>
+    <div class="d6-mural mt-12 grid gap-8 p-4 text-left sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div class="flex min-w-0 flex-col items-start gap-5">
+            <address class="d6-bilhete d6-cor-1 not-italic">
+                <p class="d6-serifa text-xl [overflow-wrap:anywhere]">{negocio.nome}</p>
+                <p class="mt-1">{endereco(dados)}</p>
+            </address>
+            <p class="d6-bilhete d6-cor-3 self-stretch">
+                <a href={tel} class="inline-flex min-h-11 items-center text-xl font-semibold underline">{formatado}</a>
+            </p>
+            {
+                negocio.horarios && (
+                    <table class="d6-bilhete d6-cor-2 w-full text-left text-base [overflow-wrap:anywhere]">
+                        <caption class="d6-serifa mb-2 text-left text-xl">Horário de atendimento</caption>
+                        <tbody>
+                            {DIAS.map(([dia, nome]) => (
+                                <tr class="border-b border-black/15">
+                                    <th scope="row" class="py-2 pr-4 font-medium">{nome}</th>
+                                    <td class="py-2 text-right">
+                                        {negocio.horarios?.[dia]?.map(([a, f]) => `${a} às ${f}`).join(' e ') || 'Fechado'}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )
+            }
+            {
+                negocio.mapsUrl && (
+                    <a href={negocio.mapsUrl} target="_blank" rel="noopener noreferrer" class="d6-botao d6-botao-linha">Abrir no Google Maps</a>
+                )
+            }
+        </div>
+        <iframe
+            title={`Mapa de ${negocio.nome}`}
+            src={mapaEmbed(dados)}
+            class="d6-moldura h-80 w-full md:h-full md:min-h-[26rem]"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+</section>

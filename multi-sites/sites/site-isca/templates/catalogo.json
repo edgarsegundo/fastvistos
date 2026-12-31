@@ -1,6 +1,9 @@
 {
   "dentista2": { "descricao": "Consultório de um só dentista (padrão)" },
   "dentista3": { "descricao": "Dentista, títulos em serifa e cartões (ainda não validado)" },
+  "dentista4": { "descricao": "Dentista, abertura em duas fotos, tom terroso e sol (ainda não validado)" },
+  "dentista5": { "descricao": "Dentista, foto de ponta a ponta e sol em degradê (ainda não validado)" },
+  "dentista6": { "descricao": "Dentista, quadro de adesivos em amarelo, coral e vinho (ainda não validado)" },
   "dentista": { "descricao": "Dentista, primeira versão" },
   "fastvistos": { "descricao": "Negócios em geral: topo na cor da marca, formas arredondadas" },
   "ea": { "descricao": "Tecnologia: topo branco, cantos retos" },

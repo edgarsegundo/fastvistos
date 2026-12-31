@@ -1,0 +1,16 @@
+---
+// 12. Chamada sobre o "sol" em degradê.
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados } = Astro.props as { dados: Dados };
+const { link, externo } = contato(dados);
+---
+
+<section class="d5-nascente">
+    <div class="d5-lado flex min-h-[30rem] flex-col items-start justify-center py-20">
+        <h2 class="d5-h2 max-w-[18ch]">{dados.cta.titulo}</h2>
+        <p class="mt-5 max-w-[40ch] text-xl">{dados.cta.texto}</p>
+        <a href={link} {...externo} class="d5-botao d5-botao-branco mt-8">{dados.cta.botao}</a>
+    </div>
+</section>

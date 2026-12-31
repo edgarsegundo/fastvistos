@@ -1,0 +1,54 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados, slug, sobreFoto } = Astro.props as { dados: Dados; slug: string; sobreFoto: boolean };
+const { link, celular, externo } = contato(dados);
+const { negocio } = dados;
+const home = `/${slug}/`;
+const links = [
+    ['Tratamentos', `${home}#tratamentos`],
+    ['Quem atende', `${home}#quem-atende`],
+    dados.faq?.length && ['Dúvidas', `${home}#faq`],
+    ['Onde fica', `${home}#onde-estamos`],
+    dados.blog && ['Blog', `${home}blog/`],
+].filter(Boolean) as [string, string][];
+---
+
+<nav class:list={['z-20 w-full', sobreFoto ? 'd5-nav-foto absolute inset-x-0 top-0' : 'd5-nav-clara relative']}>
+    <div class="d5-lado flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
+        <a href={home} class="d5-marca flex min-h-12 max-w-[70%] min-w-0 items-center">
+            {
+                negocio.logo ? (
+                    <span class="d5-logo"><img src={`/${slug}/${negocio.logo}`} alt={negocio.nome} class="h-16 max-w-full object-contain" /></span>
+                ) : (
+                    <span class="text-xl leading-tight font-medium [overflow-wrap:anywhere]">{negocio.nome}</span>
+                )
+            }
+        </a>
+        <button data-menu aria-label="Abrir menu" aria-expanded="false" class="d5-menu-botao cursor-pointer p-3 lg:hidden">
+            <svg class="h-6 w-6 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0v-2z"></path>
+            </svg>
+        </button>
+        <div data-menu-lista class="d5-menu hidden w-full flex-col lg:flex lg:w-auto lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:gap-8">
+            <ul class="flex flex-col text-base lg:mr-auto lg:flex-1 lg:flex-row lg:justify-center lg:gap-7">
+                {links.map(([texto, href]) => <li><a href={href} class="block min-h-11 py-2.5 whitespace-nowrap hover:underline">{texto}</a></li>)}
+            </ul>
+            <a href={link} {...externo} class="d5-botao d5-botao-ouro my-2 whitespace-nowrap">{celular ? 'WhatsApp' : 'Ligar'}</a>
+        </div>
+    </div>
+</nav>
+
+<script>
+    const botao = document.querySelector<HTMLButtonElement>('[data-menu]');
+    const lista = document.querySelector<HTMLElement>('[data-menu-lista]');
+    botao?.addEventListener('click', () => {
+        const fechado = lista!.classList.toggle('hidden');
+        lista!.classList.toggle('flex', !fechado);
+        botao.setAttribute('aria-expanded', String(!fechado));
+    });
+    lista?.addEventListener('click', () => {
+        if (botao?.getAttribute('aria-expanded') === 'true') botao.click();
+    });
+</script>

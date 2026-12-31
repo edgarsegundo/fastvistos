@@ -1,0 +1,224 @@
+/* Template dentista5: branco, escuro quente e um "sol" na cor de destaque; grotesca leve.
+   Tudo sob .dentista5: a rota é única e este CSS chega às páginas dos outros templates. */
+.dentista5 {
+  --d5-lado: clamp(1.25rem, 3vw, 2.5rem);
+  --d5-noite: color-mix(in srgb, var(--color-marca-escura) 45%, #100804);
+  background: #fff;
+  color: #14100d;
+  font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+.dentista5 :is(h1, h2, h3) {
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.dentista5 p {
+  text-wrap: pretty;
+}
+.dentista5 .d5-lado {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--d5-lado);
+}
+.dentista5 .d5-secao {
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+.dentista5 .d5-h1 {
+  font-size: min(clamp(2.4rem, 5.4vw, 4.5rem), 11vw);
+}
+.dentista5 .d5-h2 {
+  font-size: min(clamp(2rem, 4.2vw, 3.4rem), 10.5vw);
+}
+.dentista5 .d5-h3 {
+  font-size: min(clamp(1.75rem, 3.2vw, 2.6rem), 9vw);
+  line-height: 1.18;
+}
+.dentista5 .d5-h4 {
+  font-size: min(clamp(1.35rem, 2.4vw, 2rem), 8vw);
+  line-height: 1.25;
+}
+.dentista5 :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--color-marca);
+  outline-offset: 3px;
+}
+.dentista5 summary::-webkit-details-marker {
+  display: none;
+}
+.dentista5 .d5-mais {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  line-height: 1;
+}
+.dentista5 .d5-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.6rem min(1.75rem, 6vw);
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: center;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.dentista5 .d5-botao-ouro {
+  background: var(--color-destaque);
+  color: var(--color-texto-destaque);
+}
+.dentista5 .d5-botao-ouro:hover {
+  background: #fff;
+  color: #14100d;
+}
+.dentista5 .d5-botao-linha {
+  border-color: currentColor;
+}
+.dentista5 .d5-botao-linha:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.dentista5 .d5-botao-branco {
+  background: #fff;
+  color: #14100d;
+}
+.dentista5 .d5-botao-branco:hover {
+  background: var(--d5-noite);
+  color: #fff;
+}
+.dentista5 .d5-acento {
+  color: var(--color-destaque);
+}
+.dentista5 .d5-nav-foto {
+  color: var(--color-destaque);
+}
+.dentista5 .d5-nav-clara .d5-botao-ouro {
+  background: var(--color-marca);
+  color: #fff;
+}
+.dentista5 .d5-logo {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+@media (max-width: 1023px) {
+  .dentista5 .d5-nav-foto .d5-menu {
+    padding: 0.5rem 1rem;
+    border-radius: 1rem;
+    background: var(--d5-noite);
+  }
+}
+.dentista5 .d5-hero h1,
+.dentista5 .d5-escuro h2 {
+  color: var(--color-destaque);
+}
+.dentista5 .d5-escuro {
+  color: #fff;
+  background: var(--d5-noite);
+}
+.dentista5 .d5-veu {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--d5-noite) 72%, transparent),
+    color-mix(in srgb, var(--d5-noite) 58%, transparent) 40%,
+    color-mix(in srgb, var(--d5-noite) 82%, transparent)
+  );
+}
+.dentista5 .d5-veu-baixo {
+  background: linear-gradient(
+    180deg,
+    transparent 25%,
+    color-mix(in srgb, var(--d5-noite) 85%, transparent) 62%,
+    var(--d5-noite)
+  );
+}
+.dentista5 .d5-vidro {
+  padding: 1rem 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(10px);
+}
+.dentista5 .d5-quadro {
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--color-marca),
+    var(--color-marca-escura) 55%,
+    var(--d5-noite)
+  );
+}
+.dentista5 .d5-sol {
+  background: linear-gradient(
+    180deg,
+    #fff,
+    color-mix(in srgb, var(--color-destaque) 75%, #fff) 14%,
+    var(--color-destaque) 60%,
+    color-mix(in srgb, var(--color-destaque) 85%, var(--color-marca))
+  );
+  color: var(--color-texto-destaque);
+}
+.dentista5 .d5-onda {
+  background: radial-gradient(
+    120% 90% at 20% 100%,
+    color-mix(in srgb, var(--color-destaque) 22%, var(--d5-noite)),
+    var(--d5-noite) 55%
+  );
+}
+.dentista5 .d5-ambar {
+  background: linear-gradient(170deg, var(--d5-noite), var(--color-marca-escura) 55%, var(--color-marca));
+  color: #fff;
+}
+.dentista5 .d5-cinza {
+  background: #f0efed;
+}
+.dentista5 .d5-nascente {
+  background: radial-gradient(
+    90% 100% at 40% 100%,
+    color-mix(in srgb, var(--color-destaque) 85%, var(--color-marca)),
+    var(--color-destaque) 45%,
+    #fff 85%
+  );
+  color: var(--color-texto-destaque);
+}
+.dentista5 .d5-halo {
+  box-shadow: 0 0 3rem 0.5rem color-mix(in srgb, var(--color-destaque) 55%, transparent);
+}
+.dentista5 .d5-ponto {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-destaque);
+  box-shadow: 0 0 0.6rem var(--color-destaque);
+}
+.dentista5 .d5-post {
+  border: 1px solid rgb(0 0 0 / 0.08);
+  box-shadow: 0 2px 14px rgb(0 0 0 / 0.07);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dentista5 .d5-entra {
+    animation: d5-entra 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--ordem, 0) * 120ms + 80ms);
+  }
+}
+@keyframes d5-entra {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
