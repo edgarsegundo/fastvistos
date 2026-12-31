@@ -49,6 +49,9 @@ if (slug) {
   pagina = conferirFinal ? '/final/index.html' : '/site/index.html';
 }
 writeFileSync(path.join(trabalho, 'alvo.json'), JSON.stringify({ raiz: path.relative(trabalho, raiz) || '.', pagina, base: base ? path.relative(trabalho, pastaBase) : undefined }));
+// a sessão do Claude que abriu a revisão: o botão "Terminei" da tela volta para ela. Só grava quando há
+// sessão (aberta pelo painel, sem Claude, não apaga a anterior).
+if (slug && process.env.CLAUDE_CODE_SESSION_ID) writeFileSync(path.join(trabalho, 'sessao.json'), JSON.stringify({ id: process.env.CLAUDE_CODE_SESSION_ID }));
 
 const TIPOS = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml' };
 const servidor = createServer((req, res) => {

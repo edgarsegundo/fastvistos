@@ -77,6 +77,7 @@ Prévias para vender hospedagem, em `site.ea.tv.br/<empresa>/`. Um único `SITE_
 
 ## Fábrica de modelos (`fabrica/`)
 Ferramentas usadas pela `/novo-site` (inspeção, revisão, fatos, cores) e os modelos em HTML puro que vieram do `~/Repos/templates-lab` (que ficou como cópia antiga: mude só aqui). Agente `inspetor-layout`; comandos com `cd fabrica && ./fabricar.sh`. Fora do Git: `clientes/`, `revisoes/`, `referencia/`, `inspecao/historico/` e os clones `vlint`/`layout-inspector` (instalação em `fabrica/README.md`). `revisar NNN | isca:<slug>` junta os achados de todas as ferramentas numa tela (novos, já recusados, ruído); modelo novo já nasce como template Astro, não em HTML.
+- **"Terminei, aplicar"** (tela de revisão de empresa): abre o Terminal com `claude --resume <sessão>`; o número vem de `CLAUDE_CODE_SESSION_ID`, gravado pelo `consolidar` em `revisoes/<slug>/sessao.json`. Sem a conversa neste Mac, abre uma nova.
 - **Linha de base** (explicação para o dono em `docs/linha-de-base.md`): `node revisao/linha-de-base.mjs [modelo]` grava em `templates/<nome>/linha-de-base/` (no Git, só dados da demo) os achados conhecidos, as recusas, a planta e os prints; o `consolidar` de uma empresa compara com ela. Mudou o modelo, o `comum/` ou uma regra: refaça.
 - Defeito apontado pelo usuário vira regra em `inspecao/regras.mjs` e entrada em `inspecao/HISTORICO.md`.
 

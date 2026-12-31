@@ -8,6 +8,10 @@ Rode em segundo plano, passe o endereço e um resumo: quantos novos, o que você
 depois), o que está "a confirmar", seções que saíram, fotos do Pexels, ferramentas que não rodaram. **Espere o
 dono dizer que terminou.** Nunca marque por ele.
 
+Diga que há duas formas de avisar: o botão **"Terminei, aplicar"** da tela ou escrever "finalizei" aqui. O botão
+reabre **esta conversa** (o `consolidar` anota a sessão em `revisoes/<slug>/sessao.json`) numa janela nova do
+Terminal; peça para fechar a antiga só **depois** de a nova abrir (o servidor da tela roda dentro dela).
+
 ## Aplicar
 ```bash
 cd fabrica && ./fabricar.sh final isca:<slug>

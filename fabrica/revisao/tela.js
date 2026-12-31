@@ -170,4 +170,20 @@ async function extras() {
   if (escolhida) pintar(escolhida.cores);
   marcar();
 }
+// volta para a sessão do Claude que abriu a revisão (ou abre uma nova) para aplicar o aceito
+fetch('/terminar').then(r => r.json()).then(({ pode, sessao }) => {
+  const botao = $('#terminei');
+  botao.hidden = !pode;
+  botao.onclick = async () => {
+    const aceitos = Object.values(dec.propostas).filter(p => p.estado === 'aceita').length;
+    const onde = sessao ? 'O Claude reabre a conversa que fez este site, numa janela nova do Terminal.'
+      : 'Não achei a conversa que fez este site: o Claude abre uma nova, sem lembrar dela.';
+    if (!confirm(`Aplicar ${aceitos} aceito(s) e ${dec.comentarios.length} comentário(s)?\n\n${onde}\nSe a janela antiga ainda estiver aberta, feche-a DEPOIS desta abrir.`)) return;
+    botao.disabled = true;
+    await salvar();
+    const r = await fetch('/terminar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    botao.disabled = r.ok;
+    botao.textContent = r.ok ? 'Enviado ao Claude' : 'Falhou, tente de novo';
+  };
+});
 fetch('/alvo.json').then(r => r.json()).then(alvo => (quadro.src = alvo.pagina));

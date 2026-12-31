@@ -19,7 +19,8 @@ A tela **Iscas** do painel só enfileira pedidos (publicar, tirar do ar, apagar)
 - **Catálogo:** o executor envia os `templates/` com `schema.mjs`, a descrição de `templates/catalogo.json`
   (`"promovivel": false` mostra o aviso) e a `miniatura.jpg` de cada um (`node fabrica/revisao/miniaturas.mjs`).
 - **Revisão:** Iscas → Abrir revisão roda `fabricar.sh revisar isca:<slug>` no Terminal e abre a tela no navegador
-  do Mac. "Aguardando sua revisão (N)" = achados novos sem decisão em `fabrica/revisoes/<slug>/`.
+  do Mac; o botão **Terminei, aplicar** da tela volta para a conversa do Claude que fez o site.
+  "Aguardando sua revisão (N)" = achados novos sem decisão em `fabrica/revisoes/<slug>/`.
 - Mudou o executor: reinicie o serviço (`launchctl unload` e `load`).
 - **Editar** (Iscas → Editar): textos e imagens (até 4 MB). O `isca.mjs editar|imagem` valida e desfaz se reprovar.
   Depois, publique a prévia de novo.
