@@ -32,7 +32,10 @@ referência vale mais que o gosto das ferramentas. Siga sem pedir aprovação da
 - **Todas as seções do original, sem resumir**, com a mesma contagem de itens; liste e confira uma a uma.
   Inspirar-se sem copiar: nada de HTML, CSS, textos, imagens ou logo do original.
 - Fotos: só Pexels, só adultos (olhe todas), anotando a origem. Números e depoimentos entram como exemplo.
-- Menu visível no celular; foto horizontal em caixa horizontal; sem botão apontando para `#`.
+- Menu visível no celular; foto horizontal em caixa horizontal.
+- **Só é link o que tem destino próprio.** Item de lista, tag, área de atuação ou nome em coluna é texto
+  (`<span>`/`<li>`), mesmo que no original pareça link: não copie o `href`. Nada de `href="#"` nem vários
+  itens apontando para a mesma âncora (`regras.mjs` R6 acusa; é erro, não gosto).
 
 ## Conferir
 ```bash

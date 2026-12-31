@@ -32,3 +32,8 @@ Cuidados: `vlint` e `layout-inspector` no npm são outros projetos; usar os de `
 - Painel da abertura encostado na faixa seguinte, da mesma cor. Causa: a faixa de marcas do modelo 002 foi retirada por falta de conteúdo, e era ela que dava o respiro.
 - Passou porque R4 compara só o fundo das seções e R1 só blocos de primeiro nível.
 - Criada a R5 (painel com fundo próprio a menos de 32px da borda da faixa). Pega a Zenith; não acusa 001, 002, 003 nem o teste da padaria.
+
+## 2026-12-30, cliente Zenith, apontado pelo Edgar
+- Os itens do painel da abertura eram links, todos para `#servicos`: pareciam ter página própria e não tinham.
+  Causa: o modelo `mostruario` herdou os links do HTML original. Viraram texto.
+- Criada a R6 (link sem destino, âncora inexistente ou 3+ textos diferentes para a mesma âncora).

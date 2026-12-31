@@ -43,7 +43,7 @@ const iniciais = relato?.autor.split(/\s+/).slice(0, 2).map((p) => p[0]).join(''
                             {painel.grupos.map((g) => (
                                 <div>
                                     <p>{g.titulo}</p>
-                                    {g.itens.map((item) => <a href="#servicos">{item}</a>)}
+                                    {g.itens.map((item) => <span>{item}</span>)}
                                 </div>
                             ))}
                         </div>

@@ -1,5 +1,5 @@
 {
-  "gerada": "2026-12-30T23:40:48.326Z",
+  "gerada": "2026-12-31T01:28:17.667Z",
   "conhecidos": [
     {
       "chave": "espacamento|gap|article|Ateliê Norte Como o estúdio corta um dia de pesquisa em cada",
@@ -20,9 +20,9 @@
       "gravidade": "aviso"
     },
     {
-      "chave": "occluded_content|occluded_content|a|Quarto",
+      "chave": "occluded_content|occluded_content|span|Quarto",
       "parecida": null,
-      "titulo": "occluded_content: a \"Quarto\"",
+      "titulo": "occluded_content: span \"Quarto\"",
       "gravidade": "aviso"
     },
     {

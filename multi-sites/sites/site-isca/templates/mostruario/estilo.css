@@ -210,7 +210,7 @@
     color: var(--cor-suave);
     margin-bottom: 8px;
   }
-  .colunas a {
+  .colunas span {
     display: block;
     font-weight: 600;
     font-size: 17px;

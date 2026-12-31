@@ -44,8 +44,25 @@ for (const [w, h] of [[1280, 900], [375, 812]]) {
     if (document.documentElement.scrollWidth > vw + 1) out.push(`R2 rolagem lateral: ${document.documentElement.scrollWidth - vw}px`);
     // R3 imagem quebrada
     for (const i of document.images) if (i.complete && !i.naturalWidth) out.push(`R3 imagem quebrada: ${i.getAttribute('src')}`);
+    // R6 link que não leva a lugar nenhum: sem destino, âncora inexistente, ou uma lista virando links iguais
+    const listas = new Map();
+    for (const a of document.querySelectorAll('a')) {
+      const h = a.getAttribute('href'), texto = a.textContent.trim().slice(0, 30);
+      const alvo = h && h.includes('#') && new URL(a.href).pathname === location.pathname ? decodeURIComponent(new URL(a.href).hash.slice(1)) : null;
+      if (!h || h === '#' || h.startsWith('javascript:') || (alvo && !document.getElementById(alvo))) out.push(`R6 link sem destino (${h ?? 'sem href'}) "${texto}": ${anota(a)}`);
+      else if (alvo) {
+        const faixa = a.closest('section, header, footer, nav') ?? document.body;
+        if (!listas.has(faixa)) listas.set(faixa, new Map());
+        const porAlvo = listas.get(faixa);
+        porAlvo.set(alvo, [...(porAlvo.get(alvo) ?? []), a]);
+      }
+    }
+    for (const porAlvo of listas.values()) for (const [alvo, links] of porAlvo) {
+      const textos = new Set(links.map(a => a.textContent.trim()));
+      if (textos.size >= 3) out.push(`R6 ${textos.size} textos diferentes levam ao mesmo #${alvo} (se não levam a nada próprio, não são link): ${anota(links[0])}`);
+    }
     let n = 0;
-    return out.map(texto => ({ texto, seletor: /^R[145] /.test(texto) ? sel[n++] : null }));
+    return out.map(texto => ({ texto, seletor: /^R[1456] /.test(texto) ? sel[n++] : null }));
   });
   await page.addScriptTag({ content: axe });
   // em JSON, um item por elemento (nenhuma ocorrência fica escondida); em texto, uma linha por regra
