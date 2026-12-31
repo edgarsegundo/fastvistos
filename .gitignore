@@ -238,6 +238,7 @@ multi-sites/sites/emprego/lib/generated/
 multi-sites/sites/site-isca/empresas/
 public/site-isca/*/
 multi-sites/sites/site-isca/envios/
+multi-sites/sites/site-isca/desfazer/
 
 # Prospecção: banco e exportações têm dados de empresas
 estrategia/dados/

@@ -9,7 +9,6 @@ import { RAIZ, pastaDados, pastaPublica, validarConteudo } from './conteudo.mjs'
 
 const TIPOS = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', svg: 'image/svg+xml' };
 const LIMITE = 8_000_000; // o nginx do painel aceita 10 MB
-const AVISO = 'Prévia de demonstração';
 
 export const arquivoStudio = (slug) => path.join(pastaDados(slug), 'studio.html');
 const ler = (arquivo) => (fs.existsSync(arquivo) ? fs.readFileSync(arquivo, 'utf-8') : '');
@@ -32,7 +31,7 @@ function imagensDaEmpresa(slug) {
 }
 
 // página gerada com o CSS e os scripts dentro dela: não depende dos nomes com hash de _astro/
-async function gerar(slug) {
+export async function gerar(slug) {
   const problemas = await validarConteudo(slug);
   if (problemas.length) throw new Error(`"${slug}" não está pronta:\n   - ${problemas.join('\n   - ')}`);
   // pasta própria: dist/site-isca pode estar sendo usada por outra conferência
@@ -71,15 +70,6 @@ export async function exportar(slug) {
   return { html, base: base(slug), ajustado: fs.existsSync(arquivoStudio(slug)) };
 }
 
-// nem todo modelo mostra o aviso no rodapé (o mostruario não): só é exigido de quem o tem
-function modeloTemAviso(slug) {
-  const { template } = JSON.parse(ler(path.join(pastaDados(slug), 'dados.json')));
-  const pasta = path.join(RAIZ, 'multi-sites/sites/site-isca/templates', template);
-  return fs
-    .readdirSync(pasta, { recursive: true })
-    .some((nome) => nome.endsWith('.astro') && ler(path.join(pasta, nome)).includes(AVISO));
-}
-
 export function salvar(slug, html, baseVista) {
   if (baseVista !== base(slug))
     throw new Error('o site mudou no Mac depois que o studio foi aberto: recarregue a página e refaça o ajuste');
@@ -92,10 +82,8 @@ export function salvar(slug, html, baseVista) {
     fs.writeFileSync(path.join(pastaPublica(slug), nome), bytes);
     return `/${slug}/${nome}`;
   });
-  if (!/<meta name="robots" content="noindex/.test(html))
-    throw new Error('a página perdeu o "noindex": não foi salva');
-  if (modeloTemAviso(slug) && !html.includes(AVISO))
-    throw new Error(`a página perdeu o aviso "${AVISO}": não foi salva`);
+  if (!/<meta name="robots" content="noindex/.test(html) || !html.includes('Prévia de demonstração'))
+    throw new Error('a página perdeu o "noindex" ou o aviso "Prévia de demonstração": não foi salva');
   fs.writeFileSync(arquivoStudio(slug), html);
   return base(slug);
 }

@@ -63,6 +63,13 @@ import {
   salvar,
 } from './multi-sites/sites/site-isca/ferramentas/studio.mjs';
 import { ver } from './multi-sites/sites/site-isca/ferramentas/ver.mjs';
+import { pastaProprio } from './multi-sites/sites/site-isca/ferramentas/proprio.mjs';
+import {
+  PASTA_DESFAZER,
+  conversaParaPainel,
+  desfazer,
+  pedir,
+} from './multi-sites/sites/site-isca/ferramentas/pedido.mjs';
 
 const [comando, slug, ...resto] = process.argv.slice(2);
 
@@ -77,6 +84,8 @@ function apagar(empresa) {
     pastaDados(empresa),
     pastaPublica(empresa),
     path.join(ENVIOS_LOCAL, empresa),
+    pastaProprio(empresa),
+    path.join(PASTA_DESFAZER, empresa),
   ]) {
     fs.rmSync(pasta, { recursive: true, force: true });
   }
@@ -394,6 +403,22 @@ if (comando === 'criar') {
   } catch (erro) {
     sair(erro.message);
   }
+} else if (comando === 'pedir' || comando === 'desfazer') {
+  // usado pelo executor: pedir <slug> <pedido.json> <saida.json> | desfazer <slug> <saida.json>
+  existente();
+  const saida = comando === 'pedir' ? resto[1] : resto[0];
+  let comparacao = null;
+  try {
+    if (comando === 'pedir') comparacao = await pedir(slug, lerJson(resto[0]));
+    else desfazer(slug);
+    const ultimo = conversaParaPainel(slug).pedidos.at(-1);
+    console.log(comando === 'pedir' ? (ultimo?.resposta ?? '✅ Feito.') : '✅ Pedido desfeito.');
+  } catch (erro) {
+    console.error(`❌ ${erro.message}`);
+    process.exitCode = 1;
+  }
+  if (saida)
+    fs.writeFileSync(saida, JSON.stringify({ conversa: conversaParaPainel(slug), comparacao }));
 } else if (comando === 'escolhas') {
   existente();
   try {

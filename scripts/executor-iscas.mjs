@@ -13,6 +13,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PASTA as ESTADO, arquivoDosHooks, gravar } from './estado-claude.mjs';
+import { conversaParaPainel } from '../multi-sites/sites/site-isca/ferramentas/pedido.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EMPRESAS = path.join(RAIZ, 'multi-sites/sites/site-isca/empresas');
@@ -109,10 +110,13 @@ const ACOES = {
         return comArquivo('studio.html', String(html), (arquivo) => isca('studio', slug, 'salvar', arquivo, base));
     },
     studio_volta: (slug) => isca('studio', slug, 'descartar'),
+    claude: (slug, args) =>
+        comArquivo('pedido.json', JSON.stringify(args), (arquivo) => comConversa('pedir', slug, arquivo)),
+    claude_volta: (slug) => comArquivo('vazio', '', () => comConversa('desfazer', slug)),
 };
 
 // atendendo um painel local (teste), nada sai do Mac: publicar, tirar do ar, apagar e vender são recusados
-const SO_NO_MAC = ['criar', 'revisar', 'ver', 'editar', 'imagem', 'studio', 'studio_grava', 'studio_volta'];
+const SO_NO_MAC = ['criar', 'revisar', 'ver', 'editar', 'imagem', 'studio', 'studio_grava', 'studio_volta', 'claude', 'claude_volta'];
 
 const sha = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 
@@ -122,6 +126,18 @@ async function comArquivo(nome, conteudo, usar) {
         const arquivo = path.join(pasta, nome);
         fs.writeFileSync(arquivo, conteudo);
         return await usar(arquivo);
+    } finally {
+        fs.rmSync(pasta, { recursive: true, force: true });
+    }
+}
+
+// "Pedir ao Claude": a resposta vem com a conversa (e o antes e depois), mesmo quando o pedido falha
+async function comConversa(comando, slug, ...args) {
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-conversa-'));
+    try {
+        const saida = path.join(pasta, 'saida.json');
+        const r = await isca(comando, slug, ...args, saida);
+        return fs.existsSync(saida) ? { ...r, claude: JSON.parse(ler(saida)) } : r;
     } finally {
         fs.rmSync(pasta, { recursive: true, force: true });
     }
@@ -262,7 +278,13 @@ function iscas() {
             }
             const revisao = revisaoPendente(slug, meta.publicada);
             const studio = fs.existsSync(path.join(pasta, 'studio.html'));
-            return { slug, meta, promocao, revisao, studio, dados: ler(path.join(pasta, 'dados.json')), fontes: ler(path.join(pasta, 'fontes.md')) };
+            let conversa;
+            try {
+                conversa = conversaParaPainel(slug);
+            } catch {
+                /* conversa.json quebrado: segue sem */
+            }
+            return { slug, meta, promocao, revisao, studio, conversa, dados: ler(path.join(pasta, 'dados.json')), fontes: ler(path.join(pasta, 'fontes.md')) };
         });
 }
 

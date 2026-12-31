@@ -8,6 +8,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { config as loadDotenv } from 'dotenv';
 loadDotenv();
+import { aliasDoProprio } from './multi-sites/sites/site-isca/ferramentas/proprio.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -324,11 +325,13 @@ export default defineConfig({
             __CURRENT_SITE__: JSON.stringify(CURRENT_SITE),
         },
         resolve: {
-            alias: {
-                '@core': '/multi-sites/core',
-                '@site': `/multi-sites/sites/${CURRENT_SITE}`,
-                '@':     `/multi-sites/sites/${CURRENT_SITE}`,
-            },
+            alias: [
+                // site-isca com cópia própria do modelo (só no build de uma empresa)
+                ...(CURRENT_SITE === 'site-isca' ? aliasDoProprio(process.env.EMPRESA) : []),
+                { find: '@core', replacement: '/multi-sites/core' },
+                { find: '@site', replacement: `/multi-sites/sites/${CURRENT_SITE}` },
+                { find: '@', replacement: `/multi-sites/sites/${CURRENT_SITE}` },
+            ],
         },
     },
 

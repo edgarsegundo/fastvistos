@@ -3,6 +3,7 @@
 @import 'tailwindcss' source(none);
 @source '../comum';
 @source '../templates';
+@source '../proprios';
 @source '../pages';
 
 /* Valores padrão; cada página sobrescreve as cores com as do dados.json da empresa. */

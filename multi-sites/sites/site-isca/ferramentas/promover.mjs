@@ -15,6 +15,7 @@ import {
   pastaPublica,
   validarConteudo,
 } from './conteudo.mjs';
+import { modeloDe } from './proprio.mjs';
 import {
   arquivoDe,
   coletar,
@@ -264,7 +265,8 @@ const PRIVACIDADE = `<div class="artigo mx-auto max-w-3xl px-4 py-12">
 `;
 
 export async function gerarArquivos({ slug, id, dominio, businessId, dados, email }) {
-  const origemTemplate = path.join(SITE, 'templates', dados.template);
+  // a isca customizada leva a cópia própria dela, não o modelo
+  const origemTemplate = modeloDe(slug, dados.template);
   const site = pastaSite(id);
   const home = path.join(site, 'home');
   const publico = pastaPublicaSite(id);
@@ -308,11 +310,10 @@ export async function gerarArquivos({ slug, id, dominio, businessId, dados, emai
   trocar(layout, /^.*name="robots".*\r?\n/m, '        <link rel="canonical" href={url} />\n');
   trocar(layout, /^\/\/ Layout de todo site-isca.*$/m, '// Layout da home deste site.');
   trocar(layout, /href=\{dados\.negocio\.logo \?[^}]*\}[^}]*\}/, 'href="/favicon.png"');
-  // no mostruário o rodapé está na Casca e não tem o aviso (a conferência final pega se passar a ter)
-  const rodape = path.join(home, 'template/blocos/Rodape.astro');
-  if (fs.existsSync(rodape)) {
-    trocar(rodape, /\s*<p[^>]*>\s*Prévia de demonstração[^<]*<\/p>/, '');
-  }
+  // no mostruário o rodapé está na Casca
+  const bloco = path.join(home, 'template/blocos/Rodape.astro');
+  const rodape = fs.existsSync(bloco) ? bloco : path.join(home, 'template/blocos/Casca.astro');
+  trocar(rodape, /\s*<p[^>]*>\s*Prévia de demonstração[^<]*<\/p>/, '');
   const paginaHome = path.join(home, 'template/paginas/Home.astro');
   if (/\blerArtigos\b/.test(ler(paginaHome))) {
     trocar(paginaHome, /^import \{ lerArtigos \}.*$/m, "import { recentes } from '../artigos';");
