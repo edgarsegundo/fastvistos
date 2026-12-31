@@ -170,6 +170,11 @@ async function extras() {
   if (escolhida) pintar(escolhida.cores);
   marcar();
 }
+// o que o Claude achou sobre a empresa e de onde veio
+fetch('/ficha.md').then(r => (r.ok ? r.text() : '')).then(texto => {
+  if (texto) $('#resumo').after(el('details', {}, el('summary', { textContent: 'Ficha: o que foi usado e de onde veio' }),
+    el('pre', { textContent: texto, style: 'white-space:pre-wrap;font:12px/1.5 inherit' })));
+});
 // volta para a sessão do Claude que abriu a revisão (ou abre uma nova) para aplicar o aceito
 fetch('/terminar').then(r => r.json()).then(({ pode, sessao }) => {
   const botao = $('#terminei');

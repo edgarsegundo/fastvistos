@@ -121,7 +121,7 @@ function extensao(bytes) {
 }
 
 // Criar: abre o Claude Code no Terminal com o pedido pronto. Você acompanha e aprova o que ele pedir.
-function criar(slug, { texto, logo, foto }) {
+function criar(slug, { texto, logo, foto, fotos = [], links, info }) {
     if (fs.existsSync(path.join(EMPRESAS, slug))) throw new Error(`já existe a isca "${slug}" no Mac`);
     if (!String(texto).startsWith('/novo-site\n')) throw new Error('pedido inválido');
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-criar-'));
@@ -135,6 +135,23 @@ function criar(slug, { texto, logo, foto }) {
         const bytes = Buffer.from(conteudo, 'base64');
         const arquivo = path.join(pasta, `${nome}.${extensao(bytes)}`);
         fs.writeFileSync(arquivo, bytes);
+        texto += `\n${rotulo}: ${arquivo}`;
+    }
+    const extras = fotos.map((conteudo, i) => {
+        const bytes = Buffer.from(conteudo, 'base64');
+        const arquivo = path.join(pasta, `outra-${i + 1}.${extensao(bytes)}`);
+        fs.writeFileSync(arquivo, bytes);
+        return arquivo;
+    });
+    if (extras.length) texto += `\nOutras fotos (arquivos): ${extras.join(', ')}`;
+    // colados de páginas da web: vão em arquivo, para o Claude ler como dado
+    for (const [conteudo, rotulo, nome] of [
+        [links, 'Links sobre a empresa (arquivo, um por linha)', 'links.txt'],
+        [info, 'Informações extras (arquivo)', 'informacoes.txt'],
+    ]) {
+        if (!conteudo) continue;
+        const arquivo = path.join(pasta, nome);
+        fs.writeFileSync(arquivo, conteudo);
         texto += `\n${rotulo}: ${arquivo}`;
     }
     // o texto vai por arquivo: o shell não interpreta o que veio do painel

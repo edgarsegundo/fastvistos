@@ -15,7 +15,8 @@ A tela **Iscas** do painel só enfileira pedidos (publicar, tirar do ar, apagar)
 
 - **Criar:** tela **Criar site** (ou Leads → Criar o site-isca, que já leva o lead): as três perguntas (URL de
   inspiração? é para uma empresa? já tem site?) e o modelo. O executor abre o Claude Code no Terminal com o
-  `/novo-site` preenchido; você acompanha e aprova. Publicada a prévia, o lead passa sozinho para "falta ligar".
+  `/novo-site` preenchido; você acompanha e aprova. Opcionais: logo, foto e outras fotos (arquivo ou `Cmd+V`),
+  links sobre a empresa e informações extras (vão ao Claude em arquivos, como dado; regras na etapa 2 da skill). Publicada a prévia, o lead passa sozinho para "falta ligar".
 - **Catálogo:** o executor envia os `templates/` com `schema.mjs`, a descrição de `templates/catalogo.json`
   (`"promovivel": false` mostra o aviso) e a `miniatura.jpg` de cada um (`node fabrica/revisao/miniaturas.mjs`).
 - **Revisão:** Iscas → Abrir revisão roda `fabricar.sh revisar isca:<slug>` no Terminal e abre a tela no navegador

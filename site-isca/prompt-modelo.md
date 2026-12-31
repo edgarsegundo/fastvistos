@@ -31,6 +31,9 @@ Serviços/produtos:
 Atributos (entrega, cartão, estacionamento...):
 Logo (caminho do arquivo ou URL):
 Instagram/site/redes:
+Outras fotos (arquivos):
+Links sobre a empresa (arquivo, um por linha):
+Informações extras (arquivo):
 
 # Informações que extraí da web (cole à vontade)
 
