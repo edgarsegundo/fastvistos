@@ -25,6 +25,16 @@ A tela **Iscas** do painel só enfileira pedidos (publicar, tirar do ar, apagar)
 - **Editar** (Iscas → Editar): textos e imagens (até 4 MB). O `isca.mjs editar|imagem` valida e desfaz se reprovar.
   Depois, publique a prévia de novo.
 
+## Testar no painel local
+
+```bash
+~/Repos/microservicesadm/painel-multi-sites-pwa/dev.sh
+```
+
+Sobe o Django, o painel (`http://localhost:5177`) e um segundo executor, com chave só daquele teste. Se já houver um
+Django na 8001, feche antes (senão não há executor local). Atendendo `localhost`, o executor só **cria, revisa e
+edita**; publicar, tirar do ar, apagar e vender são recusados. O de sempre continua atendendo o painel da VPS.
+
 ## Ligar no Mac
 
 1. Gere uma chave (`openssl rand -hex 32`) e coloque `ISCA_EXECUTOR_KEY=<chave>` no `.env` do Django

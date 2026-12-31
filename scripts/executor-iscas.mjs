@@ -97,6 +97,9 @@ const ACOES = {
     revisar: (slug) => revisar(slug),
 };
 
+// atendendo um painel local (teste), nada sai do Mac: publicar, tirar do ar, apagar e vender são recusados
+const SO_NO_MAC = ['criar', 'revisar', 'editar', 'imagem'];
+
 const sha = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 
 async function comArquivo(nome, conteudo, usar) {
@@ -314,7 +317,10 @@ async function passada() {
         if (!pedido) return;
         console.log(`${new Date().toISOString()} ${pedido.acao} ${pedido.slug}`);
         let resultado = { ok: false, saida: 'pedido recusado pelo executor' };
-        if (Object.hasOwn(ACOES, pedido.acao) && SLUG.test(pedido.slug)) {
+        const teste = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(PAINEL);
+        if (teste && !SO_NO_MAC.includes(pedido.acao))
+            resultado.saida = `teste local: "${pedido.acao}" não roda por aqui. Use o painel da VPS.`;
+        else if (Object.hasOwn(ACOES, pedido.acao) && SLUG.test(pedido.slug)) {
             // sinal de vida enquanto o build roda, para o painel não mostrar "parado"
             const vivo = setInterval(() => api('sincronizar/', { maquina: os.hostname() }).catch(() => {}), 30_000);
             try {
