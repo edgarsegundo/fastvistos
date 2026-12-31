@@ -27,6 +27,7 @@ const adesivos = servicos.itens.slice(0, 3);
             <div class="d6-quadro grid items-center gap-5 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,.8fr)]">
                 <img
                     data-hero
+                    data-paralaxe="-0.05"
                     src={`/${slug}/${hero.imagem}`}
                     alt={hero.imagemAlt}
                     width="1600"
@@ -34,7 +35,7 @@ const adesivos = servicos.itens.slice(0, 3);
                     fetchpriority="high"
                     class="d6-moldura aspect-4/3 w-full object-cover lg:order-2"
                 />
-                <ul class="flex flex-wrap justify-center gap-3 lg:order-1 lg:flex-col lg:items-start" aria-label="Alguns tratamentos">
+                <ul data-paralaxe="-0.1" class="flex flex-wrap justify-center gap-3 lg:order-1 lg:flex-col lg:items-start" aria-label="Alguns tratamentos">
                     {
                         adesivos.map((item, i) => (
                             <li class={`d6-adesivo d6-cor-${i + 1}`}>
@@ -44,7 +45,7 @@ const adesivos = servicos.itens.slice(0, 3);
                         ))
                     }
                 </ul>
-                <div class="flex min-w-0 justify-center lg:order-3 lg:justify-end">
+                <div data-paralaxe="-0.16" class="flex min-w-0 justify-center lg:order-3 lg:justify-end">
                     {
                         nota ? (
                             <p class="d6-nota min-w-0 d6-cor-4">

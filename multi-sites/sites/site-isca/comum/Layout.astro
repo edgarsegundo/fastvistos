@@ -4,6 +4,7 @@ import '../styles/global.css';
 import type { Dados } from './tipos';
 import Assinar from './Assinar.astro';
 import Editor from './Editor.astro';
+import Paralaxe from './Paralaxe.astro';
 
 interface Props {
     dados: Dados;
@@ -74,6 +75,7 @@ const cores = Object.entries(VARIAVEIS)
     </head>
     <body class="font-sans antialiased bg-white text-gray-700 overflow-x-hidden">
         <slot />
+        {dados.paralaxe !== false && <Paralaxe />}
         <Assinar slug={slug} nome={dados.negocio.nome} />
         {naHome && <Editor dados={dados} slug={slug} />}
     </body>

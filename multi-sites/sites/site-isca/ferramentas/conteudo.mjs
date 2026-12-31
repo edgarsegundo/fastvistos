@@ -64,7 +64,10 @@ export async function validarConteudo(slug) {
   if (faltando.length) return faltando;
 
   const regras = await carregarRegras(dados.template);
-  const resultado = regras.dados.safeParse(dados);
+  // "paralaxe" vale para qualquer modelo: fica fora do schema de cada um
+  const { paralaxe, ...doModelo } = dados;
+  if (paralaxe !== undefined && typeof paralaxe !== 'boolean') return ['paralaxe: use true ou false'];
+  const resultado = regras.dados.safeParse(doModelo);
   if (!resultado.success) return formatar(resultado.error);
 
   const problemas = [];

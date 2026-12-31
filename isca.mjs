@@ -14,6 +14,7 @@
 //   node isca.mjs nginx <slug> <site.conf>  grava os redirecionamentos 301 no .conf do domínio
 //   node isca.mjs foto <slug> <nome> "busca" [índice] | logo <slug> <arquivo|url>
 //   node isca.mjs escolhas <slug> [--aplicar] [--local]  o que o cliente salvou na prévia
+//   node isca.mjs ver <slug>                  abre no navegador como vai ficar, sem publicar
 //   node isca.mjs studio <slug> exportar|salvar|descartar  ajuste visual feito pelo painel
 //   node isca.mjs listar | remover <slug> --sim
 import fs from 'node:fs';
@@ -61,6 +62,7 @@ import {
   exportar,
   salvar,
 } from './multi-sites/sites/site-isca/ferramentas/studio.mjs';
+import { ver } from './multi-sites/sites/site-isca/ferramentas/ver.mjs';
 
 const [comando, slug, ...resto] = process.argv.slice(2);
 
@@ -225,14 +227,19 @@ async function construir(empresa) {
     );
     return false;
   }
-  if (fs.existsSync(arquivoStudio(empresa))) {
-    fs.copyFileSync(
-      arquivoStudio(empresa),
-      path.join(RAIZ, 'dist/site-isca', empresa, 'index.html')
-    );
-    console.log(`ℹ️  "${empresa}": a página inicial é a ajustada no studio (studio.html).`);
-  }
+  aplicarStudio(empresa, path.join(RAIZ, 'dist/site-isca'));
   return true;
+}
+
+// a home ajustada no studio vale no lugar da gerada; ela é uma página salva, então o
+// "paralaxe desligado" tem de ser marcado nela
+function aplicarStudio(empresa, saida) {
+  if (!fs.existsSync(arquivoStudio(empresa))) return;
+  let html = fs.readFileSync(arquivoStudio(empresa), 'utf-8');
+  if (lerJson(path.join(pastaDados(empresa), 'dados.json')).paralaxe === false)
+    html = html.replace(/<html\b/i, '<html data-sem-paralaxe');
+  fs.writeFileSync(path.join(saida, empresa, 'index.html'), html);
+  console.log(`ℹ️  "${empresa}": a página inicial é a ajustada no studio (studio.html).`);
 }
 
 async function verificar(empresa, opcoes) {
@@ -362,6 +369,15 @@ if (comando === 'criar') {
     if (comando === 'editar') await editarDados(slug, resto[0]);
     else await trocarImagem(slug, resto[0], resto[1]);
     console.log('✅ Gravado no Mac. Para valer na prévia, publique de novo.');
+  } catch (erro) {
+    sair(erro.message);
+  }
+} else if (comando === 'ver') {
+  existente();
+  try {
+    const url = await ver(slug, (saida) => aplicarStudio(slug, saida));
+    if (!process.env.ISCA_SEM_ABRIR) spawnSync('open', [url]);
+    console.log(`✅ Aberto no navegador do Mac (vale por 30 minutos): ${url}`);
   } catch (erro) {
     sair(erro.message);
   }

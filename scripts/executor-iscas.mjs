@@ -49,6 +49,8 @@ function catalogo() {
             const miniatura = path.join(TEMPLATES, nome, 'miniatura.jpg');
             return {
                 nome,
+                // o painel só mostra a chave de paralaxe nos modelos marcados
+                paralaxe: fs.readdirSync(path.join(TEMPLATES, nome, 'blocos')).some((b) => ler(path.join(TEMPLATES, nome, 'blocos', b)).includes('data-paralaxe=')),
                 descricao: String(fichas[nome]?.descricao ?? ''),
                 promovivel: fichas[nome]?.promovivel !== false,
                 miniatura: fs.existsSync(miniatura) ? fs.readFileSync(miniatura).toString('base64') : '',
@@ -96,6 +98,7 @@ const ACOES = {
     },
     criar: (slug, args, pedido) => criar(slug, args, pedido),
     revisar: (slug) => revisar(slug),
+    ver: (slug) => isca('ver', slug),
     studio: (slug) =>
         comArquivo('studio.json', '', async (arquivo) => {
             const r = await isca('studio', slug, 'exportar', arquivo);
@@ -109,7 +112,7 @@ const ACOES = {
 };
 
 // atendendo um painel local (teste), nada sai do Mac: publicar, tirar do ar, apagar e vender são recusados
-const SO_NO_MAC = ['criar', 'revisar', 'editar', 'imagem', 'studio', 'studio_grava', 'studio_volta'];
+const SO_NO_MAC = ['criar', 'revisar', 'ver', 'editar', 'imagem', 'studio', 'studio_grava', 'studio_volta'];
 
 const sha = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 

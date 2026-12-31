@@ -1,0 +1,29 @@
+---
+// Paralaxe comum a todos os modelos: o elemento com data-paralaxe="0.1" desce (negativo: sobe) essa fração
+// do quanto a página rolou. Modelo sem a marcação não muda. Desligado por site com "paralaxe": false no dados.json.
+---
+
+<script>
+    const raiz = document.documentElement;
+    const alvos = [...document.querySelectorAll<HTMLElement>('[data-paralaxe]')];
+    // só em tela larga (no celular os blocos empilham e se sobreporiam) e nunca com "reduzir movimento"
+    const pode = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
+    const LIMITE = 60;
+    let agendado = false;
+    const mover = () => {
+        agendado = false;
+        for (const el of alvos) {
+            const d = Math.max(-LIMITE, Math.min(LIMITE, scrollY * Number(el.dataset.paralaxe)));
+            // `translate` não briga com o `transform` que o modelo já use (rotação, entrada)
+            el.style.translate = pode.matches ? `0 ${d.toFixed(1)}px` : '';
+        }
+    };
+    const pedir = () => {
+        if (!agendado) { agendado = true; requestAnimationFrame(mover); }
+    };
+    if (alvos.length && !('semParalaxe' in raiz.dataset)) {
+        addEventListener('scroll', pedir, { passive: true });
+        pode.addEventListener('change', pedir);
+        pedir();
+    }
+</script>

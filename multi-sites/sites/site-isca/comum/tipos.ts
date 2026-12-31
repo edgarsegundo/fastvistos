@@ -6,6 +6,7 @@ export interface Foto { arquivo: string; alt: string }
 
 export interface Dados {
   template: string;
+  paralaxe?: boolean; // ausente = ligado
   cores: {
     marca: string;
     marcaEscura: string;
