@@ -96,10 +96,20 @@ const ACOES = {
     },
     criar: (slug, args, pedido) => criar(slug, args, pedido),
     revisar: (slug) => revisar(slug),
+    studio: (slug) =>
+        comArquivo('studio.json', '', async (arquivo) => {
+            const r = await isca('studio', slug, 'exportar', arquivo);
+            return r.ok ? { ...r, studio: JSON.parse(ler(arquivo)) } : r;
+        }),
+    studio_grava: (slug, { html, base }) => {
+        if (!/^[0-9a-f]{64}$/.test(base ?? '')) throw new Error('pedido inválido');
+        return comArquivo('studio.html', String(html), (arquivo) => isca('studio', slug, 'salvar', arquivo, base));
+    },
+    studio_volta: (slug) => isca('studio', slug, 'descartar'),
 };
 
 // atendendo um painel local (teste), nada sai do Mac: publicar, tirar do ar, apagar e vender são recusados
-const SO_NO_MAC = ['criar', 'revisar', 'editar', 'imagem'];
+const SO_NO_MAC = ['criar', 'revisar', 'editar', 'imagem', 'studio', 'studio_grava', 'studio_volta'];
 
 const sha = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 
@@ -248,7 +258,8 @@ function iscas() {
                 /* promocao.json quebrado: segue sem */
             }
             const revisao = revisaoPendente(slug, meta.publicada);
-            return { slug, meta, promocao, revisao, dados: ler(path.join(pasta, 'dados.json')), fontes: ler(path.join(pasta, 'fontes.md')) };
+            const studio = fs.existsSync(path.join(pasta, 'studio.html'));
+            return { slug, meta, promocao, revisao, studio, dados: ler(path.join(pasta, 'dados.json')), fontes: ler(path.join(pasta, 'fontes.md')) };
         });
 }
 

@@ -14,6 +14,7 @@
 //   node isca.mjs nginx <slug> <site.conf>  grava os redirecionamentos 301 no .conf do domínio
 //   node isca.mjs foto <slug> <nome> "busca" [índice] | logo <slug> <arquivo|url>
 //   node isca.mjs escolhas <slug> [--aplicar] [--local]  o que o cliente salvou na prévia
+//   node isca.mjs studio <slug> exportar|salvar|descartar  ajuste visual feito pelo painel
 //   node isca.mjs listar | remover <slug> --sim
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,6 +55,12 @@ import {
   lerRedirecionamentos,
 } from './multi-sites/sites/site-isca/ferramentas/redirecionamentos.mjs';
 import { editarDados, trocarImagem } from './multi-sites/sites/site-isca/ferramentas/editar.mjs';
+import {
+  arquivoStudio,
+  descartar,
+  exportar,
+  salvar,
+} from './multi-sites/sites/site-isca/ferramentas/studio.mjs';
 
 const [comando, slug, ...resto] = process.argv.slice(2);
 
@@ -218,6 +225,13 @@ async function construir(empresa) {
     );
     return false;
   }
+  if (fs.existsSync(arquivoStudio(empresa))) {
+    fs.copyFileSync(
+      arquivoStudio(empresa),
+      path.join(RAIZ, 'dist/site-isca', empresa, 'index.html')
+    );
+    console.log(`ℹ️  "${empresa}": a página inicial é a ajustada no studio (studio.html).`);
+  }
   return true;
 }
 
@@ -351,6 +365,19 @@ if (comando === 'criar') {
   } catch (erro) {
     sair(erro.message);
   }
+} else if (comando === 'studio') {
+  // usado pelo executor: exportar <saida.json> | salvar <pagina.html> <base> | descartar
+  existente();
+  const [acao, arquivo, base] = resto;
+  try {
+    if (acao === 'exportar') fs.writeFileSync(arquivo, JSON.stringify(await exportar(slug)));
+    else if (acao === 'salvar')
+      console.log(`base: ${salvar(slug, fs.readFileSync(arquivo, 'utf-8'), base)}`);
+    else if (acao === 'descartar') descartar(slug);
+    else sair('Use: studio <slug> exportar <saida.json> | salvar <pagina.html> <base> | descartar');
+  } catch (erro) {
+    sair(erro.message);
+  }
 } else if (comando === 'escolhas') {
   existente();
   try {
@@ -370,6 +397,8 @@ if (comando === 'criar') {
     const i = resto.indexOf(`--${nome}`);
     return i >= 0 ? resto[i + 1] : undefined;
   };
+  if (fs.existsSync(arquivoStudio(slug)))
+    console.log('⚠️  Os ajustes do studio (studio.html) NÃO vão para o site promovido.');
   try {
     const siteId = await promover(slug, {
       dominio: opcao('dominio'),

@@ -26,6 +26,17 @@ A tela **Iscas** do painel só enfileira pedidos (publicar, tirar do ar, apagar)
 - **Editar** (Iscas → Editar): textos e imagens (até 4 MB). O `isca.mjs editar|imagem` valida e desfaz se reprovar.
   Depois, publique a prévia de novo.
 
+## Studio (ajuste visual)
+
+Iscas → **Abrir studio** (`painel.../studio.html?slug=`) abre a página inicial no editor avançado (GrapesJS, copiado do
+`vitrine`). O painel pede a página ao executor (`studio`), que a gera com CSS e imagens dentro dela; **Salvar**
+(`studio_grava`) grava `empresas/<slug>/studio.html` e as fotos novas em `public/site-isca/<slug>/studio-*`.
+
+- Com `studio.html`, o `build`, o `verificar` e o **Publicar** usam essa página no lugar da home gerada. Mudanças no
+  `dados.json` (Editar, "Personalize seu site", kit ou modelo) **não aparecem na home** até **Descartar ajustes do studio**.
+- O `promover` não leva os ajustes (o site vendido sai do modelo).
+- Depois de salvar, publique a prévia de novo. Não apague o `noindex` nem o aviso "Prévia de demonstração".
+
 ## Testar no painel local
 
 ```bash
