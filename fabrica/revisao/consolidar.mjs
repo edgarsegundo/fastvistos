@@ -2,6 +2,7 @@
 // novos, já recusados antes (com o motivo) e ruído conhecido. Nada é descartado aqui.
 // Uso: node revisao/consolidar.mjs NNN-modelo | isca:<slug>
 import { nodeNovo } from '../inspecao/node-novo.mjs';
+import { conserto } from './conserto.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,8 @@ async function ferramenta(nome, executar) {
   } catch (erro) {
     ferramentas.push({ nome, ok: false, erro: String(erro.message).split('\n')[0].slice(0, 200) });
   }
-  console.log(`  ${ferramentas.at(-1).ok ? '✓' : '✗'} ${nome}: ${ferramentas.at(-1).total ?? ferramentas.at(-1).erro}`);
+  const r = ferramentas.at(-1);
+  if (nome !== 'impeccable fix') console.log(`  ${r.ok ? '✓' : '✗'} ${nome}: ${r.total ?? r.erro}`);
 }
 const json = ({ saida, erro }) => {
   const inicio = saida.search(/^[[{]/m);
@@ -110,6 +112,15 @@ const CATEGORIAS = [
 ];
 const categoria = (regra) => CATEGORIAS.find(([r]) => r.test(regra))?.[1] ?? regra;
 
+const MIN_PX = 2; // uilint: diferença menor que isto não se vê (o defeito de 3 px do teste continua aparecendo)
+function ruidoUilint(diz) {
+  const fora = /([\d.]+)px off/.exec(diz)?.[1];
+  const par = /gap ([\d.]+)px, siblings use ([\d.]+)px/.exec(diz) ?? /top inset ([\d.]+)px, bottom inset ([\d.]+)px/.exec(diz)
+    ?? /left inset ([\d.]+)px, right inset ([\d.]+)px/.exec(diz);
+  const diferenca = fora ? Number(fora) : par ? Math.abs(par[1] - par[2]) : null;
+  return diferenca !== null && diferenca < MIN_PX ? `diferença menor que ${MIN_PX} px, que não se vê` : null;
+}
+
 const node = process.execPath;
 console.log(`Conferindo ${alvo} (${pagina}):`);
 await ferramenta('regras e axe', async () => {
@@ -118,10 +129,13 @@ await ferramenta('regras e axe', async () => {
     brutos.push({ ferramenta: a.texto.startsWith('axe ') ? 'axe' : 'regras', regra, categoria: categoria(regra), diz: a.ajuda ? `${a.ajuda} (${a.texto})` : a.texto, seletor: a.seletor, larguras: [a.largura], gravidade: 'erro' });
   }
 });
+// rodam juntos, mas cada um tem a sua seção na tela
+const juntos = ferramentas.pop();
+ferramentas.push(...['regras', 'axe'].map((nome) => ({ ...juntos, nome, total: juntos.ok ? brutos.filter((b) => b.ferramenta === nome).length : undefined })));
 await ferramenta('uilint', async () => {
   const r = json(await rodar('npx', ['--no-install', 'uilint', '--json', url], VENDOR));
   for (const v of r.reports.flatMap((x) => x.violations)) {
-    brutos.push({ ferramenta: 'uilint', regra: v.check ?? v.rule, categoria: categoria(`${v.rule} ${v.check}`), diz: v.message, seletor: v.elements?.[0]?.selector, larguras: v.viewports ?? [], gravidade: v.severity === 'error' ? 'erro' : 'aviso' });
+    brutos.push({ ferramenta: 'uilint', regra: v.check ?? v.rule, categoria: categoria(`${v.rule} ${v.check}`), diz: v.message, seletor: v.elements?.[0]?.selector, larguras: v.viewports ?? [], gravidade: v.severity === 'error' ? 'erro' : 'aviso', ruido: ruidoUilint(v.message) });
   }
 });
 await ferramenta('vlint', async () => {
@@ -139,12 +153,35 @@ await ferramenta('layout-inspector', async () => {
   }
 });
 await ferramenta('impeccable detect', async () => {
-  const r = json(await rodar('npx', ['--no-install', 'impeccable', 'detect', '--json', url], VENDOR));
-  for (const i of Array.isArray(r) ? r : (r.findings ?? [])) {
-    const regra = i.antipattern ?? i.rule ?? i.id ?? 'impeccable';
-    brutos.push({ ferramenta: 'impeccable', regra, categoria: categoria(regra), diz: [i.name, i.description ?? i.message, i.snippet].filter(Boolean).join(': '), seletor: i.selector ?? null, larguras: [], gravidade: 'gosto' });
+  for (const [largura, tela] of [[1280, '1280x800'], [390, '390x844']]) {
+    const r = json(await rodar('npx', ['--no-install', 'impeccable', 'detect', '--json', '--viewport', tela, url], VENDOR));
+    for (const i of Array.isArray(r) ? r : (r.findings ?? [])) {
+      const regra = i.antipattern ?? i.rule ?? i.id ?? 'impeccable';
+      brutos.push({ ferramenta: 'impeccable', regra, categoria: categoria(regra), diz: [i.name, i.description ?? i.message, i.snippet].filter(Boolean).join(': '), seletor: i.selector ?? null, larguras: [largura], gravidade: 'gosto' });
+    }
   }
 });
+// O conserto automático do Impeccable: aqui só mostra. Os itens saem dos arquivos do modelo, que é onde se conserta.
+const consertos = [];
+if (modelo) {
+  await ferramenta('impeccable fix', async () => {
+    const { arquivos, previa } = conserto({ raiz, slug, modelo });
+    for (const f of arquivos) {
+      const arquivo = path.relative(REPO, f.origem);
+      const trocas = f.diff.split('\n').filter((l) => /^[-+](?![-+])/.test(l)).join('\n').slice(0, 1500);
+      consertos.push({
+        id: hash(`conserto|${arquivo}|${trocas}`), categoria: 'conserto automático', onde: arquivo, seletor: null, chave: `conserto|${arquivo}`,
+        titulo: `Conserto automático em ${path.basename(arquivo)} (${[...new Set(f.edits.map((e) => e.rule))].join(', ')})`,
+        larguras: [], gravidade: 'gosto', confianca: 'gosto', ops: previa, antesDepois: trocas,
+        ferramentas: [{ nome: 'impeccable fix', diz: `muda o modelo ${modelo}: vale para todas as empresas que o usam` }],
+        conserto: `cd fabrica && node revisao/conserto.mjs ${slug} --write`,
+      });
+    }
+  });
+  const r = ferramentas.at(-1);
+  if (r.ok) r.total = consertos.length;
+  console.log(`  ${r.ok ? '✓' : '✗'} impeccable fix: ${r.total ?? r.erro}`);
+}
 if (slug) {
   await ferramenta('isca verificar', async () => {
     // em processo separado: o verificar tem o próprio servidor e navegador
@@ -252,7 +289,7 @@ for (const b of brutos) {
   if (!item.ferramentas.some((f) => f.nome === b.ferramenta && f.diz === b.diz)) item.ferramentas.push({ nome: b.ferramenta, diz: b.diz });
   if (b.gravidade === 'erro') item.gravidade = 'erro';
   // só é ruído o item em que TODO achado é ruído conhecido
-  const conhecido = ruido.find((r) => r.ferramenta === b.ferramenta && r.categoria === b.categoria && `${b.extra ?? ''} ${b.seletor ?? ''} ${b.diz}`.includes(r.contem));
+  const conhecido = b.ruido ? { porque: b.ruido } : ruido.find((r) => r.ferramenta === b.ferramenta && r.categoria === b.categoria && `${b.extra ?? ''} ${b.seletor ?? ''} ${b.diz}`.includes(r.contem));
   if (conhecido) item.porqueRuido = conhecido.porque;
   else item.temSinal = true;
   itens.set(id, item);
@@ -262,9 +299,11 @@ const achados = [...itens.values()].map((i) => {
   const nomes = [...new Set(i.ferramentas.map((f) => f.nome))];
   const objetivo = i.ferramentas.some((f) => ['regras', 'verificar'].includes(f.nome) && !/^R4/.test(f.diz));
   const confirmado = i.gravidade !== 'gosto' && (nomes.length > 1 || objetivo || (i.gravidade === 'erro' && QUEBRADO.test(i.categoria)));
-  return { ...i, titulo: `${i.categoria}: ${i.onde}`, confianca: i.gravidade === 'gosto' ? 'gosto' : confirmado ? 'confirmado' : 'a confirmar', conserto: '' };
+  const naoConferido = i.ferramentas.every((f) => f.nome === 'uilint' && /contrast not checked/.test(f.diz));
+  return { ...i, naoConferido, titulo: `${i.categoria}: ${i.onde}`, confianca: i.gravidade === 'gosto' ? 'gosto' : confirmado ? 'confirmado' : 'a confirmar', conserto: '' };
 });
-// propostas de gosto (Taste, critique, audit, inspetor) escritas pela skill em propostas.json
+achados.push(...consertos);
+// sugestões (polish, critique, Taste, inspetor) escritas pela skill em propostas.json
 for (const p of ler(path.join(trabalho, 'propostas.json'), [])) {
   achados.push({
     id: p.id, categoria: p.grupo, onde: p.alvo ?? 'página', seletor: p.alvo ?? null, chave: `proposta|${p.id}`,

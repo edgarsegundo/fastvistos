@@ -1,16 +1,10 @@
 {
-  "gerada": "2026-12-31T12:11:47.526Z",
+  "gerada": "2026-12-31T14:33:48.411Z",
   "conhecidos": [
     {
       "chave": "R4|R4|section.border-b.bg-white.px-4",
       "parecida": "R4|R4|section.border-b.bg-white.px-4",
       "titulo": "R4: section.border-b.bg-white.px-4 \"Perguntas frequentes Como marco uma consulta? + Vocês atende\"",
-      "gravidade": "erro"
-    },
-    {
-      "chave": "espacamento|inset-y|tr.border-b|Terça 08:00 às 18:00",
-      "parecida": "espacamento|inset-y|tr.border-b",
-      "titulo": "espacamento: tr.border-b \"Terça 08:00 às 18:00\"",
       "gravidade": "erro"
     },
     {
@@ -101,6 +95,30 @@
       "chave": "kicker-above-heading|kicker-above-heading|p.text-sm.font-bold.tracking-widest",
       "parecida": "kicker-above-heading|kicker-above-heading|p.text-sm.font-bold.tracking-widest",
       "titulo": "kicker-above-heading: p.text-sm.font-bold.tracking-widest \"QUEM VAI TE ATENDER\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p.mt-2|Opções para repor dentes perdidos, conforme a necessidade de",
+      "parecida": "straggler|straggler|p.mt-2",
+      "titulo": "straggler: p.mt-2 \"Opções para repor dentes perdidos, conforme a necessidade de\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p.mx-auto.-mt-6.mb-8",
+      "parecida": "straggler|straggler|p.mx-auto.-mt-6.mb-8",
+      "titulo": "straggler: p.mx-auto.-mt-6.mb-8 \"Com o blog automático, artigos novos aparecem aqui.\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "overused-font|overused-font|body.font-sans.antialiased.bg-white",
+      "parecida": "overused-font|overused-font|body.font-sans.antialiased.bg-white",
+      "titulo": "overused-font: body.font-sans.antialiased.bg-white \"Dra. Marina Exemplo Cirurgião-dentista · CRO-SP 000000 ● Abe\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "kicker-above-heading|kicker-above-heading|p.hero-entra.mt-4.text-sm",
+      "parecida": "kicker-above-heading|kicker-above-heading|p.hero-entra.mt-4.text-sm",
+      "titulo": "kicker-above-heading: p.hero-entra.mt-4.text-sm \"CONSULTÓRIO ODONTOLÓGICO\"",
       "gravidade": "gosto"
     }
   ],

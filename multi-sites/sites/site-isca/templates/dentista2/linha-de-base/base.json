@@ -1,5 +1,5 @@
 {
-  "gerada": "2026-12-31T12:12:57.090Z",
+  "gerada": "2026-12-31T14:35:03.327Z",
   "conhecidos": [
     {
       "chave": "transbordo|overlap|p.mt-3.w-fit.max-w-[15rem]",
@@ -17,12 +17,6 @@
       "chave": "espacamento|inset-y|li.grid.gap-x-6.gap-y-2",
       "parecida": "espacamento|inset-y|li.grid.gap-x-6.gap-y-2",
       "titulo": "espacamento: li.grid.gap-x-6.gap-y-2 \"Restaurações Recuperação de dentes com cárie, fratura ou des\"",
-      "gravidade": "erro"
-    },
-    {
-      "chave": "espacamento|inset-y|tr.border-b.border-titulo/15",
-      "parecida": "espacamento|inset-y|tr.border-b.border-titulo/15",
-      "titulo": "espacamento: tr.border-b.border-titulo/15 \"Terça 08:00 às 18:00\"",
       "gravidade": "erro"
     },
     {

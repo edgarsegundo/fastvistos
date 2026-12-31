@@ -4,6 +4,9 @@ A empresa já foi criada no começo da etapa 2; aqui só se preenche.
 
 Se o template é `dentista*`, leia `etapas/dentista.md` antes: muda os passos abaixo.
 
+Antes de escrever texto ou mexer em CSS, leia `.claude/skills/impeccable/reference/craft-floor.md`; o pedido do
+dono e a referência valem mais que ele.
+
 ## Marca
 
 Com logo:

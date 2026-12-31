@@ -1,5 +1,5 @@
 {
-  "gerada": "2026-12-31T12:16:32.754Z",
+  "gerada": "2026-12-31T14:37:29.501Z",
   "conhecidos": [
     {
       "chave": "contraste|placeholder|textarea.w-full.rounded-lg.border",
@@ -26,21 +26,9 @@
       "gravidade": "erro"
     },
     {
-      "chave": "alinhamento|bottom|span.text-lg.font-bold.leading-tight",
-      "parecida": "alinhamento|bottom|span.text-lg.font-bold.leading-tight",
-      "titulo": "alinhamento: span.text-lg.font-bold.leading-tight \"Oficina Exemplo\"",
-      "gravidade": "erro"
-    },
-    {
       "chave": "alinhamento|center-x|h3.text-lg.font-bold.leading-snug",
       "parecida": "alinhamento|center-x|h3.text-lg.font-bold.leading-snug",
       "titulo": "alinhamento: h3.text-lg.font-bold.leading-snug \"O que conferir no carro antes de viajar\"",
-      "gravidade": "erro"
-    },
-    {
-      "chave": "espacamento|inset-y|tr.border-b.border-gray-200",
-      "parecida": "espacamento|inset-y|tr.border-b.border-gray-200",
-      "titulo": "espacamento: tr.border-b.border-gray-200 \"Terça 08:00 às 18:00\"",
       "gravidade": "erro"
     },
     {
@@ -119,6 +107,60 @@
       "chave": "codex-grid-background|codex-grid-background|body.font-sans.antialiased.bg-white",
       "parecida": "codex-grid-background|codex-grid-background|body.font-sans.antialiased.bg-white",
       "titulo": "codex-grid-background: body.font-sans.antialiased.bg-white \"Oficina Exemplo Serviços Como funciona Onde estamos Dúvidas \"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p|Combine o dia da visita antes e leve o carro quando houver h",
+      "parecida": null,
+      "titulo": "straggler: p \"Combine o dia da visita antes e leve o carro quando houver h\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p|Solicite o orçamento por escrito e confirme a forma de pagam",
+      "parecida": null,
+      "titulo": "straggler: p \"Solicite o orçamento por escrito e confirme a forma de pagam\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "unbalanced-heading|unbalanced-heading|h3.ea-h3.mb-4",
+      "parecida": "unbalanced-heading|unbalanced-heading|h3.ea-h3.mb-4",
+      "titulo": "unbalanced-heading: h3.ea-h3.mb-4 \"Mecânica no Jardim Europa, em Sorocaba\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p.mb-4|O primeiro contato é feito pelo WhatsApp, direto com a ofici",
+      "parecida": "straggler|straggler|p.mb-4",
+      "titulo": "straggler: p.mb-4 \"O primeiro contato é feito pelo WhatsApp, direto com a ofici\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "unbalanced-heading|unbalanced-heading|h3.text-lg.font-bold.leading-snug",
+      "parecida": "unbalanced-heading|unbalanced-heading|h3.text-lg.font-bold.leading-snug",
+      "titulo": "unbalanced-heading: h3.text-lg.font-bold.leading-snug \"Luz no painel acendeu: o que fazer agora?\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p.mt-4.max-w-xl.text-lg",
+      "parecida": "straggler|straggler|p.mt-4.max-w-xl.text-lg",
+      "titulo": "straggler: p.mt-4.max-w-xl.text-lg \"Mande uma mensagem e combine a avaliação.\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "overused-font|overused-font|body.font-sans.antialiased.bg-white",
+      "parecida": "overused-font|overused-font|body.font-sans.antialiased.bg-white",
+      "titulo": "overused-font: body.font-sans.antialiased.bg-white \"Oficina Exemplo ● Aberto agora BARULHO ESTRANHO NO CARRO? Re\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "codex-grid-background|codex-grid-background|body.font-sans.antialiased.bg-white",
+      "parecida": "codex-grid-background|codex-grid-background|body.font-sans.antialiased.bg-white",
+      "titulo": "codex-grid-background: body.font-sans.antialiased.bg-white \"Oficina Exemplo ● Aberto agora BARULHO ESTRANHO NO CARRO? Re\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "kicker-above-heading|kicker-above-heading|p.ea-eyebrow.mt-5.mb-4",
+      "parecida": "kicker-above-heading|kicker-above-heading|p.ea-eyebrow.mt-5.mb-4",
+      "titulo": "kicker-above-heading: p.ea-eyebrow.mt-5.mb-4 \"BARULHO ESTRANHO NO CARRO?\"",
       "gravidade": "gosto"
     }
   ],

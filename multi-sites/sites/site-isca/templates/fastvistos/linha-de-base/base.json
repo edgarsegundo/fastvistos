@@ -1,5 +1,5 @@
 {
-  "gerada": "2026-12-31T12:17:43.921Z",
+  "gerada": "2026-12-31T14:38:43.288Z",
   "conhecidos": [
     {
       "chave": "contraste|placeholder|textarea.w-full.rounded-lg.border",
@@ -65,12 +65,6 @@
       "chave": "espacamento|gap|h2.w-full.text-center.text-3xl",
       "parecida": "espacamento|gap|h2.w-full.text-center.text-3xl",
       "titulo": "espacamento: h2.w-full.text-center.text-3xl \"Sobre a pizzaria\"",
-      "gravidade": "erro"
-    },
-    {
-      "chave": "espacamento|inset-y|tr.border-b.border-gray-200",
-      "parecida": "espacamento|inset-y|tr.border-b.border-gray-200",
-      "titulo": "espacamento: tr.border-b.border-gray-200 \"Terça 18:00 às 23:00\"",
       "gravidade": "erro"
     },
     {
@@ -143,6 +137,24 @@
       "chave": "contraste|low-contrast|input.w-full.rounded-lg.border",
       "parecida": "contraste|low-contrast|input.w-full.rounded-lg.border",
       "titulo": "contraste: input.w-full.rounded-lg.border",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p.mb-4.text-xl.font-medium",
+      "parecida": "straggler|straggler|p.mb-4.text-xl.font-medium",
+      "titulo": "straggler: p.mb-4.text-xl.font-medium \"Peça pelo WhatsApp, sem aplicativo e sem fila\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "unbalanced-heading|unbalanced-heading|h3.text-lg.font-bold.leading-snug",
+      "parecida": "unbalanced-heading|unbalanced-heading|h3.text-lg.font-bold.leading-snug",
+      "titulo": "unbalanced-heading: h3.text-lg.font-bold.leading-snug \"Quantas pizzas pedir para uma reunião em casa?\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "straggler|straggler|p.mx-auto.max-w-2xl.text-xl",
+      "parecida": "straggler|straggler|p.mx-auto.max-w-2xl.text-xl",
+      "titulo": "straggler: p.mx-auto.max-w-2xl.text-xl \"Mande uma mensagem e faça o pedido agora.\"",
       "gravidade": "gosto"
     }
   ],

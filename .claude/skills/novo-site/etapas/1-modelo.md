@@ -20,6 +20,9 @@ Skill `design-taste-frontend` (`ui-ux-pro-max` só sem referência): cores, font
 referência vale mais que o gosto das ferramentas. Siga sem pedir aprovação da ficha (o dono pode ligar isso).
 
 ## Montar
+Antes de escrever CSS ou texto, leia `.claude/skills/impeccable/reference/craft-floor.md` e siga: evita o erro em
+vez de consertar depois. O pedido do dono e a referência valem mais que ele.
+
 - Copie `templates/fastvistos/` para `templates/<nome>/` (estrutura que o `promover` entende) e registre em
   `templates/index.ts`. `templates/mostruario/` é o exemplo de HTML convertido com blocos opcionais.
 - Obrigatório para o `promover`: `paginas/{Home,Blog,Artigo,Privacidade}.astro` (e `Base.astro` se houver),
@@ -54,9 +57,10 @@ O modelo aprovado fica no catálogo; a empresa de demonstração `zz-<modelo>` �
 Etapa 4 (alvo `isca:zz-<modelo>`) e etapa 5.
 
 ## Com empresa: uma revisão só
-1. Etapa 4 na demonstração `zz-<modelo>`, **sem parar para o dono**: corrija os defeitos que a triagem marcar como
-   reais (liste antes e depois). Gosto fica como proposta.
+1. Etapa 4 na demonstração `zz-<modelo>`, **sem parar para o dono** e com `critique` e `polish`: conserte só o que
+   quebra. O resto fica como proposta.
 2. Grave a base provisória: `node fabrica/revisao/linha-de-base.mjs <nome>`.
 3. Siga para o site da empresa (etapas 2 a 5). A revisão é a dele; o que também está no modelo aparece marcado, e
-   propostas de gosto da demonstração vão junto para o `propostas.json` da empresa.
+   as propostas da demonstração (polish e
+   critique) vão junto para o `propostas.json` da empresa, e o `corrigido.md` também.
 4. O dono aprovando, vale o modelo: aplique os consertos aceitos no template e grave a base de novo.

@@ -1,6 +1,15 @@
 const $ = s => document.querySelector(s), quadro = $('#site');
 const MOTIVOS = ['foge da referência', 'prefiro como estava', 'não era defeito', 'ficou pior no celular'];
-const GRUPOS = [['novo', 'Novos'], ['recusado', 'Já recusados antes'], ['ruido', 'Ruído conhecido']];
+// uma seção por ferramenta, nesta ordem; achado de duas ferramentas aparece só na primeira
+const SECOES = [['verificar', 'Verificar (o que impede publicar)'], ['personalizar', 'Personalize seu site'], ['regras', 'Nossas regras'],
+  ['axe', 'axe (acessibilidade)'], ['impeccable fix', 'Impeccable: conserto automático'], ['polish', 'Impeccable: polish'],
+  ['sugestao', 'Critique e outras sugestões'], ['impeccable', 'Impeccable: avisos'], ['uilint', 'uilint (quase acertos)'],
+  ['vlint', 'vlint'], ['layout-inspector', 'layout-inspector (sobreposições)']];
+const secaoDe = p => SECOES.find(([id]) => p.ferramentas.some(f => f.nome === id))?.[0] ?? 'sugestao';
+// só o que alguém sabe consertar tem prévia; o resto é para olhar
+const CONSERTA = ['impeccable fix', 'polish'];
+const PARTES = [['novo', ''], ['naoConferido', 'Contraste não conferido (não é defeito)'], ['recusado', 'Já recusados antes'], ['ruido', 'Ruído conhecido']];
+const parteDe = p => p.grupo === 'novo' && p.naoConferido ? 'naoConferido' : p.grupo;
 let passos = [], relatorio = { ferramentas: [], resolvidos: [] }, propostas = [], dec = { propostas: {}, comentarios: [] }, ligadas = new Map(), largura = 1280, comentando = false;
 const doc = () => quadro.contentDocument;
 const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
@@ -16,41 +25,42 @@ function mostrar(p) {
   a.scrollIntoView({ block: 'center' });
   a.style.outline = '3px solid #3b6df0'; setTimeout(() => a.style.outline = '', 1200);
 }
-// sugestão: erro confirmado e novo vem marcado; o resto, e todo conflito, fica por sua conta
-const sugerido = p => p.grupo === 'novo' && p.confianca === 'confirmado' && !p.conflito && p.triagem?.veredito !== 'falso';
 const estadoDe = p => dec.propostas[p.id]?.estado;
 
 function cartao(p) {
   const estado = estadoDe(p), on = ligadas.has(p.id);
   const rival = p.conflito && propostas.filter(q => q.conflito === p.conflito);
-  const previa = (texto, depois) => el('button', { textContent: texto, disabled: !p.ops.length || p.aplicada, className: on === depois && p.ops.length && !p.aplicada ? 'on' : '',
+  const conserta = CONSERTA.includes(secaoDe(p));
+  const previa = (texto, depois) => el('button', { textContent: texto, disabled: p.aplicada, className: on === depois && !p.aplicada ? 'on' : '',
     onclick: () => { ver(p, depois); mostrar(p); desenhar(); } });
+  const tambem = p.ferramentas.map(f => f.nome).filter((n, i, todos) => todos.indexOf(n) === i && n !== secaoDe(p) && !(secaoDe(p) === 'sugestao'));
   return el('div', { className: `p ${estado || ''} ${p.conflito ? 'conflito' : ''}` },
     el('b', { textContent: (rival ? `Conflito ${'ABCD'[rival.indexOf(p)]}: ` : '') + p.titulo }),
-    el('small', { textContent: `${p.gravidade} · ${p.confianca}${p.larguras.length ? ' · ' + p.larguras.join(', ') + 'px' : ''}` }),
+    el('small', { textContent: `${p.gravidade}${p.larguras.length ? ' · ' + p.larguras.join(', ') + 'px' : ''}${tambem.length ? ' · também: ' + tambem.join(', ') : ''}` }),
     ...(p.nota ? [el('small', { className: 'nota', textContent: p.nota })] : []),
-    ...(p.triagem ? [el('small', { className: 'nota', textContent: `Claude conferiu: ${{ real: 'é real', falso: 'falso alarme', 'nao-sei': 'não sei' }[p.triagem.veredito] ?? p.triagem.veredito}. ${p.triagem.motivo ?? ''}` })] : []),
     ...p.ferramentas.map(f => el('small', { textContent: `${f.nome}: ${f.diz}` })),
     ...(p.conserto ? [el('small', { textContent: 'Conserto: ' + p.conserto })] : []),
-    ...(p.ops.length || p.aplicada ? [] : [el('small', { textContent: 'Sem prévia: o conserto é no código.' })]),
+    ...(p.antesDepois ? [el('pre', { textContent: p.antesDepois })] : []),
+    ...(conserta ? (p.ops.length || p.aplicada ? [] : [el('small', { textContent: 'Sem prévia: o conserto é no código.' })])
+      : [el('small', { textContent: 'Só para olhar: não tem antes e depois.' })]),
     ...(p.prova ? [el('img', { src: p.prova, loading: 'lazy', alt: 'trecho marcado' })] : []),
     el('div', {},
-      el('button', { textContent: 'Mostrar', disabled: !p.seletor, onclick: () => mostrar(p) }),
-      previa('Antes', false), previa('Depois', true),
-      el('button', { textContent: 'Aceitar', className: estado === 'aceita' ? 'on' : '', onclick: () => decidir(p, 'aceita') }),
+      ...(p.seletor ? [el('button', { textContent: 'Mostrar', onclick: () => mostrar(p) })] : []),
+      ...(conserta && (p.ops.length || p.aplicada) ? [previa('Antes', false), previa('Depois', true)] : []),
+      el('button', { textContent: estado === 'aceita' ? '✓ Vai corrigir' : 'Corrigir', className: estado === 'aceita' ? 'on' : '',
+        onclick: () => decidir(p, estado === 'aceita' ? null : 'aceita') }),
       ...(estado === 'descartada'
         ? [el('select', { onchange: e => { dec.propostas[p.id].motivo = e.target.value; salvar(); } },
-            ...['motivo?', ...MOTIVOS].map(m => el('option', { textContent: m, selected: dec.propostas[p.id].motivo === m })))]
-        : [el('button', { textContent: 'Recusar', onclick: () => decidir(p, 'descartada') })])));
+            ...['motivo?', ...MOTIVOS].map(m => el('option', { textContent: m, selected: dec.propostas[p.id].motivo === m }))),
+          el('button', { textContent: 'Voltar atrás', onclick: () => decidir(p, null) })]
+        : [el('button', { textContent: 'Não é defeito', className: 'menor', onclick: () => decidir(p, 'descartada') })])));
 }
 
-const abertos = { novo: true, recusado: false, ruido: false };
+const abertos = {};
 function desenhar() {
   const n = s => propostas.filter(p => estadoDe(p) === s).length;
-  const pendentes = propostas.filter(p => p.grupo === 'novo' && !estadoDe(p));
-  const sugeridos = pendentes.filter(sugerido);
   const resumo = $('#resumo'); resumo.textContent = '';
-  resumo.append(el('b', { textContent: `${propostas.length} itens: ${n('aceita')} aceitos, ${n('descartada')} recusados, ${pendentes.length} novos sem decisão` }));
+  resumo.append(el('b', { textContent: `${n('aceita')} para corrigir. O resto fica como está.` }));
   resumo.append(el('div', { textContent: 'Página revisada: ' + relatorio.pagina }));
   for (const s of passos) resumo.append(el('div', { className: s.feito ? '' : 'falhou', textContent: s.feito ? `✓ ${s.nome}` : `✗ NÃO FEITO: ${s.nome} (${s.falta})` }));
   for (const f of relatorio.ferramentas) {
@@ -63,13 +73,22 @@ function desenhar() {
     }
   }
   if (relatorio.resolvidos.length) resumo.append(el('div', { textContent: 'Aceitos que sumiram: ' + relatorio.resolvidos.join('; ') }));
-  if (sugeridos.length) resumo.append(el('button', { textContent: `Aceitar os ${sugeridos.length} erros confirmados`, onclick: () => sugeridos.forEach(p => decidir(p, 'aceita')) }));
   const lista = $('#lista'); lista.textContent = '';
-  for (const [grupo, nome] of GRUPOS) {
-    const itens = propostas.filter(p => p.grupo === grupo);
-    const caixa = el('details', { open: abertos[grupo] }, el('summary', { textContent: `${nome} (${itens.length})` }), ...itens.map(cartao));
-    caixa.addEventListener('toggle', () => (abertos[grupo] = caixa.open));
-    lista.append(caixa);
+  const caixa = (chave, titulo, aberta, filhos) => {
+    const d = el('details', { open: abertos[chave] ?? aberta }, el('summary', { textContent: titulo }), ...filhos);
+    d.addEventListener('toggle', () => (abertos[chave] = d.open));
+    return d;
+  };
+  for (const [id, nome] of SECOES) {
+    const itens = propostas.filter(p => secaoDe(p) === id);
+    if (!itens.length) continue;
+    const partes = PARTES.flatMap(([parte, rotulo]) => {
+      const meus = itens.filter(p => parteDe(p) === parte);
+      if (!meus.length) return [];
+      return rotulo ? [caixa(`${id}/${parte}`, `${rotulo} (${meus.length})`, false, meus.map(cartao))] : meus.map(cartao);
+    });
+    const novos = itens.filter(p => parteDe(p) === 'novo').length;
+    lista.append(caixa(id, `${nome} (${novos})`, false, partes));
   }
   const c = $('#comentarios'); c.textContent = '';
   dec.comentarios.forEach((m, i) => c.append(el('div', { className: 'p' }, el('b', { textContent: m.texto }),
@@ -77,7 +96,10 @@ function desenhar() {
     el('button', { textContent: 'apagar', onclick: () => { dec.comentarios.splice(i, 1); salvar(); desenhar(); } }))));
 }
 function decidir(p, estado) {
-  dec.propostas[p.id] = { estado, chave: p.chave, marca: p.marca, titulo: p.titulo };
+  // "deixar como está" também fica gravado: apagada, a decisão antiga voltava do achados.json ao recarregar.
+  // Saem as entradas do mesmo problema com outro id (o item mudou de lugar), senão a antiga volta na próxima conferência.
+  for (const [id, d] of Object.entries(dec.propostas)) if (id !== p.id && d.marca && d.marca === p.marca) delete dec.propostas[id];
+  dec.propostas[p.id] = { estado: estado ?? 'manter', chave: p.chave, marca: p.marca, titulo: p.titulo };
   // num conflito só um lado pode valer
   if (estado === 'aceita' && p.conflito) {
     for (const q of propostas) if (q !== p && q.conflito === p.conflito && estadoDe(q) === 'aceita') { delete dec.propostas[q.id]; ver(q, false); }
@@ -124,11 +146,6 @@ async function iniciar() {
   const a = await fetch('/achados.json');
   if (a.ok) {
     relatorio = await a.json(); propostas = relatorio.achados;
-    // o veredito do Claude sobre cada achado: os reais vêm primeiro, nada some
-    const t = await fetch('/triagem.json'); const triagem = t.ok ? await t.json() : {};
-    const PESO = { real: 0, 'nao-sei': 1, falso: 3 };
-    for (const p of propostas) p.triagem = triagem[p.id];
-    propostas.sort((x, y) => (PESO[x.triagem?.veredito] ?? 2) - (PESO[y.triagem?.veredito] ?? 2));
     passos = await fetch('/passos.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
     for (const p of propostas) if (p.decisao && !dec.propostas[p.id]) dec.propostas[p.id] = { ...p.decisao, chave: p.chave, marca: p.marca, titulo: p.titulo };
   }
@@ -178,10 +195,14 @@ async function extras() {
   if (escolhida) pintar(escolhida.cores);
   marcar();
 }
+// o que quebrava e foi consertado antes da revisão
+fetch('/corrigido.md').then(r => (r.ok ? r.text() : '')).then(texto => {
+  if (texto) $('#resumo').after(el('details', { open: true }, el('summary', { textContent: 'O que já corrigi sozinho' }), el('pre', { textContent: texto })));
+});
 // o que o Claude achou sobre a empresa e de onde veio
 fetch('/ficha.md').then(r => (r.ok ? r.text() : '')).then(texto => {
   if (texto) $('#resumo').after(el('details', {}, el('summary', { textContent: 'Ficha: o que foi usado e de onde veio' }),
-    el('pre', { textContent: texto, style: 'white-space:pre-wrap;font:12px/1.5 inherit' })));
+    el('pre', { textContent: texto })));
 });
 // volta para a sessão do Claude que abriu a revisão (ou abre uma nova) para aplicar o aceito
 fetch('/terminar').then(r => r.json()).then(({ pode, sessao }) => {
@@ -191,7 +212,7 @@ fetch('/terminar').then(r => r.json()).then(({ pode, sessao }) => {
     const aceitos = Object.values(dec.propostas).filter(p => p.estado === 'aceita').length;
     const onde = sessao ? 'O Claude reabre a conversa que fez este site, numa janela nova do Terminal.'
       : 'Não achei a conversa que fez este site: o Claude abre uma nova, sem lembrar dela.';
-    if (!confirm(`Aplicar ${aceitos} aceito(s) e ${dec.comentarios.length} comentário(s)?\n\n${onde}\nSe a janela antiga ainda estiver aberta, feche-a DEPOIS desta abrir.`)) return;
+    if (!confirm(`Corrigir ${aceitos} item(ns) e aplicar e ${dec.comentarios.length} comentário(s)?\n\n${onde}\nSe a janela antiga ainda estiver aberta, feche-a DEPOIS desta abrir.`)) return;
     botao.disabled = true;
     await salvar();
     const r = await fetch('/terminar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });

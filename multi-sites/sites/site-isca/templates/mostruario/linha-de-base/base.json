@@ -1,5 +1,5 @@
 {
-  "gerada": "2026-12-31T12:18:48.960Z",
+  "gerada": "2026-12-31T14:39:47.476Z",
   "conhecidos": [
     {
       "chave": "espacamento|gap|article|Ateliê Norte Como o estúdio corta um dia de pesquisa em cada",
@@ -47,6 +47,12 @@
       "chave": "unbalanced-heading|unbalanced-heading|h3|Como montar referências por cômodo",
       "parecida": null,
       "titulo": "unbalanced-heading: h3 \"Como montar referências por cômodo\"",
+      "gravidade": "gosto"
+    },
+    {
+      "chave": "cramped-padding|cramped-padding|section.caixa.centro.fecho",
+      "parecida": "cramped-padding|cramped-padding|section.caixa.centro.fecho",
+      "titulo": "cramped-padding: section.caixa.centro.fecho \"Ache o que funciona. Projete o próximo. O Mostruário nasceu \"",
       "gravidade": "gosto"
     }
   ],

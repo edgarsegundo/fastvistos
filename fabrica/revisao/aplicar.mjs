@@ -13,7 +13,7 @@ const aceitas = aceitos.filter(p => p.ops?.length);
 const temSite = existsSync(`${modelo}/site`);
 const noCodigo = temSite ? aceitos.filter(p => !p.ops?.length) : aceitos.filter(p => !p.feito);
 const linha = p => [`- ${p.titulo}${p.larguras?.length ? ` (${p.larguras.join(', ')}px)` : ''}`, ...(p.ferramentas ?? []).map(f => `  - ${f.nome}: ${f.diz}`),
-  ...(p.conserto ? [`  - conserto: ${p.conserto}`] : []), ...(p.ops?.length ? [`  - prévia aprovada: ${JSON.stringify(p.ops)}`] : [])].join('\n');
+  ...(p.conserto ? [`  - conserto: ${p.conserto}`] : []), ...(p.ops?.some(o => o.tipo !== 'folha') ? [`  - prévia aprovada: ${JSON.stringify(p.ops.filter(o => o.tipo !== 'folha'))}`] : [])].join('\n');
 const partes = noCodigo.map(linha);
 if (!temSite && dec.cores) partes.push(`- cores escolhidas (${dec.cores}), para o "cores" do dados.json: ${JSON.stringify(dec.paleta)}`);
 if (dec.comentarios?.length && !temSite) partes.push(...dec.comentarios.map(c => `- comentário em "${c.trecho}" (${c.largura}px): ${c.texto}`));

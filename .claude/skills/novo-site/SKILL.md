@@ -19,8 +19,9 @@ arquivo dela** em `.claude/skills/novo-site/etapas/`.
 
 1. **Nada é escondido.** Todo achado vai para a tela de revisão; conserto que você fizer sozinho na montagem é
    listado no relatório, com o antes e o depois.
-2. **A decisão é do dono.** Gosto vira proposta, nunca edição. Defeito confirmado numa página que você está
-   montando pode ser corrigido (e é listado); em modelo ou site já aprovado, só com o "aceitar" dele.
+2. **A decisão é do dono.** Gosto vira proposta, nunca edição. Sem perguntar você conserta só o que **quebra**
+   (não compila, imagem não aparece, rolagem lateral, exigência do `verificar` para publicar) e anota em
+   `corrigido.md`; todo o resto vai para a revisão e fica como está até ele marcar.
 3. **Nada pulado:** `node fabrica/revisao/passos.mjs <slug>` (da raiz: `cd fabrica`) confere pelos arquivos. Com passo
    não feito, faça-o; se não der, diga qual e por quê.
 4. **Pare** na revisão (etapa 5) e antes de publicar (etapa 6). Fora disso, siga sem pedir confirmação, salvo

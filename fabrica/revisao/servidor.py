@@ -77,7 +77,7 @@ class H(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         p = path.split('?')[0]
         if p in FIXOS: return str(RAIZ / 'revisao' / FIXOS[p])
-        if p in ('/propostas.json', '/decisoes.json', '/paletas.json', '/achados.json', '/triagem.json', '/alvo.json', '/ficha.md'): return str(MODELO / p[1:])
+        if p in ('/propostas.json', '/decisoes.json', '/paletas.json', '/achados.json', '/alvo.json', '/ficha.md', '/corrigido.md'): return str(MODELO / p[1:])
         if p.startswith('/prova/'): return str(MODELO / 'prova' / Path(p).name)
         origem = MODELO / 'origem.json'
         for prefixo, base in (('/conteudo/', MODELO / 'conteudo'),

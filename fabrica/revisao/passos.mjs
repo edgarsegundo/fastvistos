@@ -15,18 +15,15 @@ const ler = (f, padrao) => { try { return JSON.parse(texto(f)); } catch { return
 
 const relatorio = ler('achados.json', null);
 const falhas = (relatorio?.ferramentas ?? []).filter((f) => !f.ok).map((f) => f.nome);
-const triagem = ler('triagem.json', {});
-const VEREDITOS = ['real', 'falso', 'nao-sei'];
-const semTriagem = (relatorio?.achados ?? []).filter(
-  (a) => a.grupo === 'novo' && !a.chave.startsWith('proposta|') && !VEREDITOS.includes(triagem[a.id]?.veredito),
-);
 const passo = (nome, feito, falta = '') => ({ nome, feito, falta: feito ? '' : falta });
 const passos = [
   passo('Ferramentas automáticas', !!relatorio && !falhas.length, relatorio ? `não rodaram: ${falhas.join(', ')}` : 'rode o consolidar'),
   passo('Teste do "Personalize seu site"', !!relatorio?.ferramentas.some((f) => f.nome === 'personalizar' && f.ok), 'não rodou'),
-  passo('impeccable critique', texto('critique.md').trim().length > 200, 'falta critique.md com o resultado'),
-  passo('impeccable audit', texto('audit.md').trim().length > 200, 'falta audit.md com o resultado'),
-  passo('Cada achado conferido', !!relatorio && !semTriagem.length, `${semTriagem.length} sem veredito em triagem.json`),
+  // critique e polish só em modelo novo, que se revisa na demonstração dele
+  ...(slug.startsWith('zz-') ? [
+    passo('impeccable critique', texto('critique.md').trim().length > 200, 'falta critique.md com o resultado'),
+    passo('impeccable polish', texto('polish.md').trim().length > 200, 'falta polish.md com o resultado'),
+  ] : []),
   // empresa de demonstração (zz-) não tem fatos para registrar
   ...(slug.startsWith('zz-') ? [] : [passo('Ficha da empresa', !!texto('ficha.md').trim(), 'falta ficha.md')]),
 ];
@@ -34,6 +31,5 @@ const passos = [
 if (formato === '--json') console.log(JSON.stringify(passos));
 else {
   for (const p of passos) console.log(`${p.feito ? '✓' : '✗ NÃO FEITO'} ${p.nome}${p.falta ? `: ${p.falta}` : ''}`);
-  for (const a of semTriagem) console.log(`   sem veredito: ${a.id}  ${a.titulo}`);
   process.exitCode = passos.every((p) => p.feito) ? 0 : 1;
 }
