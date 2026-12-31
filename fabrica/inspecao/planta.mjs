@@ -4,7 +4,9 @@ import { chromium } from './vendor/node_modules/playwright/index.mjs';
 const b = await chromium.launch();
 async function planta(url) {
   const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
-  await p.goto(url, { waitUntil: 'networkidle' });
+  await p.goto(url, { waitUntil: 'load', timeout: 60000 });
+  // lojas e sites com rastreadores nunca ficam ociosos: espera o que der
+  await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
   const r = await p.evaluate(() => {
     // desce pelos contêineres (div/main) altos ou com um filho só; o resto é uma faixa
     const faixas = (e) => [...e.children].flatMap((f) => {
