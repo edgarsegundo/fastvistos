@@ -1,12 +1,6 @@
 {
-  "gerada": "2026-12-31T01:24:44.681Z",
+  "gerada": "2026-12-31T12:14:04.405Z",
   "conhecidos": [
-    {
-      "chave": "region|region|a.fixed.right-5.bottom-5",
-      "parecida": "region|region|a.fixed.right-5.bottom-5",
-      "titulo": "region: a.fixed.right-5.bottom-5",
-      "gravidade": "erro"
-    },
     {
       "chave": "alinhamento|center-y|h3.text-[1.45rem]",
       "parecida": "alinhamento|center-y|h3.text-[1.45rem]",
@@ -59,12 +53,6 @@
       "chave": "contraste|unverified|p.max-w-[60ch].pb-5.text-base",
       "parecida": "contraste|unverified|p.max-w-[60ch].pb-5.text-base",
       "titulo": "contraste: p.max-w-[60ch].pb-5.text-base",
-      "gravidade": "aviso"
-    },
-    {
-      "chave": "outside|outside|The page tried to leave for https://www.google.com/maps?q=Rua%20das%20Ac%C3%A1cias%2C%20200%2C%…, which is not in its world. Give www.google.com a reply, or list it under allow or block.",
-      "parecida": null,
-      "titulo": "outside: página",
       "gravidade": "aviso"
     },
     {

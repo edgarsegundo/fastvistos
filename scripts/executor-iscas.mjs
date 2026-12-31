@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { PASTA as ESTADO, arquivoDosHooks, gravar } from './estado-claude.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EMPRESAS = path.join(RAIZ, 'multi-sites/sites/site-isca/empresas');
@@ -93,7 +94,7 @@ const ACOES = {
         if (!CAMPO.test(campo ?? '')) throw new Error('imagem desconhecida');
         return comArquivo('imagem', Buffer.from(conteudo ?? '', 'base64'), (arquivo) => isca('imagem', slug, campo, arquivo));
     },
-    criar: (slug, args) => criar(slug, args),
+    criar: (slug, args, pedido) => criar(slug, args, pedido),
     revisar: (slug) => revisar(slug),
 };
 
@@ -121,7 +122,7 @@ function extensao(bytes) {
 }
 
 // Criar: abre o Claude Code no Terminal com o pedido pronto. Você acompanha e aprova o que ele pedir.
-function criar(slug, { texto, logo, foto, fotos = [], links, info }) {
+function criar(slug, { texto, logo, foto, fotos = [], links, info, claude = {} }, numero) {
     if (fs.existsSync(path.join(EMPRESAS, slug))) throw new Error(`já existe a isca "${slug}" no Mac`);
     if (!String(texto).startsWith('/novo-site\n')) throw new Error('pedido inválido');
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-criar-'));
@@ -156,7 +157,15 @@ function criar(slug, { texto, logo, foto, fotos = [], links, info }) {
     }
     // o texto vai por arquivo: o shell não interpreta o que veio do painel
     fs.writeFileSync(pedido, texto);
-    noTerminal(pasta, `criar-${slug}`, `claude "$(cat ${aspas(pedido)})"`);
+    const modelo = ['sonnet', 'opus', 'fable'].includes(claude.modelo) ? claude.modelo : 'sonnet';
+    const effort = ['low', 'medium', 'high', 'xhigh', 'max'].includes(claude.effort) ? claude.effort : 'low';
+    // o consolidar herda as duas variáveis e as guarda para o botão "Terminei, aplicar"
+    const escolha = `ISCA_CLAUDE_MODELO=${modelo} ISCA_CLAUDE_EFFORT=${effort}`;
+    // os hooks avisam o painel em que pé está (scripts/estado-claude.mjs)
+    const acompanhar = `${doPainel()}-${Number(numero)}`;
+    fs.rmSync(path.join(ESTADO, `${acompanhar}.json`), { force: true }); // banco local recriado repete números
+    gravar(acompanhar, { fase: 'trabalhando', etapa: 'Abrindo o Claude' });
+    noTerminal(pasta, `criar-${slug}`, `${escolha} ISCA_PEDIDO=${acompanhar} claude --model ${modelo} --effort ${effort} --settings ${aspas(arquivoDosHooks())} "$(cat ${aspas(pedido)})"`);
     return { ok: true, saida: `Abri o Claude Code no Terminal do Mac com o pedido:\n\n${texto}` };
 }
 
@@ -243,6 +252,28 @@ function iscas() {
         });
 }
 
+// separa os pedidos de cada painel (o de teste e o da VPS numeram do 1)
+const doPainel = () => sha(PAINEL).slice(0, 6);
+
+// em que pé está cada Claude aberto pelo painel (só o que mexeu nos últimos 7 dias)
+function andamento() {
+    if (!fs.existsSync(ESTADO)) return {};
+    const todos = {};
+    const daqui = new RegExp(`^${doPainel()}-(\\d+)\\.json$`);
+    for (const nome of fs.readdirSync(ESTADO).filter((n) => daqui.test(n))) {
+        try {
+            const arquivo = path.join(ESTADO, nome);
+            if (Date.now() - fs.statSync(arquivo).mtimeMs > 7 * 24 * 3600_000) continue;
+            const { inicio, fase, etapa, desde, mensagem, revisao, slug } = JSON.parse(ler(arquivo));
+            const meta = slug && SLUG.test(slug) ? JSON.parse(ler(path.join(EMPRESAS, slug, 'meta.json')) || '{}') : {};
+            todos[daqui.exec(nome)[1]] = { fase, etapa, desde, mensagem, revisao, publicado: Boolean(meta.publicada > inicio) };
+        } catch {
+            /* arquivo quebrado: fica de fora */
+        }
+    }
+    return todos;
+}
+
 // as miniaturas só vão quando o painel tem outra versão do catálogo
 let catalogoNoPainel = '';
 async function sincronizar() {
@@ -251,6 +282,7 @@ async function sincronizar() {
     const resposta = await api('sincronizar/', {
         maquina: os.hostname(),
         ...(fs.existsSync(EMPRESAS) ? { iscas: iscas() } : {}),
+        andamento: andamento(),
         ...(versao !== catalogoNoPainel ? { catalogo: modelos, catalogo_versao: versao } : {}),
     });
     catalogoNoPainel = resposta.catalogo ?? versao; // painel antigo não responde: não reenvia a cada volta
@@ -341,7 +373,7 @@ async function passada() {
             // sinal de vida enquanto o build roda, para o painel não mostrar "parado"
             const vivo = setInterval(() => api('sincronizar/', { maquina: os.hostname() }).catch(() => {}), 30_000);
             try {
-                resultado = await ACOES[pedido.acao](pedido.slug, pedido.args ?? {});
+                resultado = await ACOES[pedido.acao](pedido.slug, pedido.args ?? {}, pedido.id);
             } catch (erro) {
                 resultado = { ok: false, saida: erro.message };
             }

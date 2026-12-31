@@ -1,5 +1,5 @@
 {
-  "gerada": "2026-12-31T01:27:14.143Z",
+  "gerada": "2026-12-31T12:17:43.921Z",
   "conhecidos": [
     {
       "chave": "contraste|placeholder|textarea.w-full.rounded-lg.border",
@@ -38,12 +38,6 @@
       "gravidade": "erro"
     },
     {
-      "chave": "espacamento|R1|footer.bg-white.pt-8.pb-24",
-      "parecida": "espacamento|R1|footer.bg-white.pt-8.pb-24",
-      "titulo": "espacamento: footer.bg-white.pt-8.pb-24 \"Pizzaria Exemplo ENDEREÇO Rua das Oliveiras, 100, Centro, Ca\"",
-      "gravidade": "erro"
-    },
-    {
       "chave": "R4|R4|section.border-b.bg-white.py-12",
       "parecida": "R4|R4|section.border-b.bg-white.py-12",
       "titulo": "R4: section.border-b.bg-white.py-12 \"Pedir pizza não devia ser difícil Ligação que não completa N\"",
@@ -52,7 +46,7 @@
     {
       "chave": "R4|R4|section.border-b.bg-white.py-12",
       "parecida": "R4|R4|section.border-b.bg-white.py-12",
-      "titulo": "R4: section.border-b.bg-white.py-12 \"Onde estamos em Campinas ● Aberto agora Pizzaria Exemplo Rua\"",
+      "titulo": "R4: section.border-b.bg-white.py-12 \"Onde estamos em Campinas ● Fechado agora Pizzaria Exemplo Ru\"",
       "gravidade": "erro"
     },
     {
@@ -65,12 +59,6 @@
       "chave": "R4|R4|section.gradiente.text-white",
       "parecida": "R4|R4|section.gradiente.text-white",
       "titulo": "R4: section.gradiente.text-white \"A próxima pizza é a sua Mande uma mensagem e faça o pedido a\"",
-      "gravidade": "erro"
-    },
-    {
-      "chave": "region|region|a.fixed.right-5.bottom-5",
-      "parecida": "region|region|a.fixed.right-5.bottom-5",
-      "titulo": "region: a.fixed.right-5.bottom-5",
       "gravidade": "erro"
     },
     {
@@ -116,15 +104,9 @@
       "gravidade": "aviso"
     },
     {
-      "chave": "outside|outside|The page tried to leave for https://www.google.com/maps?q=Rua%20das%20Oliveiras%2C%20100%2C%20C…, which is not in its world. Give www.google.com a reply, or list it under allow or block.",
-      "parecida": null,
-      "titulo": "outside: página",
-      "gravidade": "aviso"
-    },
-    {
       "chave": "sobreposicao|overlap|div.container.mx-auto.flex",
       "parecida": "sobreposicao|overlap|div.container.mx-auto.flex",
-      "titulo": "sobreposicao: div.container.mx-auto.flex \"● Aberto agora BATEU AQUELA FOME? Pizza quentinha na sua mes\"",
+      "titulo": "sobreposicao: div.container.mx-auto.flex \"● Fechado agora BATEU AQUELA FOME? Pizza quentinha na sua me\"",
       "gravidade": "aviso"
     },
     {
@@ -142,7 +124,7 @@
     {
       "chave": "sobreposicao|overlap|div.flex.w-full.flex-col",
       "parecida": "sobreposicao|overlap|div.flex.w-full.flex-col",
-      "titulo": "sobreposicao: div.flex.w-full.flex-col \"● Aberto agora BATEU AQUELA FOME? Pizza quentinha na sua mes\"",
+      "titulo": "sobreposicao: div.flex.w-full.flex-col \"● Fechado agora BATEU AQUELA FOME? Pizza quentinha na sua me\"",
       "gravidade": "aviso"
     },
     {

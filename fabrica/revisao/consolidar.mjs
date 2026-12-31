@@ -1,6 +1,7 @@
 // Passo 7: roda as ferramentas e junta tudo numa lista só (achados.json), em três grupos:
 // novos, já recusados antes (com o motivo) e ruído conhecido. Nada é descartado aqui.
 // Uso: node revisao/consolidar.mjs NNN-modelo | isca:<slug>
+import { nodeNovo } from '../inspecao/node-novo.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -51,7 +52,8 @@ if (slug) {
 writeFileSync(path.join(trabalho, 'alvo.json'), JSON.stringify({ raiz: path.relative(trabalho, raiz) || '.', pagina, base: base ? path.relative(trabalho, pastaBase) : undefined }));
 // a sessão do Claude que abriu a revisão: o botão "Terminei" da tela volta para ela. Só grava quando há
 // sessão (aberta pelo painel, sem Claude, não apaga a anterior).
-if (slug && process.env.CLAUDE_CODE_SESSION_ID) writeFileSync(path.join(trabalho, 'sessao.json'), JSON.stringify({ id: process.env.CLAUDE_CODE_SESSION_ID }));
+if (slug && process.env.CLAUDE_CODE_SESSION_ID) writeFileSync(path.join(trabalho, 'sessao.json'), JSON.stringify({
+  id: process.env.CLAUDE_CODE_SESSION_ID, modelo: process.env.ISCA_CLAUDE_MODELO, effort: process.env.ISCA_CLAUDE_EFFORT, pedido: process.env.ISCA_PEDIDO }));
 
 const TIPOS = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml' };
 const servidor = createServer((req, res) => {
@@ -109,14 +111,6 @@ const CATEGORIAS = [
 const categoria = (regra) => CATEGORIAS.find(([r]) => r.test(regra))?.[1] ?? regra;
 
 const node = process.execPath;
-// o vlint precisa de Node 22.18 ou mais novo
-function nodeNovo() {
-  const pasta = path.join(homedir(), '.nvm/versions/node');
-  const serve = (v) => { const [a, b] = v.slice(1).split('.').map(Number); return a > 22 || (a === 22 && b >= 18); };
-  const v = existsSync(pasta) && readdirSync(pasta).filter(serve).sort().at(-1);
-  return v ? path.join(pasta, v, 'bin/node') : node;
-}
-
 console.log(`Conferindo ${alvo} (${pagina}):`);
 await ferramenta('regras e axe', async () => {
   for (const a of json(await rodar(node, ['regras.mjs', url, '--json'], INSPECAO))) {
@@ -161,6 +155,34 @@ console.log(JSON.stringify([...(await c.validarConteudo(${JSON.stringify(slug)})
       const larguras = /\[([\d, ]+)px\]$/.exec(texto)?.[1].split(',').map(Number) ?? [];
       const diz = texto.replace(/ \[[\d, ]+px\]$/, '');
       brutos.push({ ferramenta: 'verificar', regra: diz, categoria: categoria(diz), diz, seletor: null, larguras, gravidade: 'erro' });
+    }
+  });
+}
+if (slug) {
+  // o "Personalize seu site" funciona? abre, troca a cor e entra na edição, sem salvar nada
+  await ferramenta('personalizar', async () => {
+    const navegador = await chromium.launch();
+    try {
+      const p = await navegador.newPage();
+      await p.goto(url, { waitUntil: 'load' });
+      const falha = (diz) => brutos.push({ ferramenta: 'personalizar', regra: diz, categoria: 'personalizar', diz, seletor: null, larguras: [], gravidade: 'erro' });
+      if (!(await p.locator('[data-abrir]').count())) return falha('a página não tem o botão "Personalize seu site"');
+      if (!(await p.locator('[data-campo]').count())) falha('nenhum texto pode ser editado');
+      if (!(await p.locator('[data-campo-img]').count())) falha('nenhuma foto pode ser trocada');
+      await p.locator('[data-abrir]').click();
+      const cor = () => p.evaluate(() => getComputedStyle(document.querySelector('[data-personalizar]')).getPropertyValue('--color-marca') + getComputedStyle(document.querySelector('main') ?? document.body).getPropertyValue('--color-marca'));
+      const antes = await cor();
+      const paletas = p.locator('[data-paleta]');
+      let mudou = false;
+      for (let i = 0; i < (await paletas.count()) && !mudou; i++) {
+        await paletas.nth(i).click();
+        mudou = (await cor()) !== antes;
+      }
+      if (!mudou) falha('trocar a cor não muda a página');
+      await p.locator('[data-editar]').click();
+      if (!(await p.locator('[contenteditable="plaintext-only"]').count())) falha('"Editar textos e fotos" não deixa editar nada');
+    } finally {
+      await navegador.close();
     }
   });
 }

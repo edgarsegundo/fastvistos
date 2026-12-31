@@ -22,5 +22,11 @@
     "categoria": "outside",
     "contem": "fonts.g",
     "porque": "o vlint bloqueia as fontes do Google se não forem liberadas; não é defeito do site"
+  },
+  {
+    "ferramenta": "vlint",
+    "categoria": "outside",
+    "contem": "google.com/maps",
+    "porque": "o mapa da página carrega do Google; não é o site tentando sair"
   }
 ]

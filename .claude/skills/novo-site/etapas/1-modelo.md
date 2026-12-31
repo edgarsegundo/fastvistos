@@ -48,5 +48,15 @@ Ponha a descrição em `templates/catalogo.json` e gere a miniatura:
 Com o modelo aprovado, grave a linha de base dele: `node fabrica/revisao/linha-de-base.mjs <nome>` (leva as
 recusas de `revisoes/zz-<nome>/`; refaça sempre que o modelo mudar).
 
-Depois, etapa 4 (alvo `isca:zz-<modelo>`) e etapa 5. O modelo aprovado fica no catálogo; a empresa de
-demonstração `zz-<modelo>` é a vitrine dele (não publique).
+O modelo aprovado fica no catálogo; a empresa de demonstração `zz-<modelo>` é a vitrine dele (não publique).
+
+## Sem empresa
+Etapa 4 (alvo `isca:zz-<modelo>`) e etapa 5.
+
+## Com empresa: uma revisão só
+1. Etapa 4 na demonstração `zz-<modelo>`, **sem parar para o dono**: corrija os defeitos que a triagem marcar como
+   reais (liste antes e depois). Gosto fica como proposta.
+2. Grave a base provisória: `node fabrica/revisao/linha-de-base.mjs <nome>`.
+3. Siga para o site da empresa (etapas 2 a 5). A revisão é a dele; o que também está no modelo aparece marcado, e
+   propostas de gosto da demonstração vão junto para o `propostas.json` da empresa.
+4. O dono aprovando, vale o modelo: aplique os consertos aceitos no template e grave a base de novo.

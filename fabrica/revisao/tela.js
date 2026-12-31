@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s), quadro = $('#site');
 const MOTIVOS = ['foge da referência', 'prefiro como estava', 'não era defeito', 'ficou pior no celular'];
 const GRUPOS = [['novo', 'Novos'], ['recusado', 'Já recusados antes'], ['ruido', 'Ruído conhecido']];
-let relatorio = { ferramentas: [], resolvidos: [] }, propostas = [], dec = { propostas: {}, comentarios: [] }, ligadas = new Map(), largura = 1280, comentando = false;
+let passos = [], relatorio = { ferramentas: [], resolvidos: [] }, propostas = [], dec = { propostas: {}, comentarios: [] }, ligadas = new Map(), largura = 1280, comentando = false;
 const doc = () => quadro.contentDocument;
 const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
 const salvar = () => fetch('/decisoes.json', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dec) })
@@ -17,7 +17,7 @@ function mostrar(p) {
   a.style.outline = '3px solid #3b6df0'; setTimeout(() => a.style.outline = '', 1200);
 }
 // sugestão: erro confirmado e novo vem marcado; o resto, e todo conflito, fica por sua conta
-const sugerido = p => p.grupo === 'novo' && p.confianca === 'confirmado' && !p.conflito;
+const sugerido = p => p.grupo === 'novo' && p.confianca === 'confirmado' && !p.conflito && p.triagem?.veredito !== 'falso';
 const estadoDe = p => dec.propostas[p.id]?.estado;
 
 function cartao(p) {
@@ -29,6 +29,7 @@ function cartao(p) {
     el('b', { textContent: (rival ? `Conflito ${'ABCD'[rival.indexOf(p)]}: ` : '') + p.titulo }),
     el('small', { textContent: `${p.gravidade} · ${p.confianca}${p.larguras.length ? ' · ' + p.larguras.join(', ') + 'px' : ''}` }),
     ...(p.nota ? [el('small', { className: 'nota', textContent: p.nota })] : []),
+    ...(p.triagem ? [el('small', { className: 'nota', textContent: `Claude conferiu: ${{ real: 'é real', falso: 'falso alarme', 'nao-sei': 'não sei' }[p.triagem.veredito] ?? p.triagem.veredito}. ${p.triagem.motivo ?? ''}` })] : []),
     ...p.ferramentas.map(f => el('small', { textContent: `${f.nome}: ${f.diz}` })),
     ...(p.conserto ? [el('small', { textContent: 'Conserto: ' + p.conserto })] : []),
     ...(p.ops.length || p.aplicada ? [] : [el('small', { textContent: 'Sem prévia: o conserto é no código.' })]),
@@ -51,6 +52,7 @@ function desenhar() {
   const resumo = $('#resumo'); resumo.textContent = '';
   resumo.append(el('b', { textContent: `${propostas.length} itens: ${n('aceita')} aceitos, ${n('descartada')} recusados, ${pendentes.length} novos sem decisão` }));
   resumo.append(el('div', { textContent: 'Página revisada: ' + relatorio.pagina }));
+  for (const s of passos) resumo.append(el('div', { className: s.feito ? '' : 'falhou', textContent: s.feito ? `✓ ${s.nome}` : `✗ NÃO FEITO: ${s.nome} (${s.falta})` }));
   for (const f of relatorio.ferramentas) {
     resumo.append(el('div', { className: f.ok ? '' : 'falhou', textContent: f.ok ? `${f.nome}: ${f.total}` : `${f.nome}: NÃO RODOU (${f.erro})` }));
   }
@@ -122,6 +124,12 @@ async function iniciar() {
   const a = await fetch('/achados.json');
   if (a.ok) {
     relatorio = await a.json(); propostas = relatorio.achados;
+    // o veredito do Claude sobre cada achado: os reais vêm primeiro, nada some
+    const t = await fetch('/triagem.json'); const triagem = t.ok ? await t.json() : {};
+    const PESO = { real: 0, 'nao-sei': 1, falso: 3 };
+    for (const p of propostas) p.triagem = triagem[p.id];
+    propostas.sort((x, y) => (PESO[x.triagem?.veredito] ?? 2) - (PESO[y.triagem?.veredito] ?? 2));
+    passos = await fetch('/passos.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
     for (const p of propostas) if (p.decisao && !dec.propostas[p.id]) dec.propostas[p.id] = { ...p.decisao, chave: p.chave, marca: p.marca, titulo: p.titulo };
   }
   ligadas = new Map();

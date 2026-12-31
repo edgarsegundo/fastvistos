@@ -242,3 +242,6 @@ multi-sites/sites/site-isca/envios/
 # Prospecção: banco e exportações têm dados de empresas
 estrategia/dados/
 estrategia/*.csv
+
+# andamento dos pedidos do "Criar site" (scripts/estado-claude.mjs)
+fabrica/estado/

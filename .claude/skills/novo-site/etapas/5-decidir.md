@@ -4,9 +4,16 @@
 ```bash
 cd fabrica && ./fabricar.sh revisar isca:<slug>
 ```
-Rode em segundo plano, passe o endereço e um resumo: quantos novos, o que você corrigiu sozinho (antes e
-depois), o que está "a confirmar", seções que saíram, fotos do Pexels, ferramentas que não rodaram. **Espere o
-dono dizer que terminou.** Nunca marque por ele.
+Antes, rode `node revisao/passos.mjs <slug>` (dentro de `fabrica/`). Rode a revisão em segundo plano e responda
+**neste formato**, em frases simples, sem nome de arquivo nem de ferramenta fora do último bloco:
+
+- **Olhe:** o endereço e, em até 5 linhas, o que ver primeiro.
+- **Decida:** cada decisão que só o dono toma (gosto, conflito, dúvida), uma linha cada.
+- **Não fiz:** passo não feito, ferramenta que não rodou e o que não deu para conferir. "Nada" se for nada.
+- **Corrigi sozinho:** antes e depois.
+- **Mudei fora deste site:** arquivos de todos os sites ou das ferramentas, e o que testou. "Nada" se for nada.
+
+**Espere o dono dizer que terminou.** Nunca marque por ele.
 
 Diga que há duas formas de avisar: o botão **"Terminei, aplicar"** da tela ou escrever "finalizei" aqui. O botão
 reabre **esta conversa** (o `consolidar` anota a sessão em `revisoes/<slug>/sessao.json`) numa janela nova do

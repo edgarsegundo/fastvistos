@@ -27,11 +27,38 @@ def sessao():
     conversas = Path.home() / '.claude/projects' / re.sub(r'[^A-Za-z0-9]', '-', str(REPO))
     return sid if (conversas / f'{sid}.jsonl').exists() else None
 
+def passos():
+    """O que foi feito e o que não foi (só na revisão de uma empresa)."""
+    if not SLUG: return []
+    try:
+        r = subprocess.run(['node', 'revisao/passos.mjs', SLUG, '--json'], cwd=RAIZ, capture_output=True, text=True, timeout=30)
+        return json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return [{'nome': 'Conferência dos passos', 'feito': False, 'falta': 'não consegui rodar'}]
+
+def escolha():
+    """Modelo e effort pedidos no "Criar site"; sem registro, o padrão: sonnet e low."""
+    try: s = json.loads((MODELO / 'sessao.json').read_text())
+    except (OSError, ValueError): s = {}
+    modelo = s.get('modelo') if s.get('modelo') in ('sonnet', 'opus', 'fable') else 'sonnet'
+    effort = s.get('effort') if s.get('effort') in ('low', 'medium', 'high', 'xhigh', 'max') else 'low'
+    return modelo, effort
+
+def pedido_do_painel():
+    """Número do pedido do "Criar site" que abriu esta sessão, se veio do painel."""
+    try: n = os.environ.get('ISCA_PEDIDO') or json.loads((MODELO / 'sessao.json').read_text()).get('pedido')
+    except (OSError, ValueError): n = None
+    return n if n and re.fullmatch(r'[0-9a-f]{6}-\d{1,12}', str(n)) else None
+
 def terminar():
     sid = sessao()
     pedido = (f'Finalizei a revisão de {SLUG} na tela. Siga .claude/skills/novo-site/etapas/5-decidir.md: aplique só o '
               'que foi aceito, confira de novo e pare antes de publicar.')
-    comando = ['claude'] + (['--resume', sid] if sid else []) + [pedido]
+    modelo, effort = escolha()
+    numero, hooks = pedido_do_painel(), REPO / 'fabrica/estado/hooks.json'
+    comando = (['env', f'ISCA_CLAUDE_MODELO={modelo}', f'ISCA_CLAUDE_EFFORT={effort}'] + ([f'ISCA_PEDIDO={numero}'] if numero else [])
+               + ['claude', '--model', modelo, '--effort', effort] + (['--settings', str(hooks)] if numero and hooks.exists() else [])
+               + (['--resume', sid] if sid else []) + [pedido])
     roteiro = Path(tempfile.mkdtemp(prefix='isca-terminei-')) / f'aplicar-{SLUG}.command'
     roteiro.write_text(f'#!/bin/zsh -il\ncd {shlex.quote(str(REPO))} && {shlex.join(comando)}\n')
     roteiro.chmod(0o700)
@@ -45,11 +72,12 @@ class H(SimpleHTTPRequestHandler):
         self.send_header('Content-Length', str(len(corpo))); self.end_headers(); self.wfile.write(corpo)
     def do_GET(self):
         if self.path == '/terminar': return self.responder({'pode': bool(SLUG), 'sessao': bool(sessao())})
+        if self.path == '/passos.json': return self.responder(passos())
         super().do_GET()
     def translate_path(self, path):
         p = path.split('?')[0]
         if p in FIXOS: return str(RAIZ / 'revisao' / FIXOS[p])
-        if p in ('/propostas.json', '/decisoes.json', '/paletas.json', '/achados.json', '/alvo.json', '/ficha.md'): return str(MODELO / p[1:])
+        if p in ('/propostas.json', '/decisoes.json', '/paletas.json', '/achados.json', '/triagem.json', '/alvo.json', '/ficha.md'): return str(MODELO / p[1:])
         if p.startswith('/prova/'): return str(MODELO / 'prova' / Path(p).name)
         origem = MODELO / 'origem.json'
         for prefixo, base in (('/conteudo/', MODELO / 'conteudo'),
@@ -91,6 +119,9 @@ if not servidor: sys.exit('nenhuma porta livre')
 PORTA = porta
 caminho = 'comparar' if (MODELO / 'paletas.json').exists() and (MODELO / 'origem.json').exists() else ''
 print(f'Revisão de {MODELO.name}: http://127.0.0.1:{PORTA}/{caminho}', flush=True)
+if SLUG and pedido_do_painel():   # o painel mostra o link desta tela
+    subprocess.run(['node', str(REPO / 'scripts/estado-claude.mjs'), 'revisao', f'http://127.0.0.1:{PORTA}/{caminho}', SLUG],
+                   env={**os.environ, 'ISCA_PEDIDO': str(pedido_do_painel())}, check=False)
 if os.environ.get('ABRIR'):   # pedido pelo painel: abre no navegador
     webbrowser.open(f'http://127.0.0.1:{PORTA}/{caminho}')
 servidor.serve_forever()

@@ -19,7 +19,8 @@ Se o consolidar avisar que não há base, rode `node fabrica/revisao/linha-de-ba
 
 ## Gosto e olhar (você roda e escreve)
 - `impeccable critique` e `impeccable audit` (skill `impeccable`) sobre a prévia; `design-taste-frontend` com
-  `look.mjs`.
+  `look.mjs`. Grave o resultado dos dois em `fabrica/revisoes/<slug>/critique.md` e `audit.md` (sem o arquivo, o
+  passo conta como não feito).
 - Abra com Read, em `dist/site-isca-verificacao/<slug>/`, `home-1280.png`, `home-360.png` e `blog-360.png`:
   logo, cortes de foto e rostos, nome longo, cores. Aprovação automática não julga se está bonito ou coerente.
 - Repaginação: `cd fabrica && node inspecao/fatos.mjs isca:<slug>` (todo achado é corrigido ou explicado).
@@ -33,6 +34,24 @@ Cada sugestão vira um item em `fabrica/revisoes/<slug>/propostas.json`, uma mud
 ```
 `ops` (css, remover, atributo) é a prévia na tela; `conflito` igual marca os lados A e B. Não proponha de
 novo o que o dono já recusou (os `decisoes.json` de `fabrica/`).
+
+## Conferir cada achado (obrigatório)
+Para **todo** achado novo, olhe o trecho (print em `revisoes/<slug>/prova/` ou a página) e grave em
+`fabrica/revisoes/<slug>/triagem.json`, pelo `id` do `achados.json`:
+
+```json
+{"074916a705": {"veredito": "falso", "motivo": "o escurecimento sobre a foto é o que deixa o texto legível"}}
+```
+`veredito`: `real`, `falso` ou `nao-sei`; `motivo` em uma frase sem jargão. Falso alarme continua na tela, só vai
+para o fim. Não chute pelo tipo. Os ids que faltam saem em:
+
+```bash
+cd fabrica && node revisao/passos.mjs <slug>
+```
+
+## Mexeu fora da empresa?
+Mudou `comum/` ou uma ferramenta: rode `node isca.mjs testar-template <nome>` para **cada** visual de
+`templates/` e diga o resultado.
 
 ## O que mais rodar
 | Quando | O que |

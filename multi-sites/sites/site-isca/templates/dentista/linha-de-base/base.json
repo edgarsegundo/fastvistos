@@ -1,16 +1,10 @@
 {
-  "gerada": "2026-12-31T01:21:40.814Z",
+  "gerada": "2026-12-31T12:11:47.526Z",
   "conhecidos": [
     {
       "chave": "R4|R4|section.border-b.bg-white.px-4",
       "parecida": "R4|R4|section.border-b.bg-white.px-4",
       "titulo": "R4: section.border-b.bg-white.px-4 \"Perguntas frequentes Como marco uma consulta? + Vocês atende\"",
-      "gravidade": "erro"
-    },
-    {
-      "chave": "region|region|a.fixed.right-5.bottom-5",
-      "parecida": "region|region|a.fixed.right-5.bottom-5",
-      "titulo": "region: a.fixed.right-5.bottom-5",
       "gravidade": "erro"
     },
     {
@@ -29,12 +23,6 @@
       "chave": "contraste|unverified|p.border-l-4.border-destaque.px-6",
       "parecida": "contraste|unverified|p.border-l-4.border-destaque.px-6",
       "titulo": "contraste: p.border-l-4.border-destaque.px-6",
-      "gravidade": "aviso"
-    },
-    {
-      "chave": "outside|outside|The page tried to leave for https://www.google.com/maps?q=Rua%20das%20Ac%C3%A1cias%2C%20200%2C%…, which is not in its world. Give www.google.com a reply, or list it under allow or block.",
-      "parecida": null,
-      "titulo": "outside: página",
       "gravidade": "aviso"
     },
     {

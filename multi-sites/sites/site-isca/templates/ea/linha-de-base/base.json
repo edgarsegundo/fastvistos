@@ -1,5 +1,5 @@
 {
-  "gerada": "2026-12-31T01:25:58.727Z",
+  "gerada": "2026-12-31T12:16:32.754Z",
   "conhecidos": [
     {
       "chave": "contraste|placeholder|textarea.w-full.rounded-lg.border",
@@ -14,12 +14,6 @@
       "gravidade": "erro"
     },
     {
-      "chave": "espacamento|R1|section.ea-section.ea-sky.grade",
-      "parecida": "espacamento|R1|section.ea-section.ea-sky.grade",
-      "titulo": "espacamento: section.ea-section.ea-sky.grade \"Seu carro pede atenção? Mande uma mensagem e combine a avali\"",
-      "gravidade": "erro"
-    },
-    {
       "chave": "R4|R4|section.border-b.border-gray-200.py-10",
       "parecida": "R4|R4|section.border-b.border-gray-200.py-10",
       "titulo": "R4: section.border-b.border-gray-200.py-10 \"4,8 NOTA MÉDIA NO GOOGLE 96 avaliações\"",
@@ -29,12 +23,6 @@
       "chave": "R4|R4|section.px-4.py-14",
       "parecida": "R4|R4|section.px-4.py-14",
       "titulo": "R4: section.px-4.py-14 \"Blog da Oficina Luz no painel acendeu: o que fazer agora? En\"",
-      "gravidade": "erro"
-    },
-    {
-      "chave": "region|region|a.fixed.right-5.bottom-5",
-      "parecida": "region|region|a.fixed.right-5.bottom-5",
-      "titulo": "region: a.fixed.right-5.bottom-5",
       "gravidade": "erro"
     },
     {
@@ -71,12 +59,6 @@
       "chave": "contraste|unverified|p.mt-4.max-w-xl.text-lg",
       "parecida": "contraste|unverified|p.mt-4.max-w-xl.text-lg",
       "titulo": "contraste: p.mt-4.max-w-xl.text-lg \"Mande uma mensagem e combine a avaliação.\"",
-      "gravidade": "aviso"
-    },
-    {
-      "chave": "outside|outside|The page tried to leave for https://www.google.com/maps?q=Avenida%20dos%20Ip%C3%AAs%2C%20250%2C…, which is not in its world. Give www.google.com a reply, or list it under allow or block.",
-      "parecida": null,
-      "titulo": "outside: página",
       "gravidade": "aviso"
     },
     {

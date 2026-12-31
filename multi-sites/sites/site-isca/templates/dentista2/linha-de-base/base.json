@@ -1,16 +1,10 @@
 {
-  "gerada": "2026-12-31T01:23:24.783Z",
+  "gerada": "2026-12-31T12:12:57.090Z",
   "conhecidos": [
     {
       "chave": "transbordo|overlap|p.mt-3.w-fit.max-w-[15rem]",
       "parecida": "transbordo|overlap|p.mt-3.w-fit.max-w-[15rem]",
       "titulo": "transbordo: p.mt-3.w-fit.max-w-[15rem] \"4,9 no Google, com 87 avaliações\"",
-      "gravidade": "erro"
-    },
-    {
-      "chave": "region|region|a.fixed.right-5.bottom-5",
-      "parecida": "region|region|a.fixed.right-5.bottom-5",
-      "titulo": "region: a.fixed.right-5.bottom-5",
       "gravidade": "erro"
     },
     {
@@ -47,12 +41,6 @@
       "chave": "contraste|unverified|p.max-w-[60ch].pb-5.text-base",
       "parecida": "contraste|unverified|p.max-w-[60ch].pb-5.text-base",
       "titulo": "contraste: p.max-w-[60ch].pb-5.text-base",
-      "gravidade": "aviso"
-    },
-    {
-      "chave": "outside|outside|The page tried to leave for https://www.google.com/maps?q=Rua%20das%20Ac%C3%A1cias%2C%20200%2C%…, which is not in its world. Give www.google.com a reply, or list it under allow or block.",
-      "parecida": null,
-      "titulo": "outside: página",
       "gravidade": "aviso"
     },
     {
