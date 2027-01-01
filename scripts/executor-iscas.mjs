@@ -112,11 +112,12 @@ const ACOES = {
     studio_volta: (slug) => isca('studio', slug, 'descartar'),
     claude: (slug, args) =>
         comArquivo('pedido.json', JSON.stringify(args), (arquivo) => comConversa('pedir', slug, arquivo)),
+    claude_mac: (slug) => continuarNoMac(slug),
     claude_volta: (slug) => comArquivo('vazio', '', () => comConversa('desfazer', slug)),
 };
 
 // atendendo um painel local (teste), nada sai do Mac: publicar, tirar do ar, apagar e vender são recusados
-const SO_NO_MAC = ['criar', 'revisar', 'ver', 'editar', 'imagem', 'studio', 'studio_grava', 'studio_volta', 'claude', 'claude_volta'];
+const SO_NO_MAC = ['criar', 'revisar', 'ver', 'editar', 'imagem', 'studio', 'studio_grava', 'studio_volta', 'claude', 'claude_volta', 'claude_mac'];
 
 const sha = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 
@@ -205,6 +206,15 @@ function noTerminal(pasta, nome, comando) {
     fs.writeFileSync(roteiro, `#!/bin/zsh -il\ncd ${aspas(path.resolve(RAIZ))} && ${comando}\n`, { mode: 0o700 });
     const r = spawnSync(process.env.ISCA_ABRIR || 'open', [roteiro], { encoding: 'utf-8' });
     if (r.status !== 0) throw new Error(`não consegui abrir o Terminal: ${r.stderr || r.error?.message}`);
+}
+
+// a conversa do "Pedir ao Claude" no Terminal; o painel continua mostrando o que mudar
+function continuarNoMac(slug) {
+    if (!fs.existsSync(path.join(EMPRESAS, slug, 'dados.json'))) throw new Error(`não achei a isca "${slug}" no Mac`);
+    if (conversaParaPainel(slug).noMac) throw new Error('a conversa já está aberta no Terminal');
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-claude-mac-'));
+    noTerminal(pasta, `claude-${slug}`, `node isca.mjs continuar ${slug}`);
+    return { ok: true, saida: 'Abri o Terminal do Mac com a conversa desta isca.' };
 }
 
 // Revisar: junta os achados e abre a tela no navegador do Mac (o slug já foi conferido pelo padrão)

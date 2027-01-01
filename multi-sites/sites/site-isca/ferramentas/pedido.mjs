@@ -45,14 +45,42 @@ export function conversaParaPainel(slug) {
     limite: LIMITE_TOKENS,
     proprio: fs.existsSync(pastaProprio(slug)),
     proposta: Boolean(c.proposta),
+    noMac: abertaNoMac(slug),
+    versao: versaoDe(slug),
   };
 }
+
+// muda quando o que aparece na página muda: o studio aberto recarrega sozinho
+export function versaoDe(slug) {
+  const soma = crypto.createHash('sha256');
+  soma.update(ler(path.join(pastaDados(slug), 'dados.json'))).update(ler(arquivoStudio(slug)));
+  for (const arquivo of arquivos(pastaProprio(slug)))
+    soma.update(arquivo).update(fs.readFileSync(path.join(pastaProprio(slug), arquivo)));
+  for (const arquivo of arquivos(pastaPublica(slug)))
+    soma.update(`${arquivo} ${fs.statSync(path.join(pastaPublica(slug), arquivo)).mtimeMs}`);
+  return soma.digest('hex');
+}
+
+// a conversa aberta no Terminal trava os pedidos do painel: os dois mexeriam nos mesmos arquivos
+const arquivoNoMac = (slug) => path.join(pastaDados(slug), 'no-mac.json');
+export function abertaNoMac(slug) {
+  try {
+    process.kill(lerJson(arquivoNoMac(slug)).pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+export const recusarSeNoMac = (slug) => {
+  if (abertaNoMac(slug))
+    throw new Error('a conversa está aberta no Terminal do Mac: saia de lá (/exit) antes');
+};
 
 // ---- cópias para desfazer ----
 
 const pastasDaIsca = (slug) => [pastaDados(slug), pastaPublica(slug), pastaProprio(slug)];
 // a conversa e o registro de publicação e venda não voltam no desfazer
-const FORA = ['conversa.json', 'meta.json', 'promocao.json'];
+const FORA = ['conversa.json', 'meta.json', 'promocao.json', 'no-mac.json'];
 const conteudoDe = (pasta) =>
   arquivos(pasta).filter((a) => !FORA.includes(a) && !a.startsWith(`comparar${path.sep}`));
 
@@ -103,7 +131,8 @@ function executavel() {
   return process.env.CLAUDE_BIN || (fs.existsSync(local) ? local : 'claude');
 }
 
-function claude({ prompt, sessao, nova, guarda, modelo, effort }) {
+// o que vale nos dois modos (pelo painel e no Terminal): as travas e o ambiente
+function preso(guarda) {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'isca-claude-'));
   const ajustes = path.join(pasta, 'settings.json');
   const comando = `"${process.execPath}" "${GUARDA}"`;
@@ -122,15 +151,6 @@ function claude({ prompt, sessao, nova, guarda, modelo, effort }) {
   env.ISCA_GUARDA = JSON.stringify(guarda);
   delete env.ISCA_PEDIDO;
   const args = [
-    '-p',
-    nova ? '--session-id' : '--resume',
-    sessao,
-    '--model',
-    modelo,
-    '--effort',
-    effort,
-    '--output-format',
-    'json',
     '--tools',
     guarda.modo === 'propor' ? 'Read,Grep,Glob' : 'Read,Edit,Write,Grep,Glob',
     '--permission-mode',
@@ -141,10 +161,27 @@ function claude({ prompt, sessao, nova, guarda, modelo, effort }) {
     '--settings',
     ajustes,
   ];
+  return { env, args, limpar: () => fs.rmSync(pasta, { recursive: true, force: true }) };
+}
+
+function claude({ prompt, sessao, nova, guarda, modelo, effort }) {
+  const trava = preso(guarda);
+  const args = [
+    '-p',
+    nova ? '--session-id' : '--resume',
+    sessao,
+    '--model',
+    modelo,
+    '--effort',
+    effort,
+    '--output-format',
+    'json',
+    ...trava.args,
+  ];
   try {
     const r = spawnSync(executavel(), args, {
       cwd: RAIZ,
-      env,
+      env: trava.env,
       input: prompt,
       encoding: 'utf-8',
       maxBuffer: 64 * 1024 * 1024,
@@ -158,18 +195,35 @@ function claude({ prompt, sessao, nova, guarda, modelo, effort }) {
       throw new Error(`o Claude falhou: ${(r.stderr || r.stdout).trim().slice(-800)}`);
     }
     if (saida.is_error) throw new Error(`o Claude falhou: ${saida.result ?? saida.subtype}`);
-    const u = saida.usage?.iterations?.at(-1) ?? saida.usage ?? {};
     return {
       resposta: String(saida.result ?? '').trim(),
-      tokens:
-        (u.input_tokens ?? 0) +
-        (u.cache_read_input_tokens ?? 0) +
-        (u.cache_creation_input_tokens ?? 0) +
-        (u.output_tokens ?? 0),
+      tokens: somaDeTokens(saida.usage?.iterations?.at(-1) ?? saida.usage),
     };
   } finally {
-    fs.rmSync(pasta, { recursive: true, force: true });
+    trava.limpar();
   }
+}
+
+const somaDeTokens = (u = {}) =>
+  (u.input_tokens ?? 0) +
+  (u.cache_read_input_tokens ?? 0) +
+  (u.cache_creation_input_tokens ?? 0) +
+  (u.output_tokens ?? 0);
+
+// onde o Claude Code guarda a conversa feita nesta pasta
+const arquivoDaSessao = (id) =>
+  path.join(os.homedir(), '.claude/projects', RAIZ.replace(/[^a-zA-Z0-9]/g, '-'), `${id}.jsonl`);
+
+function tokensDaSessao(id) {
+  for (const linha of ler(arquivoDaSessao(id)).trimEnd().split('\n').reverse()) {
+    try {
+      const uso = JSON.parse(linha).message?.usage;
+      if (uso) return somaDeTokens(uso);
+    } catch {
+      /* linha cortada */
+    }
+  }
+  return 0;
 }
 
 const historico = (pedidos) =>
@@ -405,6 +459,7 @@ function aplicarModelo(slug, conversa, pedido, registro) {
 }
 
 export async function pedir(slug, pedido) {
+  recusarSeNoMac(slug);
   const texto = String(pedido.texto ?? '').trim();
   const opcoes = {
     ...pedido,
@@ -436,6 +491,7 @@ export async function pedir(slug, pedido) {
 }
 
 export function desfazer(slug) {
+  recusarSeNoMac(slug);
   const conversa = lerConversa(slug);
   const pedido = conversa.pedidos.findLast((p) => p.mudou && !p.desfeito);
   if (!pedido || !fs.existsSync(path.join(PASTA_DESFAZER, slug, pedido.copia)))
@@ -447,4 +503,90 @@ export function desfazer(slug) {
   restaurar(slug, pedido.copia);
   pedido.desfeito = true;
   gravarConversa(slug, conversa);
+}
+
+// "Continuar no Mac": a mesma conversa, agora no Terminal, com as mesmas travas. Ao sair, confere e anota.
+export async function continuar(slug) {
+  recusarSeNoMac(slug);
+  const conversa = lerConversa(slug);
+  const { template } = lerJson(path.join(pastaDados(slug), 'dados.json'));
+  const pastas = pastasDaIsca(slug);
+  const copia = guardar(slug, pastas);
+  const comparar = path.join(pastaDados(slug), 'comparar');
+  fs.writeFileSync(arquivoNoMac(slug), JSON.stringify({ pid: process.pid }));
+  // fechar a janela não pode impedir a conferência do fim
+  for (const sinal of ['SIGHUP', 'SIGINT', 'SIGTERM']) process.on(sinal, () => {});
+  process.stdout.on('error', () => {});
+  const registro = { quando: new Date().toISOString(), texto: 'Continuado no Terminal do Mac' };
+  try {
+    criarProprio(slug);
+    const inicial = assinatura(pastas);
+    const retoma = Boolean(conversa.sessao && fs.existsSync(arquivoDaSessao(conversa.sessao)));
+    const sessao = retoma ? conversa.sessao : crypto.randomUUID();
+    let instrucoes = `${regras(slug, template)}\nAgora o dono está conversando direto no Terminal.`;
+    if (!retoma && conversa.pedidos.length)
+      instrucoes += `\nPedidos anteriores desta isca:\n${historico(conversa.pedidos)}`;
+    const ajustada = fs.existsSync(arquivoStudio(slug));
+    if (ajustada) {
+      const onde = await prepararComparacao(slug);
+      instrucoes += `\nA página inicial tem ajustes feitos à mão que vão deixar de valer. Antes da primeira alteração, compare ${onde}/gerada.html com ${onde}/ajustada.html e leve as diferenças para o código.`;
+      console.log('Esta isca tem ajuste à mão: o studio só mostra as mudanças quando você sair daqui.');
+    }
+    console.log(`Conversa da isca "${slug}". Para voltar ao painel, digite /exit.\n`);
+    const trava = preso({ slug, template, modo: 'isca' });
+    const r = spawnSync(
+      executavel(),
+      [
+        retoma ? '--resume' : '--session-id',
+        sessao,
+        ...trava.args,
+        '--append-system-prompt',
+        instrucoes,
+      ],
+      { cwd: RAIZ, env: trava.env, stdio: 'inherit' }
+    );
+    trava.limpar();
+    fs.rmSync(comparar, { recursive: true, force: true });
+    if (r.error) throw new Error(`o Claude não abriu: ${r.error.message}`);
+    if (fs.existsSync(arquivoDaSessao(sessao))) {
+      conversa.sessao = sessao;
+      conversa.tokens = tokensDaSessao(sessao);
+    }
+    const semMudanca = assinatura(pastas) === inicial;
+    if (semMudanca) {
+      restaurar(slug, copia);
+      fs.rmSync(path.join(PASTA_DESFAZER, slug, copia), { recursive: true, force: true });
+      return;
+    }
+    console.log('Conferindo o site…');
+    try {
+      conferirCodigo(pastaProprio(slug), pastaTemplate(template));
+    } catch (erro) {
+      restaurar(slug, copia);
+      throw new Error(`as mudanças do Terminal foram desfeitas: ${erro.message}`);
+    }
+    if (ajustada) fs.rmSync(arquivoStudio(slug), { force: true });
+    const conferencia = await verificar(slug);
+    if (igualAoModelo(slug)) fs.rmSync(pastaProprio(slug), { recursive: true, force: true });
+    registro.resposta = conferencia.ok
+      ? 'Mudanças feitas no Terminal, conferidas.'
+      : `Mudanças feitas no Terminal. O site NÃO passa na verificação: desfaça ou corrija.\n${conferencia.saida.slice(-600)}`;
+    Object.assign(registro, {
+      mudou: true,
+      copia,
+      depois: assinatura(pastas),
+      pastas: pastas.map(relativo),
+    });
+    console.log(registro.resposta);
+  } catch (erro) {
+    registro.erro = erro.message;
+    throw erro;
+  } finally {
+    fs.rmSync(comparar, { recursive: true, force: true });
+    fs.rmSync(arquivoNoMac(slug), { force: true });
+    if (registro.resposta || registro.erro) {
+      conversa.pedidos = [...conversa.pedidos, registro].slice(-30);
+    }
+    gravarConversa(slug, conversa);
+  }
 }

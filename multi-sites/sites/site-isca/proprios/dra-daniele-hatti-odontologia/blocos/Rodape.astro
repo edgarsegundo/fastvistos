@@ -1,0 +1,23 @@
+---
+import type { Dados } from '../../../comum/tipos';
+import { contato } from '../../../comum/util';
+
+const { dados, slug } = Astro.props as { dados: Dados; slug: string };
+const { negocio, profissional } = dados;
+const { tel, formatado } = contato(dados);
+---
+
+<footer class="d6-escuro">
+    <div class="d6-lado grid gap-8 pt-14 pb-28 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div class="min-w-0">
+            <p class="d6-serifa text-3xl [overflow-wrap:anywhere]">{negocio.nome}</p>
+            <p class="mt-2">{negocio.categoria} em {negocio.cidade} - {negocio.uf}</p>
+            {profissional?.cro && <p>{profissional.nome ?? negocio.nome} · CRO-{negocio.uf} {profissional.cro}</p>}
+        </div>
+        <ul class="min-w-0">
+            <li><a href={tel} class="block min-h-11 py-2 underline">{formatado}</a></li>
+            <li><a href={`/${slug}/privacidade/`} class="block min-h-11 py-2 underline">Privacidade</a></li>
+        </ul>
+        <p class="text-sm md:col-span-2">Prévia de demonstração, ainda não é o site oficial.</p>
+    </div>
+</footer>

@@ -66,9 +66,12 @@ import { ver } from './multi-sites/sites/site-isca/ferramentas/ver.mjs';
 import { pastaProprio } from './multi-sites/sites/site-isca/ferramentas/proprio.mjs';
 import {
   PASTA_DESFAZER,
+  continuar,
   conversaParaPainel,
   desfazer,
   pedir,
+  recusarSeNoMac,
+  versaoDe,
 } from './multi-sites/sites/site-isca/ferramentas/pedido.mjs';
 
 const [comando, slug, ...resto] = process.argv.slice(2);
@@ -375,6 +378,7 @@ if (comando === 'criar') {
 } else if (comando === 'editar' || comando === 'imagem') {
   existente();
   try {
+    recusarSeNoMac(slug);
     if (comando === 'editar') await editarDados(slug, resto[0]);
     else await trocarImagem(slug, resto[0], resto[1]);
     console.log('✅ Gravado no Mac. Para valer na prévia, publique de novo.');
@@ -395,7 +399,11 @@ if (comando === 'criar') {
   existente();
   const [acao, arquivo, base] = resto;
   try {
-    if (acao === 'exportar') fs.writeFileSync(arquivo, JSON.stringify(await exportar(slug)));
+    if (acao === 'salvar' || acao === 'descartar') recusarSeNoMac(slug);
+    if (acao === 'exportar') {
+      const versao = versaoDe(slug); // lida antes do build: mudança no meio recarrega de novo
+      fs.writeFileSync(arquivo, JSON.stringify({ ...(await exportar(slug)), versao }));
+    }
     else if (acao === 'salvar')
       console.log(`base: ${salvar(slug, fs.readFileSync(arquivo, 'utf-8'), base)}`);
     else if (acao === 'descartar') descartar(slug);
@@ -419,6 +427,14 @@ if (comando === 'criar') {
   }
   if (saida)
     fs.writeFileSync(saida, JSON.stringify({ conversa: conversaParaPainel(slug), comparacao }));
+} else if (comando === 'continuar') {
+  // a conversa do "Pedir ao Claude" no Terminal (o executor abre; também dá para rodar à mão)
+  existente();
+  try {
+    await continuar(slug);
+  } catch (erro) {
+    sair(erro.message);
+  }
 } else if (comando === 'escolhas') {
   existente();
   try {

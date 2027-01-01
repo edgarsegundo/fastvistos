@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
+import { conferirCodigo } from './codigo.mjs';
+import { pastaProprio, pastaTemplate } from './proprio.mjs';
 
 export const SITE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const RAIZ = path.resolve(SITE, '../../..');
@@ -62,6 +64,15 @@ export async function validarConteudo(slug) {
   }
   const faltando = pendentes(dados);
   if (faltando.length) return faltando;
+
+  // cópia própria: o código é conferido antes de qualquer build, venha de onde vier
+  if (fs.existsSync(pastaProprio(slug))) {
+    try {
+      conferirCodigo(pastaProprio(slug), pastaTemplate(String(dados.template)));
+    } catch (erro) {
+      return [erro.message];
+    }
+  }
 
   const regras = await carregarRegras(dados.template);
   // "paralaxe" vale para qualquer modelo: fica fora do schema de cada um
